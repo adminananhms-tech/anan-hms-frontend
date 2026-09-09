@@ -17,6 +17,9 @@ import {
   FlaskConical,
   Receipt,
   AlertTriangle,
+  Settings,
+  LogOut,
+  ChevronDown,
 } from "lucide-react";
 import { api } from "@/services/api-client";
 import { useAuth } from "@/context/AuthContext";
@@ -25,12 +28,14 @@ import { ThemeSelector } from "@/components/common/ThemeSelector";
 
 export function Header() {
   const pathname = usePathname();
-  const { user, role } = useAuth();
+  const { user, role, logout } = useAuth();
   const [dbStatus, setDbStatus] = useState<"online" | "offline" | "checking">("checking");
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<NotificationDetails[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
   const getPageTitle = () => {
     const segments = pathname.split("/").filter(Boolean);
@@ -80,11 +85,14 @@ export function Header() {
     return () => clearInterval(interval);
   }, [fetchNotifications]);
 
-  // Click outside to close dropdown
+  // Click outside to close dropdowns
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowDropdown(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+        setShowUserMenu(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -274,20 +282,86 @@ export function Header() {
         {/* Vertical divider */}
         <div className="h-5 w-px bg-border"></div>
 
-        {/* Logged in User Profile Info */}
-        <div className="flex items-center space-x-3">
-          <div className="flex flex-col text-right">
-            <span className="text-sm font-semibold text-text-primary">
-              {displayUserName}
-            </span>
-            <span className="text-xs text-text-muted flex items-center justify-end space-x-1">
-              <ShieldCheck className="w-3 h-3 text-primary" />
-              <span>{displayUserRole}</span>
-            </span>
-          </div>
-          <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
-            <User className="w-5 h-5 text-primary" />
-          </div>
+        {/* User Menu Dropdown */}
+        <div className="relative" ref={userMenuRef}>
+          <button
+            onClick={() => setShowUserMenu(!showUserMenu)}
+            className="flex items-center space-x-3 p-1.5 rounded-xl hover:bg-surface-hover transition-colors text-left group"
+            aria-label="User profile menu"
+          >
+            <div className="flex flex-col text-right hidden sm:flex">
+              <span className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">
+                {displayUserName}
+              </span>
+              <span className="text-xs text-text-muted flex items-center justify-end space-x-1">
+                <ShieldCheck className="w-3 h-3 text-primary" />
+                <span>{displayUserRole}</span>
+              </span>
+            </div>
+            <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
+              <User className="w-5 h-5" />
+            </div>
+            <ChevronDown className="w-3.5 h-3.5 text-text-muted group-hover:text-text-primary transition-colors hidden sm:block" />
+          </button>
+
+          {/* Popover Menu */}
+          {showUserMenu && (
+            <div className="absolute right-0 mt-2 w-64 bg-surface border border-border rounded-2xl shadow-2xl z-50 overflow-hidden text-xs animate-fade-in divide-y divide-border">
+              {/* User Header */}
+              <div className="p-4 bg-surface-hover/50">
+                <p className="font-bold text-sm text-text-primary truncate">{displayUserName}</p>
+                <p className="text-xxs text-text-muted truncate mt-0.5">{user?.email}</p>
+                <span className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-xxs uppercase">
+                  <ShieldCheck className="w-3 h-3" />
+                  <span>{displayUserRole}</span>
+                </span>
+              </div>
+
+              {/* Menu Links */}
+              <div className="p-1.5 space-y-0.5">
+                <Link
+                  href="/dashboard/profile"
+                  onClick={() => setShowUserMenu(false)}
+                  className="flex items-center space-x-2.5 px-3 py-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors font-medium"
+                >
+                  <User className="w-4 h-4 text-primary" />
+                  <span>My Profile</span>
+                </Link>
+
+                <Link
+                  href="/notifications"
+                  onClick={() => setShowUserMenu(false)}
+                  className="flex items-center space-x-2.5 px-3 py-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors font-medium"
+                >
+                  <Bell className="w-4 h-4 text-primary" />
+                  <span>Notifications & Alerts</span>
+                </Link>
+
+                <Link
+                  href="/dashboard/settings"
+                  onClick={() => setShowUserMenu(false)}
+                  className="flex items-center space-x-2.5 px-3 py-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors font-medium"
+                >
+                  <Settings className="w-4 h-4 text-primary" />
+                  <span>Settings</span>
+                </Link>
+              </div>
+
+              {/* Logout Button */}
+              <div className="p-1.5">
+                <button
+                  onClick={() => {
+                    setShowUserMenu(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-colors font-medium text-left"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </header>

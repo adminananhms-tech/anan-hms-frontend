@@ -14,6 +14,7 @@ import {
   LogOut,
   ShieldAlert,
   UserCheck,
+  User,
   Bed,
   FlaskConical,
   CreditCard,
@@ -38,6 +39,7 @@ interface MenuItem {
 
 const MENU_ITEMS: MenuItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", apiEndpoint: "reports/summary" },
+  { label: "My Profile", icon: User, path: "/dashboard/profile", apiEndpoint: "users/profile/me" },
   {
     label: "Patient Portal",
     icon: Users,
@@ -216,16 +218,23 @@ export function Sidebar() {
       {/* Sidebar Footer displaying User context */}
       <div className="p-4 border-t border-border bg-surface/30 space-y-3">
         {user && (
-          <div className="px-4 py-1 space-y-0.5">
-            <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">
-              Connected as
-            </p>
-            <p className="text-sm font-bold text-text-primary truncate">{`${user.firstName} ${user.lastName}`}</p>
+          <Link
+            href="/dashboard/profile"
+            className="block px-3 py-2 rounded-xl bg-surface/50 border border-border hover:border-primary/40 hover:bg-surface-hover transition-all space-y-0.5 group"
+            title="Manage My Profile"
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                Connected as
+              </p>
+              <User className="w-3.5 h-3.5 text-text-muted group-hover:text-primary transition-colors" />
+            </div>
+            <p className="text-sm font-bold text-text-primary group-hover:text-primary transition-colors truncate">{`${user.firstName} ${user.lastName}`}</p>
             <p className="text-xs text-primary font-semibold truncate flex items-center gap-1">
               <UserCheck className="w-3 h-3" />
               <span>{role?.replace("_", " ")}</span>
             </p>
-          </div>
+          </Link>
         )}
         <button
           onClick={logout}

@@ -387,6 +387,53 @@ export interface AuthResponse {
   scopes?: Record<string, string>;
 }
 
+export interface UserProfileDetails {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  address?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  role: UserRole;
+  clinic?: {
+    id: string;
+    name: string;
+    phone?: string | null;
+    email?: string | null;
+    address?: string | null;
+  } | null;
+  doctorProfile?: {
+    id: string;
+    specialization: string;
+    qualification?: string | null;
+    registrationNumber: string;
+    consultationFee: number;
+    duration: number;
+    availability: unknown;
+  } | null;
+  staffProfile?: {
+    id: string;
+    department?: string | null;
+    jobTitle?: string | null;
+  } | null;
+}
+
+export interface UpdateUserProfileDto {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  avatarUrl?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  address?: string;
+}
+
 export interface AvailabilitySlot {
   dayOfWeek: number;
   startTime: string;
