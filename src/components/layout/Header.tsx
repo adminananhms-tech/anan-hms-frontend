@@ -1,3 +1,23 @@
+/**
+ * File: Header.tsx
+ *
+ * Purpose:
+ * Top navigation header providing current view title, global Command Palette (Cmd+K)
+ * search bar trigger, live database link health indicator, notification center popover,
+ * theme appearance selector, and user profile popover.
+ *
+ * Why this file exists:
+ * Anchors the primary interface controls at the top of all dashboard views,
+ * ensuring staff members have continuous visibility over background database sync,
+ * instant access to search, and unread notification alerts.
+ *
+ * Important:
+ * - Polls health and notifications every 20 seconds.
+ * - Handles dropdown outside-clicks via mousedown listeners.
+ *
+ * Related features:
+ * Notifications Hub, My Profile, Command Palette, Theme Customizer.
+ */
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
@@ -20,6 +40,7 @@ import {
   Settings,
   LogOut,
   ChevronDown,
+  Search,
 } from "lucide-react";
 import { api } from "@/services/api-client";
 import { useAuth } from "@/context/AuthContext";
@@ -107,8 +128,8 @@ export function Header() {
         prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
-    } catch {
-      // Ignore
+    } catch (err) {
+      console.error("Failed to mark as read:", err);
     }
   };
 
@@ -117,16 +138,16 @@ export function Header() {
       await api.patch("notifications/read-all", {});
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
-    } catch {
-      // Ignore
+    } catch (err) {
+      console.error("Failed to mark all as read:", err);
     }
   };
 
-  const getEventIcon = (eventType: string) => {
-    if (eventType.includes("APPOINTMENT")) return <Clock className="w-3.5 h-3.5 text-primary" />;
-    if (eventType.includes("LAB")) return <FlaskConical className="w-3.5 h-3.5 text-cyan-400" />;
-    if (eventType.includes("PRESCRIPTION")) return <Stethoscope className="w-3.5 h-3.5 text-purple-400" />;
-    if (eventType.includes("PAYMENT") || eventType.includes("INVOICE")) return <Receipt className="w-3.5 h-3.5 text-success" />;
+  const getEventIcon = (type: string) => {
+    if (type.startsWith("APPOINTMENT_")) return <Clock className="w-3.5 h-3.5 text-cyan-400" />;
+    if (type.startsWith("QUEUE_")) return <Stethoscope className="w-3.5 h-3.5 text-emerald-400" />;
+    if (type.startsWith("LAB_")) return <FlaskConical className="w-3.5 h-3.5 text-purple-400" />;
+    if (type.startsWith("INVOICE_") || type.startsWith("PAYMENT_")) return <Receipt className="w-3.5 h-3.5 text-amber-400" />;
     return <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />;
   };
 
@@ -136,10 +157,31 @@ export function Header() {
   return (
     <header className="h-16 glass border-b border-border flex items-center justify-between px-8 fixed top-0 right-0 left-64 z-10">
       {/* Title block */}
-      <div>
+      <div className="flex items-center gap-6">
         <h1 className="text-xl font-bold text-text-primary tracking-tight font-sans">
           {getPageTitle()}
         </h1>
+
+        {/* Global Command Palette search bar trigger */}
+        <button
+          onClick={() => {
+            window.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "k",
+                metaKey: true,
+                bubbles: true,
+              }),
+            );
+          }}
+          className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-surface/70 hover:bg-surface-hover border border-border text-text-muted hover:text-text-secondary transition-all text-xs group"
+          aria-label="Open Command Palette"
+        >
+          <Search className="w-3.5 h-3.5 text-text-muted group-hover:text-primary transition-colors" />
+          <span className="text-text-muted">Search patients, actions...</span>
+          <kbd className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-text-muted bg-surface-hover px-1.5 py-0.5 rounded border border-border">
+            ⌘K
+          </kbd>
+        </button>
       </div>
 
       {/* Right widgets */}

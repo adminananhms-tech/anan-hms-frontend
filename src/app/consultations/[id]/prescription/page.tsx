@@ -1,3 +1,24 @@
+/**
+ * File: consultations/[id]/prescription/page.tsx
+ *
+ * Purpose:
+ * Professional, print-optimized clinical prescription pad (Rx) view.
+ * Renders clinic letterhead, doctor credentials, patient vitals, diagnosis,
+ * itemized medication table (Dosage, Frequency, Duration, Instructions),
+ * follow-up date, and digital signature line.
+ *
+ * Why this file exists:
+ * Patients and pharmacies require official, standardized physical or PDF
+ * prescriptions. This view strips all dashboard navigation chrome on print
+ * (@media print) to generate clean A4 medical prescriptions.
+ *
+ * Important:
+ * - Uses `ProtectedRoute` with `noShell={true}` to prevent sidebar rendering.
+ * - `@media print` rules ensure clean white background and zero margins on paper.
+ *
+ * Related features:
+ * Consultations room, Doctor E-Charting, Patient detail history.
+ */
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
@@ -7,10 +28,12 @@ import { ConsultationDetails } from '@clinic-management/types';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { Printer, ArrowLeft, FileText } from 'lucide-react';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
+import { useAuth } from '@/context/AuthContext';
 
 export default function PrescriptionPrintPage() {
   const { id } = useParams() as { id: string };
   const router = useRouter();
+  const { clinic } = useAuth();
   const [consultation, setConsultation] = useState<ConsultationDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -54,6 +77,7 @@ export default function PrescriptionPrintPage() {
   }
 
   const { patient, doctor, vitals: Vit, diagnosis: diag } = consultation;
+  const clinicName = clinic?.name || 'MEDICURE CLINICAL PRACTICE';
   const docName = doctor ? `${doctor.firstName} ${doctor.lastName}` : 'Practitioner';
   const patientName = patient ? `${patient.firstName} ${patient.lastName}` : 'N/A';
   const age = patient?.dateOfBirth ? new Date().getFullYear() - new Date(patient.dateOfBirth).getFullYear() : 'N/A';
@@ -89,7 +113,7 @@ export default function PrescriptionPrintPage() {
           <div className="space-y-1">
             <h1 className="text-2xl font-black tracking-tight text-primary flex items-center space-x-2">
               <FileText className="w-6 h-6" />
-              <span>MEDICURE CLINIC</span>
+              <span>{clinicName}</span>
             </h1>
             <p className="text-xxs text-text-secondary font-medium tracking-wide">
               INTEGRATED HEALTHCARE PLATFORM & E-CHARTING

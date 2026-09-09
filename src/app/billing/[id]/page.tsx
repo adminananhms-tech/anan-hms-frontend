@@ -1,3 +1,23 @@
+/**
+ * File: billing/[id]/page.tsx
+ *
+ * Purpose:
+ * Comprehensive invoice detail, itemized breakdown, and multi-channel payment portal.
+ * Supports manual payment collection (Cash, Card, Cheque, UPI), online gateway simulation
+ * with cryptographic webhook signature verification (HMAC SHA-256), refunds, and print-ready receipts.
+ *
+ * Why this file exists:
+ * Patient billing is the financial reconciliation hub of the clinic. This screen provides
+ * immediate visibility into consultation line items, lab fees, procedures, partial payments,
+ * outstanding balance, and generates compliant thermal/A4 payment receipts.
+ *
+ * Important:
+ * - Online payment simulation signs payloads using Web Crypto SHA-256 HMAC against `WEBHOOK_SECRET`.
+ * - Gated behind `Permission.INVOICE_VIEW` and `Permission.PAYMENT_COLLECT`.
+ *
+ * Related features:
+ * Billing Dashboard, Patient Invoices, Revenue Control audit trail.
+ */
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -7,6 +27,7 @@ import { InvoiceDetails, Permission } from '@clinic-management/types';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import {
   Printer,
   ArrowLeft,
@@ -56,6 +77,7 @@ export default function InvoiceDetailsPage() {
   const { id } = useParams() as { id: string };
   const router = useRouter();
   const { clinic } = useAuth();
+  const toast = useToast();
   const [invoice, setInvoice] = useState<InvoiceDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -111,6 +133,7 @@ export default function InvoiceDetailsPage() {
     e.preventDefault();
     if (manualAmount <= 0 || (invoice && manualAmount > invoice.outstanding)) {
       setErrorMsg('Invalid payment amount specified.');
+      toast.error('Invalid payment amount', 'Please check the outstanding balance.');
       return;
     }
 
@@ -125,12 +148,15 @@ export default function InvoiceDetailsPage() {
       });
 
       setSuccessMsg('Manual payment recorded successfully!');
+      toast.success('Payment Recorded', `Amount of $${manualAmount.toFixed(2)} received via ${paymentMethod}.`);
       setManualTxId('');
       fetchInvoice();
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string | string[] } } };
       const msg = error.response?.data?.message || 'Failed to record manual payment.';
-      setErrorMsg(Array.isArray(msg) ? msg[0] : msg);
+      const cleanMsg = Array.isArray(msg) ? msg[0] : msg;
+      setErrorMsg(cleanMsg);
+      toast.error('Payment Error', cleanMsg);
     } finally {
       setIsSubmittingManual(false);
     }
@@ -151,7 +177,9 @@ export default function InvoiceDetailsPage() {
       setShowGateway(true);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
-      setErrorMsg(error.response?.data?.message || 'Failed to initiate online checkout.');
+      const msg = error.response?.data?.message || 'Failed to initiate online checkout.';
+      setErrorMsg(msg);
+      toast.error('Online Gateway Error', msg);
     }
   };
 
@@ -178,12 +206,17 @@ export default function InvoiceDetailsPage() {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setShowGateway(false);
         setSuccessMsg('Online transaction verified successfully via gateway webhook!');
+        toast.success('Payment Verified', 'Online transaction authorized and verified via secure webhook.');
         fetchInvoice();
       } else {
         setGatewayStep('FAILED');
+        toast.error('Payment Failed', 'Card issuer or payment gateway rejected transaction.');
       }
     } catch (err: unknown) {
-      console.error('Webhook simulation failed:', err);
+      const error = err as { response?: { data?: { message?: string } } };
+      const msg = error.response?.data?.message || 'Gateway processing failure.';
+      setErrorMsg(msg);
+      toast.error('Gateway Error', msg);
       setGatewayStep('FAILED');
     }
   };

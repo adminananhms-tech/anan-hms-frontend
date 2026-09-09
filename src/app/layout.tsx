@@ -1,8 +1,29 @@
+/**
+ * File: layout.tsx
+ *
+ * Purpose:
+ * Root layout component for the Next.js frontend application.
+ * Wraps the entire component tree with global context providers (Theme, Auth, Toast)
+ * and mounts global overlays like the CommandPalette (Cmd+K).
+ *
+ * Why this file exists:
+ * Serves as the top-level shell configuring global typography (Outfit font),
+ * theme attributes (`data-theme`, `data-mode`), and application-wide providers.
+ *
+ * Important:
+ * - Providers are ordered: ThemeProvider -> AuthProvider -> ToastProvider -> children.
+ * - Global CommandPalette is mounted here so it responds to Cmd+K across all routes.
+ *
+ * Related features:
+ * All pages and views in the application.
+ */
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { ToastProvider } from "@/context/ToastContext";
+import { CommandPalette } from "@/components/common/CommandPalette";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -25,7 +46,12 @@ export default function RootLayout({
     <html lang="en" className={outfit.variable} data-mode="light" data-theme="cyan">
       <body className={outfit.className}>
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ToastProvider>
+              {children}
+              <CommandPalette />
+            </ToastProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
