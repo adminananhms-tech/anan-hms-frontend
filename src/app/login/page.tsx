@@ -1,0 +1,189 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
+import {
+  Stethoscope,
+  AlertCircle,
+  Loader2,
+  Lock,
+  ArrowRight,
+} from "lucide-react";
+import Link from "next/link";
+
+export default function LoginPage() {
+  const { login, error: authError, clearError } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Load remembered email on mount
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedEmail = localStorage.getItem("remembered_email");
+      if (savedEmail) {
+        setEmail(savedEmail);
+        setRememberMe(true);
+      }
+    }
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    clearError();
+
+    if (!email || !password) {
+      setError("Please fill in all fields.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Save or remove remembered email
+      if (typeof window !== "undefined") {
+        if (rememberMe) {
+          localStorage.setItem("remembered_email", email);
+        } else {
+          localStorage.removeItem("remembered_email");
+        }
+      }
+
+      await login(email, password, rememberMe);
+    } catch (err: unknown) {
+      const errorMsg =
+        err instanceof Error
+          ? err.message
+          : "Invalid credentials or connection error.";
+      setError(errorMsg);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const displayError = error || authError;
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      {/* Background decoration */}
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full filter blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/10 rounded-full filter blur-[100px] pointer-events-none"></div>
+
+      <div className="w-full max-w-md glass-card p-8 space-y-7 z-10">
+        {/* Brand Header */}
+        <div className="flex flex-col items-center text-center space-y-2.5">
+          <div className="p-3 bg-primary/10 border border-primary/20 rounded-2xl glow-btn">
+            <Stethoscope className="w-9 h-9 text-primary" />
+          </div>
+          <h1 className="text-2xl font-bold text-text-primary tracking-tight font-sans">
+            Antigravity Med
+          </h1>
+          <p className="text-sm text-text-secondary">
+            Sign in to access your clinic management portal
+          </p>
+        </div>
+
+        {/* Error Alert */}
+        {displayError && (
+          <div className="flex items-start space-x-3 p-3.5 bg-error/10 border border-error/20 rounded-lg text-error text-sm animate-fade-in">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <span>{displayError}</span>
+          </div>
+        )}
+
+        {/* Login Form */}
+        <form className="space-y-5" onSubmit={handleSubmit}>
+          {/* Email field */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+              Email Address
+            </label>
+            <input
+              type="email"
+              placeholder="doctor@apex.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={isLoading}
+              className="w-full bg-surface border border-border focus:border-primary px-4 py-2.5 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
+              required
+            />
+          </div>
+
+          {/* Password field */}
+          <div className="space-y-1.5">
+            <div className="flex justify-between items-center">
+              <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                Password
+              </label>
+              <Link
+                href="/login/forgot-password"
+                className="text-xs text-primary hover:underline font-medium"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <input
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={isLoading}
+              className="w-full bg-surface border border-border focus:border-primary px-4 py-2.5 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
+              required
+            />
+          </div>
+
+          {/* Remember me */}
+          <div className="flex items-center justify-between">
+            <label className="flex items-center space-x-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                id="remember"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="rounded bg-surface border-border text-primary focus:ring-primary h-4 w-4 cursor-pointer accent-primary"
+              />
+              <span className="text-xs font-medium text-text-secondary">
+                Remember my email & session
+              </span>
+            </label>
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-primary hover:bg-primary-hover disabled:bg-primary/50 text-background rounded-lg font-bold text-sm transition-all duration-200 shadow-md shadow-primary/10 active:scale-[0.99] cursor-pointer"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Verifying credentials...</span>
+              </>
+            ) : (
+              <>
+                <Lock className="w-4 h-4" />
+                <span>Sign In</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Register footer link */}
+        <div className="pt-3 border-t border-border text-center text-xs text-text-secondary flex items-center justify-center space-x-1">
+          <span>Don&apos;t have a clinic instance?</span>
+          <Link
+            href="/register"
+            className="text-primary font-bold hover:underline flex items-center space-x-1"
+          >
+            <span>Register Clinic</span>
+            <ArrowRight className="w-3 h-3 inline" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

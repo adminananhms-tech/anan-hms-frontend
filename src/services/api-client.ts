@@ -1,0 +1,271 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { dataCache } from "./data-cache";
+
+export interface ApiRequestOptions extends RequestInit {
+  timeout?: number;
+  params?: Record<string, string>;
+  skipCache?: boolean;
+  ttlMs?: number;
+}
+
+export interface ApiResponse<T = any> {
+  success: boolean;
+  data: T;
+  statusCode?: number;
+  fromCache?: boolean;
+}
+
+export class ApiError extends Error {
+  statusCode?: number;
+  errors?: string[];
+
+  constructor(message: string, statusCode?: number, errors?: string[]) {
+    super(message);
+    this.name = "ApiError";
+    this.statusCode = statusCode;
+    this.errors = errors;
+  }
+}
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+
+export async function apiClient<T = any>(
+  endpoint: string,
+  options: ApiRequestOptions = {},
+): Promise<ApiResponse<T>> {
+  const { timeout = 10000, params, headers, ...restOptions } = options;
+
+  // Build URL with query params
+  let url = `${BASE_URL}/${endpoint.replace(/^\//, "")}`;
+  if (params) {
+    const searchParams = new URLSearchParams(params);
+    url += `?${searchParams.toString()}`;
+  }
+
+  // Handle Timeout
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+  const defaultHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  };
+
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      defaultHeaders["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
+  try {
+    const response = await fetch(url, {
+      ...restOptions,
+      headers: {
+        ...defaultHeaders,
+        ...headers,
+      },
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    const contentType = response.headers.get("content-type");
+    let responseData: any = {};
+    if (contentType && contentType.includes("application/json")) {
+      responseData = await response.json();
+    } else {
+      responseData = { success: response.ok, data: await response.text() };
+    }
+
+    if (!response.ok) {
+      if (
+        response.status === 401 &&
+        typeof window !== "undefined" &&
+        !endpoint.includes("auth/login")
+      ) {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        localStorage.removeItem("user_context");
+        dataCache.clear();
+      }
+
+      throw new ApiError(
+        responseData.message || `Request failed with status ${response.status}`,
+        response.status,
+        responseData.errors,
+      );
+    }
+
+    // Wrap or return the structured format
+    if (
+      responseData &&
+      typeof responseData === "object" &&
+      "success" in responseData
+    ) {
+      return responseData as ApiResponse<T>;
+    }
+
+    return {
+      success: true,
+      data: responseData as T,
+      statusCode: response.status,
+    };
+  } catch (error: any) {
+    clearTimeout(timeoutId);
+
+    if (error.name === "AbortError") {
+      throw new ApiError("Request timed out", 408);
+    }
+    if (error instanceof ApiError) {
+      throw error;
+    }
+
+    throw new ApiError(error.message || "Network error occurred", 500);
+  }
+}
+
+export const api = {
+  get: <T = any>(endpoint: string, options?: ApiRequestOptions) =>
+    apiClient<T>(endpoint, { ...options, method: "GET" }),
+
+  /**
+   * SWR Cached GET: Returns cached data immediately if available,
+   * while revalidating fresh data in the background silently.
+   */
+  getWithCache: async <T = any>(
+    endpoint: string,
+    options?: ApiRequestOptions,
+    ttlMs = 180000,
+  ): Promise<ApiResponse<T>> => {
+    const cacheKey = dataCache.makeKey(endpoint, options?.params);
+
+    // If cache not skipped, check memory/session cache
+    if (!options?.skipCache) {
+      const cached = dataCache.get<T>(cacheKey);
+      if (cached) {
+        // If stale, revalidate in background without blocking caller
+        if (cached.isStale) {
+          dataCache.dedupe(cacheKey, async () => {
+            try {
+              const fresh = await apiClient<T>(endpoint, {
+                ...options,
+                method: "GET",
+              });
+              dataCache.set(cacheKey, fresh.data, ttlMs);
+              return fresh.data;
+            } catch {
+              // Silently fail background revalidation and keep using cache
+            }
+          });
+        }
+
+        return {
+          success: true,
+          data: cached.data,
+          fromCache: true,
+        };
+      }
+    }
+
+    // Fetch and cache result
+    return dataCache.dedupe(cacheKey, async () => {
+      const response = await apiClient<T>(endpoint, {
+        ...options,
+        method: "GET",
+      });
+      dataCache.set(cacheKey, response.data, ttlMs);
+      return response;
+    });
+  },
+
+  /**
+   * Background prefetch helper with low priority
+   */
+  prefetch: <T = any>(
+    endpoint: string,
+    params?: Record<string, string>,
+    ttlMs = 180000,
+  ): void => {
+    const cacheKey = dataCache.makeKey(endpoint, params);
+    const cached = dataCache.get<T>(cacheKey);
+    if (!cached || cached.isStale) {
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        (window as any).requestIdleCallback(() => {
+          api
+            .get<T>(endpoint, { params })
+            .then((res) => dataCache.set(cacheKey, res.data, ttlMs))
+            .catch(() => {});
+        });
+      } else {
+        setTimeout(() => {
+          api
+            .get<T>(endpoint, { params })
+            .then((res) => dataCache.set(cacheKey, res.data, ttlMs))
+            .catch(() => {});
+        }, 100);
+      }
+    }
+  },
+
+  post: async <T = any>(
+    endpoint: string,
+    body: any,
+    options?: ApiRequestOptions,
+  ) => {
+    // Invalidate related cache entries
+    const rootPath = endpoint.split("/")[0];
+    dataCache.invalidate(rootPath);
+    dataCache.invalidate("reports");
+    dataCache.invalidate("revenue-control");
+
+    return apiClient<T>(endpoint, {
+      ...options,
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  },
+
+  put: async <T = any>(
+    endpoint: string,
+    body: any,
+    options?: ApiRequestOptions,
+  ) => {
+    const rootPath = endpoint.split("/")[0];
+    dataCache.invalidate(rootPath);
+    dataCache.invalidate("reports");
+    dataCache.invalidate("revenue-control");
+
+    return apiClient<T>(endpoint, {
+      ...options,
+      method: "PUT",
+      body: JSON.stringify(body),
+    });
+  },
+
+  patch: async <T = any>(
+    endpoint: string,
+    body: any,
+    options?: ApiRequestOptions,
+  ) => {
+    const rootPath = endpoint.split("/")[0];
+    dataCache.invalidate(rootPath);
+    dataCache.invalidate("reports");
+    dataCache.invalidate("revenue-control");
+
+    return apiClient<T>(endpoint, {
+      ...options,
+      method: "PATCH",
+      body: JSON.stringify(body),
+    });
+  },
+
+  delete: async <T = any>(endpoint: string, options?: ApiRequestOptions) => {
+    const rootPath = endpoint.split("/")[0];
+    dataCache.invalidate(rootPath);
+    dataCache.invalidate("reports");
+    dataCache.invalidate("revenue-control");
+
+    return apiClient<T>(endpoint, { ...options, method: "DELETE" });
+  },
+};

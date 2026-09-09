@@ -1,0 +1,899 @@
+"use client";
+
+import React, { useState, useEffect, useCallback } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { api } from "@/services/api-client";
+import {
+  Settings,
+  Users,
+  Clock,
+  Loader2,
+  Check,
+  AlertCircle,
+  UserPlus,
+  Lock,
+  Plus,
+  Coins,
+  Award,
+  Calendar,
+  Globe,
+  Mail,
+  Phone,
+  MapPin,
+  ShieldCheck,
+  ToggleLeft,
+  ToggleRight,
+} from "lucide-react";
+import { Permission, AvailabilitySlot } from "@clinic-management/types";
+import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+import { RolesPermissionsManager } from "@/components/settings/RolesPermissionsManager";
+
+interface TeamMember {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  isActive: boolean;
+  role: string;
+  doctorProfile?: {
+    specialization: string;
+    registrationNumber: string;
+    consultationFee: number;
+    availability: AvailabilitySlot[];
+  } | null;
+  staffProfile?: {
+    department: string;
+    jobTitle: string;
+  } | null;
+}
+
+export default function SettingsPage() {
+  const { clinic } = useAuth();
+  const [activeTab, setActiveTab] = useState<
+    "clinic" | "team" | "doctors" | "permissions"
+  >("clinic");
+  const [isLoading, setIsLoading] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Clinic profile form state
+  const [clinicName, setClinicName] = useState("");
+  const [clinicPhone, setClinicPhone] = useState("");
+  const [clinicEmail, setClinicEmail] = useState("");
+  const [clinicAddress, setClinicAddress] = useState("");
+  const [clinicTimezone, setClinicTimezone] = useState("UTC");
+
+  // Team list state
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState("RECEPTIONIST");
+  const [generatedInviteToken, setGeneratedInviteToken] = useState<
+    string | null
+  >(null);
+
+  // Password override state
+  const [selectedResetUser, setSelectedResetUser] = useState<string | null>(
+    null,
+  );
+  const [newPassword, setNewPassword] = useState("");
+
+  // Doctor editing profile state
+  const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null);
+  const [specialization, setSpecialization] = useState("");
+  const [registrationNumber, setRegistrationNumber] = useState("");
+  const [consultationFee, setConsultationFee] = useState(0);
+  const [availSlots, setAvailSlots] = useState<AvailabilitySlot[]>([]);
+
+  const fetchClinicDetails = useCallback(async () => {
+    if (!clinic) return;
+    try {
+      const response = await api.get(`clinics/${clinic.id}`);
+      const data = response.data;
+      setClinicName(data.name || "");
+      setClinicPhone(data.phone || "");
+      setClinicEmail(data.email || "");
+      setClinicAddress(data.address || "");
+      setClinicTimezone(data.timezone || "UTC");
+    } catch (err: unknown) {
+      console.error("Error fetching clinic details:", err);
+    }
+  }, [clinic]);
+
+  const selectDoctorForEdit = useCallback((doc: TeamMember) => {
+    setSelectedDoctorId(doc.id);
+    setSpecialization(doc.doctorProfile?.specialization || "General Practice");
+    setRegistrationNumber(doc.doctorProfile?.registrationNumber || "PENDING");
+    setConsultationFee(doc.doctorProfile?.consultationFee || 0);
+    setAvailSlots(doc.doctorProfile?.availability || []);
+  }, []);
+
+  const fetchTeam = useCallback(async () => {
+    try {
+      const response = await api.get("users");
+      setTeamMembers(response.data || []);
+
+      // Auto select first doctor for schedule edits if available
+      const firstDoc = response.data?.find(
+        (u: TeamMember) => u.role === "DOCTOR",
+      );
+      if (firstDoc && !selectedDoctorId) {
+        selectDoctorForEdit(firstDoc);
+      }
+    } catch (err: unknown) {
+      console.error("Error fetching team list:", err);
+    }
+  }, [selectedDoctorId, selectDoctorForEdit]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const searchParams = new URLSearchParams(window.location.search);
+      const tabParam = searchParams.get("tab");
+      if (
+        tabParam === "permissions" ||
+        tabParam === "team" ||
+        tabParam === "doctors" ||
+        tabParam === "clinic"
+      ) {
+        setActiveTab(tabParam as "clinic" | "team" | "doctors" | "permissions");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (clinic) {
+      fetchClinicDetails();
+      fetchTeam();
+    }
+  }, [clinic, fetchClinicDetails, fetchTeam]);
+
+  const handleUpdateClinic = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!clinic) return;
+    setIsLoading(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      await api.patch(`clinics/${clinic.id}`, {
+        name: clinicName,
+        phone: clinicPhone,
+        email: clinicEmail,
+        address: clinicAddress,
+        timezone: clinicTimezone,
+      });
+      setSuccessMsg("Clinic configuration details saved successfully.");
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error ? err.message : "Failed to save clinic details.";
+      setErrorMsg(errorMsgText);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleInviteUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setGeneratedInviteToken(null);
+    if (!inviteEmail) return;
+
+    setIsLoading(true);
+    try {
+      const response = await api.post<{ token: string }>("users/invite", {
+        email: inviteEmail,
+        role: inviteRole,
+      });
+      setSuccessMsg("Invitation token successfully generated.");
+      setGeneratedInviteToken(response.data?.token || "");
+      setInviteEmail("");
+      fetchTeam();
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error ? err.message : "Failed to send invitation.";
+      setErrorMsg(errorMsgText);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleToggleUserStatus = async (
+    memberId: string,
+    currentStatus: boolean,
+  ) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      await api.post(`auth/users/${memberId}/status`, {
+        isActive: !currentStatus,
+      });
+      setSuccessMsg(`User status updated successfully.`);
+      fetchTeam();
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error ? err.message : "Failed to update user status.";
+      setErrorMsg(errorMsgText);
+    }
+  };
+
+  const handleChangeUserRole = async (memberId: string, newRole: string) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      await api.patch(`users/${memberId}/role`, {
+        role: newRole,
+      });
+      setSuccessMsg("User role updated successfully.");
+      fetchTeam();
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error ? err.message : "Failed to change role.";
+      setErrorMsg(errorMsgText);
+    }
+  };
+
+  const handleResetUserPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedResetUser || !newPassword) return;
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setIsLoading(true);
+    try {
+      await api.post(`users/${selectedResetUser}/reset-password`, {
+        password: newPassword,
+      });
+      setSuccessMsg("User password overridden successfully.");
+      setNewPassword("");
+      setSelectedResetUser(null);
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error
+          ? err.message
+          : "Failed to override user password.";
+      setErrorMsg(errorMsgText);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUpdateDoctorProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedDoctorId) return;
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setIsLoading(true);
+    try {
+      await api.put(`users/${selectedDoctorId}/doctor-profile`, {
+        specialization,
+        registrationNumber,
+        consultationFee,
+        availability: availSlots,
+      });
+      setSuccessMsg("Practitioner clinical settings updated successfully.");
+      fetchTeam();
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error
+          ? err.message
+          : "Failed to save practitioner profile.";
+      setErrorMsg(errorMsgText);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const addAvailSlot = () => {
+    setAvailSlots([
+      ...availSlots,
+      { dayOfWeek: 1, startTime: "09:00", endTime: "17:00" },
+    ]);
+  };
+
+  const updateAvailSlot = (
+    index: number,
+    key: keyof AvailabilitySlot,
+    val: string | number,
+  ) => {
+    const updated = [...availSlots];
+    updated[index] = { ...updated[index], [key]: val };
+    setAvailSlots(updated);
+  };
+
+  const removeAvailSlot = (index: number) => {
+    setAvailSlots(availSlots.filter((_, i) => i !== index));
+  };
+
+  return (
+    <ProtectedRoute permission={Permission.CLINIC_SETTINGS}>
+      <div className="space-y-6">
+        {/* Header Title */}
+        <div>
+          <h2 className="text-2xl font-bold text-text-primary tracking-tight font-sans">
+            Clinic Control Center
+          </h2>
+          <p className="text-text-secondary text-sm">
+            Modify clinic details, organize your medical staff roster, and set
+            practitioner schedules.
+          </p>
+        </div>
+
+        {/* Success/Error Alerts */}
+        {successMsg && (
+          <div className="flex items-start space-x-3 p-3.5 bg-success/15 border border-success/20 rounded-lg text-success text-sm animate-fade-in">
+            <Check className="w-5 h-5 flex-shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+        )}
+        {errorMsg && (
+          <div className="flex items-start space-x-3 p-3.5 bg-error/10 border border-error/20 rounded-lg text-error text-sm animate-fade-in">
+            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* Tabs Bar */}
+        <div className="flex border-b border-border space-x-6">
+          <button
+            onClick={() => setActiveTab("clinic")}
+            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 ${
+              activeTab === "clinic"
+                ? "border-primary text-primary"
+                : "border-transparent text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+            <span>Clinic Settings</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("team")}
+            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 ${
+              activeTab === "team"
+                ? "border-primary text-primary"
+                : "border-transparent text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Team Directory</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("doctors")}
+            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 ${
+              activeTab === "doctors"
+                ? "border-primary text-primary"
+                : "border-transparent text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Practitioner Schedules</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("permissions")}
+            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 ${
+              activeTab === "permissions"
+                ? "border-primary text-primary"
+                : "border-transparent text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Roles & Permissions</span>
+          </button>
+        </div>
+
+        {/* Tab Contents: Clinic Profile */}
+        {activeTab === "clinic" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form
+              onSubmit={handleUpdateClinic}
+              className="lg:col-span-2 glass-card p-6 space-y-6"
+            >
+              <h3 className="text-lg font-bold text-text-primary">
+                Clinic Profile Parameters
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5 col-span-2">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Clinic Name
+                  </label>
+                  <input
+                    type="text"
+                    value={clinicName}
+                    onChange={(e) => setClinicName(e.target.value)}
+                    className="w-full bg-surface border border-border focus:border-primary px-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Support Email
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <input
+                      type="email"
+                      value={clinicEmail}
+                      onChange={(e) => setClinicEmail(e.target.value)}
+                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Contact Phone
+                  </label>
+                  <div className="relative">
+                    <Phone className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <input
+                      type="text"
+                      value={clinicPhone}
+                      onChange={(e) => setClinicPhone(e.target.value)}
+                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 col-span-2">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Address Details
+                  </label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <input
+                      type="text"
+                      value={clinicAddress}
+                      onChange={(e) => setClinicAddress(e.target.value)}
+                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Workspace Timezone
+                  </label>
+                  <div className="relative">
+                    <Globe className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <select
+                      value={clinicTimezone}
+                      onChange={(e) => setClinicTimezone(e.target.value)}
+                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    >
+                      <option value="UTC">
+                        UTC (Universal Coordinate Time)
+                      </option>
+                      <option value="Asia/Kolkata">
+                        IST (Indian Standard Time)
+                      </option>
+                      <option value="America/New_York">
+                        EST (Eastern Standard Time)
+                      </option>
+                      <option value="Europe/London">
+                        GMT (Greenwich Mean Time)
+                      </option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="px-6 py-2.5 bg-primary text-background hover:bg-primary-hover disabled:bg-primary/50 font-bold text-sm rounded-lg transition-colors duration-150 flex items-center space-x-2"
+              >
+                {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Save Clinic Profile</span>
+              </button>
+            </form>
+
+            <div className="glass-card p-6 space-y-6 self-start">
+              <h3 className="text-base font-bold text-text-primary">
+                Clinical SaaS Metadata
+              </h3>
+              <div className="space-y-3.5 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-text-secondary">Workspace ID:</span>
+                  <span className="font-mono text-xs text-text-primary truncate max-w-[150px]">
+                    {clinic?.id}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-text-secondary">Billing Currency:</span>
+                  <span className="font-bold text-text-primary">INR (₹)</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-text-secondary">
+                    Default Visit Window:
+                  </span>
+                  <span className="text-primary font-semibold">15 Minutes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab Contents: Team Directory */}
+        {activeTab === "team" && (
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="xl:col-span-2 space-y-6">
+              {/* Reset Password Modal */}
+              {selectedResetUser && (
+                <form
+                  onSubmit={handleResetUserPassword}
+                  className="glass-card p-4 border border-primary/20 bg-primary/5 space-y-4 animate-fade-in"
+                >
+                  <div className="flex justify-between items-center">
+                    <h4 className="text-sm font-bold text-primary flex items-center space-x-1.5">
+                      <Lock className="w-4 h-4" />
+                      <span>Administrative Password Override</span>
+                    </h4>
+                    <button
+                      onClick={() => setSelectedResetUser(null)}
+                      type="button"
+                      className="text-xs text-text-muted hover:text-text-primary"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <div className="flex gap-4">
+                    <input
+                      type="password"
+                      placeholder="Enter new password (min 6 chars)"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="flex-1 bg-surface border border-border focus:border-primary px-3 py-1.5 text-xs rounded"
+                      required
+                    />
+                    <button
+                      type="submit"
+                      className="bg-primary text-background px-4 py-1.5 rounded text-xs font-semibold hover:bg-primary-hover"
+                    >
+                      Reset Now
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Roster List Table */}
+              <div className="glass-card overflow-hidden">
+                <table className="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr className="border-b border-border text-text-secondary bg-surface/30">
+                      <th className="p-4 font-semibold">Roster Member</th>
+                      <th className="p-4 font-semibold">Workspace Role</th>
+                      <th className="p-4 font-semibold text-center">Status</th>
+                      <th className="p-4 font-semibold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {teamMembers.map((member) => (
+                      <tr
+                        key={member.id}
+                        className="hover:bg-surface/20 transition-colors"
+                      >
+                        <td className="p-4">
+                          <div className="flex flex-col">
+                            <span className="font-bold text-text-primary">{`${member.firstName} ${member.lastName}`}</span>
+                            <span className="text-xs text-text-secondary">
+                              {member.email}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <select
+                            value={member.role}
+                            onChange={(e) =>
+                              handleChangeUserRole(member.id, e.target.value)
+                            }
+                            className="bg-surface border border-border text-text-secondary text-xs rounded px-2 py-1"
+                          >
+                            <option value="CLINIC_ADMIN">Clinic Admin</option>
+                            <option value="DOCTOR">
+                              Practitioner (Doctor)
+                            </option>
+                            <option value="RECEPTIONIST">Receptionist</option>
+                            <option value="LAB_STAFF">Lab Staff</option>
+                          </select>
+                        </td>
+                        <td className="p-4 text-center">
+                          <button
+                            onClick={() =>
+                              handleToggleUserStatus(member.id, member.isActive)
+                            }
+                          >
+                            {member.isActive ? (
+                              <span className="inline-flex items-center text-xs text-success font-semibold space-x-1">
+                                <ToggleRight className="w-5 h-5" />
+                                <span>Active</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center text-xs text-text-muted space-x-1">
+                                <ToggleLeft className="w-5 h-5 text-text-muted" />
+                                <span>Disabled</span>
+                              </span>
+                            )}
+                          </button>
+                        </td>
+                        <td className="p-4 text-right">
+                          <button
+                            onClick={() => setSelectedResetUser(member.id)}
+                            className="text-xs font-semibold text-primary hover:underline px-2"
+                          >
+                            Reset Password
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Invite Workspace Member Card */}
+            <div className="space-y-6">
+              <form
+                onSubmit={handleInviteUser}
+                className="glass-card p-6 space-y-4"
+              >
+                <h3 className="text-base font-bold text-text-primary flex items-center space-x-2">
+                  <UserPlus className="w-5 h-5 text-primary" />
+                  <span>Invite Team Member</span>
+                </h3>
+
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      placeholder="nurse@apexhealth.com"
+                      className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Roster Role
+                    </label>
+                    <select
+                      value={inviteRole}
+                      onChange={(e) => setInviteRole(e.target.value)}
+                      className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    >
+                      <option value="DOCTOR">Practitioner (Doctor)</option>
+                      <option value="RECEPTIONIST">Receptionist</option>
+                      <option value="LAB_STAFF">Lab Staff</option>
+                      <option value="CLINIC_ADMIN">Clinic Admin</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-2 bg-primary text-background font-bold hover:bg-primary-hover rounded-lg text-sm transition-all"
+                >
+                  Generate Invitation Link
+                </button>
+              </form>
+
+              {/* Dev invitation token preview */}
+              {generatedInviteToken && (
+                <div className="glass-card p-4 border border-primary/20 space-y-2.5 animate-fade-in bg-primary/5">
+                  <h4 className="text-xs font-bold text-primary uppercase">
+                    Workspace Registration Token
+                  </h4>
+                  <p className="text-[11px] text-text-secondary leading-relaxed">
+                    Copy and open this link to register the invited user
+                    profile:
+                  </p>
+                  <div className="bg-background border border-border p-2 rounded text-[10px] font-mono text-text-primary select-all break-all">
+                    {`http://localhost:3000/login/reset-password?token=${generatedInviteToken}`}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Tab Contents: Practitioner Schedule */}
+        {activeTab === "doctors" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Doctors list side panel */}
+            <div className="glass-card p-4 space-y-3 self-start">
+              <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider px-2">
+                Practitioner Roster
+              </h3>
+              <div className="space-y-1">
+                {teamMembers
+                  .filter((m) => m.role === "DOCTOR")
+                  .map((doc) => (
+                    <button
+                      key={doc.id}
+                      onClick={() => selectDoctorForEdit(doc)}
+                      className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                        selectedDoctorId === doc.id
+                          ? "bg-primary/10 text-primary font-semibold"
+                          : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                      }`}
+                    >
+                      {`Dr. ${doc.firstName} ${doc.lastName}`}
+                    </button>
+                  ))}
+                {teamMembers.filter((m) => m.role === "DOCTOR").length ===
+                  0 && (
+                  <p className="text-xs text-text-muted p-4 text-center">
+                    No doctors registered in roster.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Doctor Profile and Availability schedule form */}
+            {selectedDoctorId && (
+              <form
+                onSubmit={handleUpdateDoctorProfile}
+                className="lg:col-span-2 glass-card p-6 space-y-6"
+              >
+                <h3 className="text-lg font-bold text-text-primary">
+                  Clinical Practitioner Configuration
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase flex items-center space-x-1">
+                      <Award className="w-3.5 h-3.5 text-primary" />
+                      <span>Specialization</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={specialization}
+                      onChange={(e) => setSpecialization(e.target.value)}
+                      placeholder="e.g. Pediatrics"
+                      className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg outline-none text-text-primary"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase flex items-center space-x-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                      <span>Medical Registration Code</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={registrationNumber}
+                      onChange={(e) => setRegistrationNumber(e.target.value)}
+                      placeholder="e.g. Reg-501243"
+                      className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg outline-none text-text-primary"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase flex items-center space-x-1">
+                      <Coins className="w-3.5 h-3.5 text-primary" />
+                      <span>Consultation Charge (INR)</span>
+                    </label>
+                    <input
+                      type="number"
+                      value={consultationFee}
+                      onChange={(e) =>
+                        setConsultationFee(Number(e.target.value))
+                      }
+                      className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg outline-none text-text-primary"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Availability Working Slots */}
+                <div className="space-y-4 pt-2">
+                  <div className="flex justify-between items-center">
+                    <h4 className="text-sm font-bold text-text-primary flex items-center space-x-2">
+                      <Clock className="w-4 h-4 text-primary" />
+                      <span>Weekly Availability Schedule</span>
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={addAvailSlot}
+                      className="text-xs font-semibold text-primary hover:underline flex items-center space-x-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Work Slot</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {availSlots.map((slot, i) => (
+                      <div
+                        key={i}
+                        className="flex flex-wrap items-center gap-3 bg-surface/40 border border-border p-2 rounded-lg text-xs animate-fade-in"
+                      >
+                        {/* Day Selector */}
+                        <select
+                          value={slot.dayOfWeek}
+                          onChange={(e) =>
+                            updateAvailSlot(
+                              i,
+                              "dayOfWeek",
+                              Number(e.target.value),
+                            )
+                          }
+                          className="bg-surface border border-border text-text-primary rounded p-1.5 outline-none"
+                        >
+                          <option value="1">Monday</option>
+                          <option value="2">Tuesday</option>
+                          <option value="3">Wednesday</option>
+                          <option value="4">Thursday</option>
+                          <option value="5">Friday</option>
+                          <option value="6">Saturday</option>
+                          <option value="0">Sunday</option>
+                        </select>
+
+                        {/* Times */}
+                        <div className="flex items-center space-x-1.5">
+                          <input
+                            type="time"
+                            value={slot.startTime}
+                            onChange={(e) =>
+                              updateAvailSlot(i, "startTime", e.target.value)
+                            }
+                            className="bg-surface border border-border rounded p-1 text-text-primary outline-none"
+                          />
+                          <span className="text-text-muted">to</span>
+                          <input
+                            type="time"
+                            value={slot.endTime}
+                            onChange={(e) =>
+                              updateAvailSlot(i, "endTime", e.target.value)
+                            }
+                            className="bg-surface border border-border rounded p-1 text-text-primary outline-none"
+                          />
+                        </div>
+
+                        {/* Remove */}
+                        <button
+                          type="button"
+                          onClick={() => removeAvailSlot(i)}
+                          className="text-error hover:underline ml-auto font-semibold px-2 py-1"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))}
+                    {availSlots.length === 0 && (
+                      <p className="text-xs text-text-muted p-4 text-center border border-dashed border-border rounded-lg">
+                        No working hour slots defined. Add slots to make this
+                        practitioner bookable.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="px-6 py-2.5 bg-primary text-background hover:bg-primary-hover disabled:bg-primary/50 font-bold text-sm rounded-lg transition-colors flex items-center space-x-2"
+                >
+                  {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>Save Roster Schedule</span>
+                </button>
+              </form>
+            )}
+          </div>
+        )}
+
+        {/* Tab Contents: Roles & Permissions */}
+        {activeTab === "permissions" && <RolesPermissionsManager />}
+      </div>
+    </ProtectedRoute>
+  );
+}

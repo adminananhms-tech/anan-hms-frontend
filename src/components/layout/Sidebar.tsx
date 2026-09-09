@@ -1,0 +1,225 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { Permission, UserRole } from "@clinic-management/types";
+import {
+  LayoutDashboard,
+  Users,
+  Calendar,
+  FileText,
+  Settings,
+  LogOut,
+  ShieldAlert,
+  UserCheck,
+  Bed,
+  FlaskConical,
+  CreditCard,
+  Layers,
+  BellRing,
+  BarChart3,
+  ShieldCheck,
+  Tv,
+} from "lucide-react";
+import { backgroundPreloader } from "@/services/background-preloader";
+
+interface MenuItem {
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  path: string;
+  permission?: Permission;
+  superAdminOnly?: boolean;
+  apiEndpoint?: string;
+}
+
+const MENU_ITEMS: MenuItem[] = [
+  { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", apiEndpoint: "reports/summary" },
+  {
+    label: "Patient Portal",
+    icon: Users,
+    path: "/portal",
+    apiEndpoint: "patients",
+  },
+  {
+    label: "Patients",
+    icon: Users,
+    path: "/patients",
+    permission: Permission.PATIENT_VIEW,
+    apiEndpoint: "patients",
+  },
+  {
+    label: "Appointments",
+    icon: Calendar,
+    path: "/appointments",
+    permission: Permission.APPOINTMENT_VIEW,
+    apiEndpoint: "appointments",
+  },
+  {
+    label: "Live Queue",
+    icon: Layers,
+    path: "/queue",
+    permission: Permission.APPOINTMENT_VIEW,
+    apiEndpoint: "appointments",
+  },
+  {
+    label: "TV Waiting Screen",
+    icon: Tv,
+    path: "/tv-display",
+    permission: Permission.APPOINTMENT_VIEW,
+    apiEndpoint: "appointments",
+  },
+  {
+    label: "Consultations",
+    icon: FileText,
+    path: "/consultations",
+    permission: Permission.CONSULTATION_VIEW,
+    apiEndpoint: "consultations",
+  },
+  {
+    label: "Inpatient (IPD)",
+    icon: Bed,
+    path: "/ipd",
+    permission: Permission.IPD_VIEW,
+    apiEndpoint: "ipd/admissions",
+  },
+  {
+    label: "Laboratory",
+    icon: FlaskConical,
+    path: "/lab",
+    permission: Permission.LAB_VIEW,
+    apiEndpoint: "labs/orders",
+  },
+  {
+    label: "Billing",
+    icon: CreditCard,
+    path: "/billing",
+    permission: Permission.INVOICE_VIEW,
+    apiEndpoint: "invoices",
+  },
+  {
+    label: "Revenue Control ⭐",
+    icon: ShieldAlert,
+    path: "/revenue-control",
+    permission: Permission.REVENUE_AUDIT_VIEW,
+    apiEndpoint: "revenue-control/summary",
+  },
+  {
+    label: "Automations & Alerts",
+    icon: BellRing,
+    path: "/notifications",
+    permission: Permission.NOTIFICATION_VIEW,
+    apiEndpoint: "notifications",
+  },
+  {
+    label: "Reports & Analytics",
+    icon: BarChart3,
+    path: "/reports",
+    permission: Permission.REPORT_VIEW,
+    apiEndpoint: "reports/summary",
+  },
+  {
+    label: "Super Admin Platform",
+    icon: ShieldCheck,
+    path: "/admin",
+    superAdminOnly: true,
+    apiEndpoint: "clinics/platform/summary",
+  },
+  {
+    label: "Audit Logs & Security",
+    icon: ShieldCheck,
+    path: "/audit-logs",
+    permission: Permission.AUDIT_LOG_VIEW,
+    apiEndpoint: "audit-logs",
+  },
+  {
+    label: "System Settings",
+    icon: Settings,
+    path: "/dashboard/settings",
+    permission: Permission.CLINIC_SETTINGS,
+  },
+];
+
+export function Sidebar() {
+  const pathname = usePathname();
+  const { user, role, logout, hasPermission } = useAuth();
+
+  const filteredMenuItems = MENU_ITEMS.filter((item) => {
+    if (item.superAdminOnly) {
+      return role === UserRole.SUPER_ADMIN;
+    }
+    if (!item.permission) return true;
+    return hasPermission(item.permission);
+  });
+
+  const handleWarmLink = (endpoint?: string) => {
+    if (endpoint) {
+      backgroundPreloader.warmEndpoint(endpoint);
+    }
+  };
+
+  return (
+    <aside className="w-64 glass border-r border-border flex flex-col h-screen fixed left-0 top-0 z-20">
+      {/* Brand Logo Header */}
+      <div className="h-16 flex items-center px-6 border-b border-border">
+        <Link href="/dashboard" className="flex items-center space-x-2">
+          <ShieldAlert className="w-7 h-7 text-primary glow-text" />
+          <span className="text-lg font-bold text-text-primary font-sans tracking-wide">
+            Antigravity Med
+          </span>
+        </Link>
+      </div>
+
+      {/* Navigation Links */}
+      <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        {filteredMenuItems.map((item) => {
+          const Icon = item.icon;
+          const isActive =
+            pathname === item.path || pathname.startsWith(`${item.path}/`);
+
+          return (
+            <Link
+              key={item.path}
+              href={item.path}
+              prefetch={true}
+              onMouseEnter={() => handleWarmLink(item.apiEndpoint)}
+              onFocus={() => handleWarmLink(item.apiEndpoint)}
+              className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                isActive
+                  ? "bg-primary/10 text-primary border-l-2 border-primary pl-3.5"
+                  : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+              }`}
+            >
+              <Icon className={`w-5 h-5 ${isActive ? "text-primary" : ""}`} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Sidebar Footer displaying User context */}
+      <div className="p-4 border-t border-border bg-surface/30 space-y-3">
+        {user && (
+          <div className="px-4 py-1 space-y-0.5">
+            <p className="text-xs font-semibold text-text-muted uppercase tracking-wider">
+              Connected as
+            </p>
+            <p className="text-sm font-bold text-text-primary truncate">{`${user.firstName} ${user.lastName}`}</p>
+            <p className="text-xs text-primary font-semibold truncate flex items-center gap-1">
+              <UserCheck className="w-3 h-3" />
+              <span>{role?.replace("_", " ")}</span>
+            </p>
+          </div>
+        )}
+        <button
+          onClick={logout}
+          className="w-full flex items-center space-x-3 px-4 py-3 text-sm font-medium text-error hover:bg-error/10 rounded-lg transition-all duration-200"
+        >
+          <LogOut className="w-5 h-5" />
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+  );
+}

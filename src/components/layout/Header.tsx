@@ -1,0 +1,291 @@
+"use client";
+
+import React, { useEffect, useState, useCallback, useRef } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  Bell,
+  Activity,
+  User,
+  ShieldCheck,
+  Check,
+  Clock,
+  Sparkles,
+  ExternalLink,
+  CheckCheck,
+  Stethoscope,
+  FlaskConical,
+  Receipt,
+  AlertTriangle,
+} from "lucide-react";
+import { api } from "@/services/api-client";
+import { useAuth } from "@/context/AuthContext";
+import { NotificationDetails } from "@clinic-management/types";
+
+export function Header() {
+  const pathname = usePathname();
+  const { user, role } = useAuth();
+  const [dbStatus, setDbStatus] = useState<"online" | "offline" | "checking">("checking");
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifications, setNotifications] = useState<NotificationDetails[]>([]);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const getPageTitle = () => {
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments.length === 0) return "Overview";
+    const firstSegment = segments[0];
+    if (firstSegment === "revenue-control") return "Revenue Control ⭐";
+    if (firstSegment === "ipd") return "Inpatient Management (IPD)";
+    if (firstSegment === "lab") return "Clinical Laboratory Hub";
+    if (firstSegment === "notifications") return "Automations & Alerts Hub";
+    return firstSegment.charAt(0).toUpperCase() + firstSegment.slice(1);
+  };
+
+  const fetchNotifications = useCallback(async () => {
+    try {
+      const res = await api.get<{ notifications: NotificationDetails[]; unreadCount: number }>("notifications");
+      if (res.data) {
+        setNotifications(res.data.notifications || []);
+        setUnreadCount(res.data.unreadCount || 0);
+      }
+    } catch {
+      // Ignore notification fetch errors on unauth
+    }
+  }, []);
+
+  useEffect(() => {
+    const checkHealth = async () => {
+      try {
+        const response = await api.get("health");
+        if (response.success || response.data?.status === "ok") {
+          setDbStatus("online");
+        } else {
+          setDbStatus("offline");
+        }
+      } catch {
+        setDbStatus("offline");
+      }
+    };
+
+    checkHealth();
+    fetchNotifications();
+
+    const interval = setInterval(() => {
+      checkHealth();
+      fetchNotifications();
+    }, 20000);
+
+    return () => clearInterval(interval);
+  }, [fetchNotifications]);
+
+  // Click outside to close dropdown
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleMarkAsRead = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      await api.patch(`notifications/${id}/read`, {});
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+      );
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleMarkAllAsRead = async () => {
+    try {
+      await api.patch("notifications/read-all", {});
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const getEventIcon = (eventType: string) => {
+    if (eventType.includes("APPOINTMENT")) return <Clock className="w-3.5 h-3.5 text-primary" />;
+    if (eventType.includes("LAB")) return <FlaskConical className="w-3.5 h-3.5 text-cyan-400" />;
+    if (eventType.includes("PRESCRIPTION")) return <Stethoscope className="w-3.5 h-3.5 text-purple-400" />;
+    if (eventType.includes("PAYMENT") || eventType.includes("INVOICE")) return <Receipt className="w-3.5 h-3.5 text-success" />;
+    return <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />;
+  };
+
+  const displayUserName = user ? `${user.firstName} ${user.lastName}` : "Alexander Wright";
+  const displayUserRole = role ? role.replace("_", " ") : "Super Admin";
+
+  return (
+    <header className="h-16 glass border-b border-border flex items-center justify-between px-8 fixed top-0 right-0 left-64 z-10">
+      {/* Title block */}
+      <div>
+        <h1 className="text-xl font-bold text-text-primary tracking-tight font-sans">
+          {getPageTitle()}
+        </h1>
+      </div>
+
+      {/* Right widgets */}
+      <div className="flex items-center space-x-6">
+        {/* API connection & Background sync status */}
+        <div className="flex items-center space-x-3 text-xs">
+          <div className="flex items-center space-x-1.5 bg-surface/50 border border-border px-2.5 py-1 rounded-full text-[11px]">
+            <span className="text-text-muted">Live Link:</span>
+            {dbStatus === "checking" && (
+              <span className="flex items-center space-x-1 text-text-muted animate-pulse">
+                <Activity className="w-3 h-3" />
+                <span>Syncing</span>
+              </span>
+            )}
+            {dbStatus === "online" && (
+              <span className="flex items-center space-x-1 text-emerald-400 font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Active</span>
+              </span>
+            )}
+            {dbStatus === "offline" && (
+              <span className="flex items-center space-x-1 text-rose-400 font-semibold animate-pulse">
+                <Activity className="w-3 h-3" />
+                <span>Offline</span>
+              </span>
+            )}
+          </div>
+          <span className="hidden lg:inline-flex items-center gap-1 text-[10px] text-text-muted font-mono bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full">
+            <Sparkles className="w-2.5 h-2.5" />
+            <span>Instant Preload Active</span>
+          </span>
+        </div>
+
+        {/* Notifications Bell with Live Popover */}
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setShowDropdown(!showDropdown)}
+            className="relative p-2 text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-lg transition-all duration-200"
+            aria-label="Notifications"
+          >
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-error text-background font-black text-xxs rounded-full flex items-center justify-center animate-pulse">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
+          </button>
+
+          {/* Notifications Dropdown Panel */}
+          {showDropdown && (
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface border border-border rounded-2xl shadow-2xl z-50 overflow-hidden text-xs animate-fade-in">
+              {/* Header */}
+              <div className="p-4 border-b border-border bg-surface-hover flex justify-between items-center">
+                <div className="flex items-center space-x-2">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <span className="font-bold text-text-primary">Clinical Alerts</span>
+                  {unreadCount > 0 && (
+                    <span className="px-1.5 py-0.5 bg-primary/20 text-primary font-bold rounded text-xxs">
+                      {unreadCount} new
+                    </span>
+                  )}
+                </div>
+
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleMarkAllAsRead}
+                    className="text-xxs text-primary hover:underline flex items-center space-x-1 font-semibold"
+                  >
+                    <CheckCheck className="w-3 h-3" />
+                    <span>Mark all read</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Notification List */}
+              <div className="max-h-80 overflow-y-auto divide-y divide-border">
+                {notifications.length === 0 ? (
+                  <div className="p-6 text-center text-text-secondary">
+                    <Check className="w-6 h-6 text-success mx-auto mb-1" />
+                    <p className="font-semibold text-text-primary text-xs">All Caught Up</p>
+                    <p className="text-xxs text-text-muted mt-0.5">No new alerts or notifications pending.</p>
+                  </div>
+                ) : (
+                  notifications.slice(0, 10).map((n) => (
+                    <div
+                      key={n.id}
+                      className={`p-3.5 hover:bg-surface-hover/50 transition-colors flex items-start justify-between space-x-3 ${
+                        !n.isRead ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                      }`}
+                    >
+                      <div className="flex items-start space-x-2.5">
+                        <div className="p-1.5 bg-background border border-border rounded-lg mt-0.5 flex-shrink-0">
+                          {getEventIcon(n.eventType)}
+                        </div>
+                        <div className="space-y-0.5">
+                          <p className={`text-xs ${!n.isRead ? "font-bold text-text-primary" : "text-text-secondary"}`}>
+                            {n.title}
+                          </p>
+                          <p className="text-xxs text-text-secondary line-clamp-2">
+                            {n.message}
+                          </p>
+                          <span className="text-xxs text-text-muted block font-mono">
+                            {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      </div>
+
+                      {!n.isRead && (
+                        <button
+                          onClick={(e) => handleMarkAsRead(n.id, e)}
+                          className="p-1 hover:bg-primary/20 text-primary rounded transition-colors flex-shrink-0"
+                          title="Mark as read"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Footer */}
+              <div className="p-3 border-t border-border bg-surface-hover/60 text-center">
+                <Link
+                  href="/notifications"
+                  onClick={() => setShowDropdown(false)}
+                  className="inline-flex items-center space-x-1.5 text-xs text-primary font-bold hover:underline"
+                >
+                  <span>Open Notification & Automations Hub</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Vertical divider */}
+        <div className="h-5 w-px bg-border"></div>
+
+        {/* Logged in User Profile Info */}
+        <div className="flex items-center space-x-3">
+          <div className="flex flex-col text-right">
+            <span className="text-sm font-semibold text-text-primary">
+              {displayUserName}
+            </span>
+            <span className="text-xs text-text-muted flex items-center justify-end space-x-1">
+              <ShieldCheck className="w-3 h-3 text-primary" />
+              <span>{displayUserRole}</span>
+            </span>
+          </div>
+          <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+            <User className="w-5 h-5 text-primary" />
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
