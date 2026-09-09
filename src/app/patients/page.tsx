@@ -1,3 +1,23 @@
+/**
+ * File: patients/page.tsx
+ *
+ * Purpose:
+ * Main directory and registry interface for managing clinic patients.
+ * Allows receptionists and medical staff to search, register new patients,
+ * and directly book initial appointments with real-time doctor availability checks.
+ *
+ * Why this file exists:
+ * Patient intake is the primary entry point for all clinic clinical operations.
+ * Integrating patient creation with instant slot selection prevents multi-step
+ * friction during front-desk registration workflows.
+ *
+ * Important:
+ * - Gated behind Permission.PATIENTS_VIEW and PATIENTS_CREATE.
+ * - Slot availability polling occurs only when a doctor and valid appointment date are selected.
+ *
+ * Related features:
+ * Appointments, Consultations, Invoices, Patient Detail (/patients/[id]).
+ */
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
