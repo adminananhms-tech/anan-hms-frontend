@@ -6,43 +6,43 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        background: "#0b0d10",
+        background: "var(--background)",
         surface: {
-          DEFAULT: "#12161b",
-          hover: "#191f27",
+          DEFAULT: "var(--surface)",
+          hover: "var(--surface-hover)",
         },
         border: {
-          DEFAULT: "#202730",
-          focus: "#0ea5e9",
+          DEFAULT: "var(--border)",
+          focus: "var(--border-focus)",
         },
         primary: {
-          DEFAULT: "#0ea5e9",
-          hover: "#38bdf8",
+          DEFAULT: "var(--primary)",
+          hover: "var(--primary-hover)",
         },
         accent: {
-          DEFAULT: "#8b5cf6",
-          hover: "#a78bfa",
+          DEFAULT: "var(--accent)",
+          hover: "var(--accent-hover)",
         },
         success: {
-          DEFAULT: "#10b981",
+          DEFAULT: "var(--success)",
         },
         warning: {
-          DEFAULT: "#f59e0b",
+          DEFAULT: "var(--warning)",
         },
         info: {
-          DEFAULT: "#38bdf8",
+          DEFAULT: "var(--info)",
         },
         error: {
-          DEFAULT: "#f43f5e",
+          DEFAULT: "var(--error)",
         },
         text: {
-          primary: "#f8fafc",
-          secondary: "#94a3b8",
-          muted: "#64748b",
+          primary: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
         },
-        "text-primary": "#f8fafc",
-        "text-secondary": "#94a3b8",
-        "text-muted": "#64748b",
+        "text-primary": "var(--text-primary)",
+        "text-secondary": "var(--text-secondary)",
+        "text-muted": "var(--text-muted)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "Outfit", "-apple-system", "sans-serif"],

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api } from "@/services/api-client";
 import {
   Calendar,
@@ -18,6 +18,8 @@ import {
   Download,
   CheckCircle2,
   ShieldCheck,
+  ExternalLink,
+  ArrowLeft,
 } from "lucide-react";
 import {
   AppointmentDetails,
@@ -27,9 +29,12 @@ import {
   PatientDetails,
   AvailabilitySlotResponse,
 } from "@clinic-management/types";
+import { AppLayout } from "@/components/layout/AppLayout";
 
-export default function PatientPortalPage() {
+function PatientPortalContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isFullScreenMode = searchParams.get("fullscreen") === "true";
   const [activeTab, setActiveTab] = useState<
     "overview" | "appointments" | "prescriptions" | "labs" | "billing"
   >("overview");
@@ -228,8 +233,36 @@ export default function PatientPortalPage() {
     .filter((inv) => inv.status !== "PAID" && inv.status !== "CANCELLED" && inv.status !== "REFUNDED")
     .reduce((sum, inv) => sum + (inv.outstanding || 0), 0);
 
-  return (
-    <div className="space-y-6 animate-fade-in pb-12">
+  const portalBody = (
+    <div className={`space-y-6 animate-fade-in ${isFullScreenMode ? "p-6 max-w-7xl mx-auto min-h-screen" : "pb-12"}`}>
+      {/* If FullScreen Kiosk Mode, show Top Kiosk Header Bar */}
+      {isFullScreenMode && (
+        <div className="glass-card p-4 flex items-center justify-between border-b border-border">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 bg-primary/20 text-primary rounded-xl">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-text-primary">Antigravity Med — Patient Kiosk Portal</h1>
+              <p className="text-xs text-text-secondary">Self-Service Medical Records, Appointments & Invoices</p>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              if (window.opener) {
+                window.close();
+              } else {
+                router.push("/portal");
+              }
+            }}
+            className="flex items-center space-x-1.5 px-3 py-1.5 bg-surface hover:bg-surface-hover border border-border text-text-primary rounded-lg text-xs font-semibold transition-all cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Return to Dashboard</span>
+          </button>
+        </div>
+      )}
+
       {/* Patient Switcher Header (For demonstration and multi-patient management) */}
       <div className="glass-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-primary">
         <div className="flex items-center space-x-3">
@@ -246,8 +279,8 @@ export default function PatientPortalPage() {
           </div>
         </div>
 
-        {/* Patient Selection Dropdown */}
-        <div className="flex items-center space-x-3">
+        {/* Patient Selection Dropdown and Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <span className="text-xs text-text-secondary whitespace-nowrap">Viewing Profile:</span>
           <select
             value={selectedPatientId}
@@ -260,6 +293,20 @@ export default function PatientPortalPage() {
               </option>
             ))}
           </select>
+
+          {!isFullScreenMode && (
+            <a
+              href="/portal?fullscreen=true"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center space-x-1.5 px-3 py-2 bg-surface hover:bg-surface-hover border border-border hover:border-primary text-text-primary rounded-lg text-xs font-semibold transition-all shadow-sm cursor-pointer whitespace-nowrap"
+              title="Open full screen in a new tab"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-primary" />
+              <span>Open in New Tab</span>
+            </a>
+          )}
+
           <button
             onClick={() => {
               setShowBookModal(true);
@@ -970,5 +1017,25 @@ export default function PatientPortalPage() {
         </div>
       )}
     </div>
+  );
+
+  if (isFullScreenMode) {
+    return <div className="min-h-screen bg-background text-text-primary">{portalBody}</div>;
+  }
+
+  return <AppLayout>{portalBody}</AppLayout>;
+}
+
+export default function PatientPortalPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background flex items-center justify-center text-text-secondary">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <PatientPortalContent />
+    </Suspense>
   );
 }

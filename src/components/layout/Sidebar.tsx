@@ -22,6 +22,7 @@ import {
   BarChart3,
   ShieldCheck,
   Tv,
+  ExternalLink,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -32,6 +33,7 @@ interface MenuItem {
   permission?: Permission;
   superAdminOnly?: boolean;
   apiEndpoint?: string;
+  newTabUrl?: string;
 }
 
 const MENU_ITEMS: MenuItem[] = [
@@ -41,6 +43,7 @@ const MENU_ITEMS: MenuItem[] = [
     icon: Users,
     path: "/portal",
     apiEndpoint: "patients",
+    newTabUrl: "/portal?fullscreen=true",
   },
   {
     label: "Patients",
@@ -179,21 +182,33 @@ export function Sidebar() {
             pathname === item.path || pathname.startsWith(`${item.path}/`);
 
           return (
-            <Link
-              key={item.path}
-              href={item.path}
-              prefetch={true}
-              onMouseEnter={() => handleWarmLink(item.apiEndpoint)}
-              onFocus={() => handleWarmLink(item.apiEndpoint)}
-              className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
-                isActive
-                  ? "bg-primary/10 text-primary border-l-2 border-primary pl-3.5"
-                  : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
-              }`}
-            >
-              <Icon className={`w-5 h-5 ${isActive ? "text-primary" : ""}`} />
-              <span>{item.label}</span>
-            </Link>
+            <div key={item.path} className="flex items-center group">
+              <Link
+                href={item.path}
+                prefetch={true}
+                onMouseEnter={() => handleWarmLink(item.apiEndpoint)}
+                onFocus={() => handleWarmLink(item.apiEndpoint)}
+                className={`flex-1 flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? "bg-primary/10 text-primary border-l-2 border-primary pl-3.5"
+                    : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                }`}
+              >
+                <Icon className={`w-5 h-5 ${isActive ? "text-primary" : ""}`} />
+                <span className="flex-1">{item.label}</span>
+              </Link>
+              {item.newTabUrl && (
+                <a
+                  href={item.newTabUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 mr-1 opacity-0 group-hover:opacity-100 text-text-muted hover:text-primary hover:bg-surface-hover rounded-lg transition-all"
+                  title="Open full screen in new tab"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+            </div>
           );
         })}
       </nav>

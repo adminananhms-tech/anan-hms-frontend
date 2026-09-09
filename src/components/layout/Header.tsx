@@ -21,6 +21,7 @@ import {
 import { api } from "@/services/api-client";
 import { useAuth } from "@/context/AuthContext";
 import { NotificationDetails } from "@clinic-management/types";
+import { ThemeSelector } from "@/components/common/ThemeSelector";
 
 export function Header() {
   const pathname = usePathname();
@@ -163,6 +164,9 @@ export function Header() {
             <span>Instant Preload Active</span>
           </span>
         </div>
+
+        {/* Theme & Appearance Selector */}
+        <ThemeSelector />
 
         {/* Notifications Bell with Live Popover */}
         <div className="relative" ref={dropdownRef}>

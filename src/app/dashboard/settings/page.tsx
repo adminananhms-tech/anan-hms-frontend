@@ -23,10 +23,16 @@ import {
   ShieldCheck,
   ToggleLeft,
   ToggleRight,
+  Palette,
+  Sun,
+  Moon,
+  Sparkles,
+  Paintbrush,
 } from "lucide-react";
 import { Permission, AvailabilitySlot } from "@clinic-management/types";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 import { RolesPermissionsManager } from "@/components/settings/RolesPermissionsManager";
+import { useTheme, THEME_OPTIONS, ThemeColor } from "@/context/ThemeContext";
 
 interface TeamMember {
   id: string;
@@ -49,8 +55,9 @@ interface TeamMember {
 
 export default function SettingsPage() {
   const { clinic } = useAuth();
+  const { theme, mode, setTheme, toggleMode, currentOption } = useTheme();
   const [activeTab, setActiveTab] = useState<
-    "clinic" | "team" | "doctors" | "permissions"
+    "clinic" | "team" | "doctors" | "permissions" | "appearance"
   >("clinic");
   const [isLoading, setIsLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -370,7 +377,7 @@ export default function SettingsPage() {
 
           <button
             onClick={() => setActiveTab("permissions")}
-            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 ${
+            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 cursor-pointer ${
               activeTab === "permissions"
                 ? "border-primary text-primary"
                 : "border-transparent text-text-secondary hover:text-text-primary"
@@ -378,6 +385,18 @@ export default function SettingsPage() {
           >
             <ShieldCheck className="w-4 h-4" />
             <span>Roles & Permissions</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("appearance")}
+            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 cursor-pointer ${
+              activeTab === "appearance"
+                ? "border-primary text-primary"
+                : "border-transparent text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            <Palette className="w-4 h-4" />
+            <span>Theme & Branding</span>
           </button>
         </div>
 
@@ -893,6 +912,149 @@ export default function SettingsPage() {
 
         {/* Tab Contents: Roles & Permissions */}
         {activeTab === "permissions" && <RolesPermissionsManager />}
+
+        {/* Tab Contents: Theme & Branding Customization */}
+        {activeTab === "appearance" && (
+          <div className="space-y-6 animate-fade-in">
+            {/* Theme Hero Card */}
+            <div className="glass-card p-6 border-l-4 border-primary space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-lg font-bold text-text-primary flex items-center space-x-2">
+                    <Sparkles className="w-5 h-5 text-primary" />
+                    <span>Clinic Branding & Theme Customization</span>
+                  </h3>
+                  <p className="text-xs text-text-secondary mt-1">
+                    Select your clinic’s signature color palette and interface mode. Changes apply immediately across all navigation, charts, and buttons.
+                  </p>
+                </div>
+
+                {/* Dark / Light Toggle */}
+                <div className="flex items-center space-x-3 bg-surface border border-border p-1.5 rounded-xl self-start md:self-auto">
+                  <button
+                    onClick={() => toggleMode()}
+                    className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      mode === "dark"
+                        ? "bg-primary text-background shadow"
+                        : "text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5" />
+                    <span>Dark Theme</span>
+                  </button>
+                  <button
+                    onClick={() => toggleMode()}
+                    className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      mode === "light"
+                        ? "bg-primary text-background shadow"
+                        : "text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5" />
+                    <span>Light Theme</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Palettes Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {THEME_OPTIONS.map((opt) => {
+                const isSelected = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    onClick={() => setTheme(opt.id as ThemeColor)}
+                    className={`glass-card p-5 text-left transition-all relative space-y-3 cursor-pointer group ${
+                      isSelected
+                        ? "border-primary ring-2 ring-primary/30"
+                        : "hover:border-border-focus"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <span
+                          className="w-7 h-7 rounded-xl shadow-md flex items-center justify-center text-white"
+                          style={{ backgroundColor: opt.color }}
+                        >
+                          <Paintbrush className="w-3.5 h-3.5" />
+                        </span>
+                        <div>
+                          <h4 className="font-bold text-sm text-text-primary">
+                            {opt.name}
+                          </h4>
+                          <span className="text-xxs text-text-muted">
+                            {opt.badge}
+                          </span>
+                        </div>
+                      </div>
+
+                      {isSelected && (
+                        <div className="p-1 rounded-full bg-primary/20 text-primary">
+                          <Check className="w-4 h-4" />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Preview Swatch Bar */}
+                    <div className="flex items-center space-x-1.5 pt-2">
+                      <div
+                        className="h-2 flex-1 rounded-full"
+                        style={{ backgroundColor: opt.color }}
+                      />
+                      <div
+                        className="h-2 w-4 rounded-full opacity-60"
+                        style={{ backgroundColor: opt.color }}
+                      />
+                      <div
+                        className="h-2 w-2 rounded-full opacity-30"
+                        style={{ backgroundColor: opt.color }}
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Live Interactive UI Preview */}
+            <div className="glass-card p-6 space-y-4">
+              <h4 className="text-sm font-bold text-text-primary uppercase tracking-wider text-text-muted">
+                Live Theme Component Preview ({currentOption.name})
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                {/* Sample Action Button */}
+                <div className="p-4 bg-surface border border-border rounded-xl space-y-2">
+                  <span className="text-xxs text-text-muted uppercase font-bold">Buttons & Badges</span>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button className="px-3 py-1.5 bg-primary text-background font-bold text-xs rounded-lg shadow">
+                      Primary Action
+                    </button>
+                    <button className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 font-bold text-xs rounded-lg">
+                      Outlined Badge
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sample Metric Highlight */}
+                <div className="p-4 bg-surface border border-border rounded-xl space-y-1 border-l-4 border-primary">
+                  <span className="text-xxs text-text-muted uppercase font-bold">Live Metric Widget</span>
+                  <p className="text-xl font-bold text-text-primary">1,480 Visits</p>
+                  <p className="text-xs text-primary font-semibold">+18.4% this month</p>
+                </div>
+
+                {/* Sample Input Focus */}
+                <div className="p-4 bg-surface border border-border rounded-xl space-y-2">
+                  <span className="text-xxs text-text-muted uppercase font-bold">Active Input Element</span>
+                  <input
+                    readOnly
+                    value="Dr. Alexander Wright"
+                    className="w-full bg-background border border-primary text-text-primary text-xs rounded-lg px-3 py-1.5 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </ProtectedRoute>
   );
