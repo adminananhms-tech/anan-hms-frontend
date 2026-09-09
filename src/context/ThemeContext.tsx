@@ -43,7 +43,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeColor>("cyan");
-  const [mode, setModeState] = useState<ThemeMode>("dark");
+  const [mode, setModeState] = useState<ThemeMode>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -56,6 +56,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
       if (savedMode === "light" || savedMode === "dark") {
         setModeState(savedMode);
+      } else {
+        setModeState("light");
       }
     } catch {
       // Ignore localStorage errors

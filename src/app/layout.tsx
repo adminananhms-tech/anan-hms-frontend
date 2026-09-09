@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={outfit.variable}>
+    <html lang="en" className={outfit.variable} data-mode="light" data-theme="cyan">
       <body className={outfit.className}>
         <ThemeProvider>
           <AuthProvider>{children}</AuthProvider>

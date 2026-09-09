@@ -3,29 +3,29 @@
 @tailwind utilities;
 
 :root {
-  --background: #0b0d10;
-  --surface: #12161b;
-  --surface-hover: #191f27;
-  --border: #202730;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-hover: #f1f5f9;
+  --border: #e2e8f0;
   --border-focus: #0ea5e9;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
 
   --primary: #0ea5e9;
-  --primary-hover: #38bdf8;
+  --primary-hover: #0284c7;
   --primary-glow: rgba(14, 165, 233, 0.15);
 
   --accent: #8b5cf6;
-  --accent-hover: #a78bfa;
+  --accent-hover: #7c3aed;
   --accent-glow: rgba(139, 92, 246, 0.15);
 
   --success: #10b981;
   --success-glow: rgba(16, 185, 129, 0.15);
 
   --warning: #f59e0b;
-  --info: #38bdf8;
+  --info: #0ea5e9;
 
   --error: #f43f5e;
   --error-glow: rgba(244, 63, 94, 0.15);
@@ -40,7 +40,20 @@
   --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Light Mode Overrides */
+/* Dark Mode Overrides */
+[data-mode="dark"] {
+  --background: #0b0d10;
+  --surface: #12161b;
+  --surface-hover: #191f27;
+  --border: #202730;
+  --border-focus: var(--primary);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+}
+
+/* Light Mode Explicit */
 [data-mode="light"] {
   --background: #f8fafc;
   --surface: #ffffff;
