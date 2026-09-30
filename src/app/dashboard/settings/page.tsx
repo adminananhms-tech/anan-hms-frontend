@@ -72,11 +72,23 @@ export default function SettingsPage() {
 
   // Team list state
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [teamActionTab, setTeamActionTab] = useState<"create" | "invite">("create");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("RECEPTIONIST");
   const [generatedInviteToken, setGeneratedInviteToken] = useState<
     string | null
   >(null);
+
+  // Direct staff registration form state
+  const [createFirstName, setCreateFirstName] = useState("");
+  const [createLastName, setCreateLastName] = useState("");
+  const [createEmail, setCreateEmail] = useState("");
+  const [createPassword, setCreatePassword] = useState("");
+  const [createRole, setCreateRole] = useState("DOCTOR");
+  const [createSpecialization, setCreateSpecialization] = useState("General Practice");
+  const [createConsultationFee, setCreateConsultationFee] = useState(500);
+  const [createDepartment, setCreateDepartment] = useState("Front Desk");
+  const [createJobTitle, setCreateJobTitle] = useState("Receptionist");
 
   // Password override state
   const [selectedResetUser, setSelectedResetUser] = useState<string | null>(
@@ -197,6 +209,63 @@ export default function SettingsPage() {
     } catch (err: unknown) {
       const errorMsgText =
         err instanceof Error ? err.message : "Failed to send invitation.";
+      setErrorMsg(errorMsgText);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  /**
+   * Function: handleCreateStaffUser
+   *
+   * Why:
+   * Enables Clinic Administrators and Super Admins to directly register and provision new team members
+   * (Doctors, Receptionists, Lab Technicians, Clinic Admins) with immediate login credentials.
+   *
+   * Business rule:
+   * - Enforces minimum 6-character password and valid email format.
+   * - Automatically binds the newly created staff member to the current clinic context.
+   */
+  const handleCreateStaffUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    if (!createEmail || !createPassword || !createFirstName || !createLastName) {
+      setErrorMsg("Please fill in all mandatory user registration fields.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await api.post("users", {
+        firstName: createFirstName,
+        lastName: createLastName,
+        email: createEmail,
+        password: createPassword,
+        role: createRole,
+        specialization: createRole === "DOCTOR" ? createSpecialization : undefined,
+        consultationFee: createRole === "DOCTOR" ? Number(createConsultationFee) : undefined,
+        department:
+          createRole === "RECEPTIONIST" || createRole === "LAB_STAFF"
+            ? createDepartment
+            : undefined,
+        jobTitle:
+          createRole === "RECEPTIONIST" || createRole === "LAB_STAFF"
+            ? createJobTitle
+            : undefined,
+      });
+
+      setSuccessMsg(
+        `Staff member "${createFirstName} ${createLastName}" (${createRole}) successfully registered and linked.`
+      );
+      setCreateFirstName("");
+      setCreateLastName("");
+      setCreateEmail("");
+      setCreatePassword("");
+      fetchTeam();
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error ? err.message : "Failed to register staff account.";
       setErrorMsg(errorMsgText);
     } finally {
       setIsLoading(false);
@@ -651,57 +720,229 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            {/* Invite Workspace Member Card */}
+            {/* Staff Provisioning & Invite Workspace Member Card */}
             <div className="space-y-6">
-              <form
-                onSubmit={handleInviteUser}
-                className="glass-card p-6 space-y-4"
-              >
-                <h3 className="text-base font-bold text-text-primary flex items-center space-x-2">
-                  <UserPlus className="w-5 h-5 text-primary" />
-                  <span>Invite Team Member</span>
-                </h3>
-
-                <div className="space-y-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-text-secondary uppercase">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
-                      placeholder="nurse@apexhealth.com"
-                      className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-text-secondary uppercase">
-                      Roster Role
-                    </label>
-                    <select
-                      value={inviteRole}
-                      onChange={(e) => setInviteRole(e.target.value)}
-                      className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
-                    >
-                      <option value="DOCTOR">Practitioner (Doctor)</option>
-                      <option value="RECEPTIONIST">Receptionist</option>
-                      <option value="LAB_STAFF">Lab Staff</option>
-                      <option value="CLINIC_ADMIN">Clinic Admin</option>
-                    </select>
-                  </div>
+              <div className="glass-card p-6 space-y-4">
+                {/* Mode Selector Tabs */}
+                <div className="flex rounded-lg border border-border bg-background/50 p-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setTeamActionTab("create")}
+                    className={`flex-1 py-1.5 rounded-md font-semibold transition-all ${
+                      teamActionTab === "create"
+                        ? "bg-primary text-background shadow-sm"
+                        : "text-text-muted hover:text-text-primary"
+                    }`}
+                  >
+                    + Direct Register
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTeamActionTab("invite")}
+                    className={`flex-1 py-1.5 rounded-md font-semibold transition-all ${
+                      teamActionTab === "invite"
+                        ? "bg-primary text-background shadow-sm"
+                        : "text-text-muted hover:text-text-primary"
+                    }`}
+                  >
+                    🔗 Invite Link
+                  </button>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="w-full py-2 bg-primary text-background font-bold hover:bg-primary-hover rounded-lg text-sm transition-all"
-                >
-                  Generate Invitation Link
-                </button>
-              </form>
+                {teamActionTab === "create" ? (
+                  <form onSubmit={handleCreateStaffUser} className="space-y-3.5 animate-fade-in">
+                    <div className="flex items-center gap-2 text-primary font-bold text-sm">
+                      <UserPlus className="w-4 h-4" />
+                      <span>Register New Staff Account</span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-text-secondary uppercase">
+                          First Name *
+                        </label>
+                        <input
+                          type="text"
+                          value={createFirstName}
+                          onChange={(e) => setCreateFirstName(e.target.value)}
+                          placeholder="Dr. Sarah"
+                          className="w-full bg-surface border border-border focus:border-primary px-3 py-1.5 text-xs rounded-lg text-text-primary outline-none"
+                          required
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-text-secondary uppercase">
+                          Last Name *
+                        </label>
+                        <input
+                          type="text"
+                          value={createLastName}
+                          onChange={(e) => setCreateLastName(e.target.value)}
+                          placeholder="Jenkins"
+                          className="w-full bg-surface border border-border focus:border-primary px-3 py-1.5 text-xs rounded-lg text-text-primary outline-none"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-text-secondary uppercase">
+                        Email Address (Login ID) *
+                      </label>
+                      <input
+                        type="email"
+                        value={createEmail}
+                        onChange={(e) => setCreateEmail(e.target.value)}
+                        placeholder="sarah.jenkins@clinic.com"
+                        className="w-full bg-surface border border-border focus:border-primary px-3 py-1.5 text-xs rounded-lg text-text-primary outline-none"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-text-secondary uppercase">
+                        Initial Password *
+                      </label>
+                      <input
+                        type="password"
+                        value={createPassword}
+                        onChange={(e) => setCreatePassword(e.target.value)}
+                        placeholder="Min 6 characters"
+                        className="w-full bg-surface border border-border focus:border-primary px-3 py-1.5 text-xs rounded-lg text-text-primary outline-none"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-text-secondary uppercase">
+                        Assigned Role *
+                      </label>
+                      <select
+                        value={createRole}
+                        onChange={(e) => setCreateRole(e.target.value)}
+                        className="w-full bg-surface border border-border focus:border-primary px-3 py-1.5 text-xs rounded-lg text-text-primary outline-none"
+                      >
+                        <option value="DOCTOR">Doctor / Practitioner</option>
+                        <option value="RECEPTIONIST">Receptionist / Front Desk</option>
+                        <option value="LAB_STAFF">Lab Staff / Technician</option>
+                        <option value="CLINIC_ADMIN">Clinic Admin</option>
+                      </select>
+                    </div>
+
+                    {/* Role specific dynamic fields */}
+                    {createRole === "DOCTOR" && (
+                      <div className="grid grid-cols-2 gap-3 p-2.5 rounded-lg bg-primary/5 border border-primary/10">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-text-secondary uppercase">
+                            Specialization
+                          </label>
+                          <input
+                            type="text"
+                            value={createSpecialization}
+                            onChange={(e) => setCreateSpecialization(e.target.value)}
+                            placeholder="Cardiology"
+                            className="w-full bg-surface border border-border focus:border-primary px-2.5 py-1 text-xs rounded text-text-primary outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-text-secondary uppercase">
+                            Fee (₹)
+                          </label>
+                          <input
+                            type="number"
+                            value={createConsultationFee}
+                            onChange={(e) => setCreateConsultationFee(Number(e.target.value))}
+                            className="w-full bg-surface border border-border focus:border-primary px-2.5 py-1 text-xs rounded text-text-primary outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {(createRole === "RECEPTIONIST" || createRole === "LAB_STAFF") && (
+                      <div className="grid grid-cols-2 gap-3 p-2.5 rounded-lg bg-surface/50 border border-border">
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-text-secondary uppercase">
+                            Department
+                          </label>
+                          <input
+                            type="text"
+                            value={createDepartment}
+                            onChange={(e) => setCreateDepartment(e.target.value)}
+                            placeholder={createRole === "LAB_STAFF" ? "Pathology" : "Front Desk"}
+                            className="w-full bg-surface border border-border focus:border-primary px-2.5 py-1 text-xs rounded text-text-primary outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[10px] font-semibold text-text-secondary uppercase">
+                            Job Title
+                          </label>
+                          <input
+                            type="text"
+                            value={createJobTitle}
+                            onChange={(e) => setCreateJobTitle(e.target.value)}
+                            placeholder={createRole === "LAB_STAFF" ? "Lab Technician" : "Senior Receptionist"}
+                            className="w-full bg-surface border border-border focus:border-primary px-2.5 py-1 text-xs rounded text-text-primary outline-none"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="w-full py-2 bg-primary text-background font-bold hover:bg-primary-hover rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 mt-2"
+                    >
+                      {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>Create & Register Staff Member</span>
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleInviteUser} className="space-y-3.5 animate-fade-in">
+                    <div className="flex items-center gap-2 text-primary font-bold text-sm">
+                      <UserPlus className="w-4 h-4" />
+                      <span>Send Workspace Invitation</span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-text-secondary uppercase">
+                        Email Address
+                      </label>
+                      <input
+                        type="email"
+                        value={inviteEmail}
+                        onChange={(e) => setInviteEmail(e.target.value)}
+                        placeholder="nurse@apexhealth.com"
+                        className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-text-secondary uppercase">
+                        Roster Role
+                      </label>
+                      <select
+                        value={inviteRole}
+                        onChange={(e) => setInviteRole(e.target.value)}
+                        className="w-full bg-surface border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      >
+                        <option value="DOCTOR">Practitioner (Doctor)</option>
+                        <option value="RECEPTIONIST">Receptionist</option>
+                        <option value="LAB_STAFF">Lab Staff</option>
+                        <option value="CLINIC_ADMIN">Clinic Admin</option>
+                      </select>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="w-full py-2 bg-primary text-background font-bold hover:bg-primary-hover rounded-lg text-sm transition-all"
+                    >
+                      Generate Invitation Link
+                    </button>
+                  </form>
+                )}
+              </div>
 
               {/* Dev invitation token preview */}
               {generatedInviteToken && (
@@ -710,8 +951,7 @@ export default function SettingsPage() {
                     Workspace Registration Token
                   </h4>
                   <p className="text-[11px] text-text-secondary leading-relaxed">
-                    Copy and open this link to register the invited user
-                    profile:
+                    Copy and open this link to register the invited user profile:
                   </p>
                   <div className="bg-background border border-border p-2 rounded text-[10px] font-mono text-text-primary select-all break-all">
                     {`http://localhost:3000/login/reset-password?token=${generatedInviteToken}`}

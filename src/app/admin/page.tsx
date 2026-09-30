@@ -65,6 +65,83 @@ export default function SuperAdminConsolePage() {
     adminPassword: "",
   });
 
+  // Provision Staff/Doctor Modal
+  const [showStaffModal, setShowStaffModal] = useState(false);
+  const [staffCreating, setStaffCreating] = useState(false);
+  const [staffSuccess, setStaffSuccess] = useState<string | null>(null);
+  const [staffError, setStaffError] = useState<string | null>(null);
+  const [staffForm, setStaffForm] = useState({
+    clinicId: "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    role: "DOCTOR" as "DOCTOR" | "CLINIC_ADMIN" | "RECEPTIONIST" | "LAB_STAFF",
+    specialization: "General Practice",
+    consultationFee: 500,
+    department: "Front Desk",
+    jobTitle: "Receptionist",
+  });
+
+  const handleCreateStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStaffCreating(true);
+    setStaffError(null);
+    setStaffSuccess(null);
+    try {
+      const targetClinicId = staffForm.clinicId || (clinics.length > 0 ? clinics[0].id : "");
+      if (!targetClinicId) {
+        throw new Error("Please select a clinic to associate the user.");
+      }
+
+      await api.post("users", {
+        clinicId: targetClinicId,
+        firstName: staffForm.firstName,
+        lastName: staffForm.lastName,
+        email: staffForm.email,
+        password: staffForm.password,
+        role: staffForm.role,
+        specialization: staffForm.role === "DOCTOR" ? staffForm.specialization : undefined,
+        consultationFee: staffForm.role === "DOCTOR" ? Number(staffForm.consultationFee) : undefined,
+        department:
+          staffForm.role === "RECEPTIONIST" || staffForm.role === "LAB_STAFF"
+            ? staffForm.department
+            : undefined,
+        jobTitle:
+          staffForm.role === "RECEPTIONIST" || staffForm.role === "LAB_STAFF"
+            ? staffForm.jobTitle
+            : undefined,
+      });
+
+      setStaffSuccess(
+        `Staff member "${staffForm.firstName} ${staffForm.lastName}" (${staffForm.role}) successfully created!`
+      );
+      setStaffForm({
+        clinicId: clinics.length > 0 ? clinics[0].id : "",
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+        role: "DOCTOR",
+        specialization: "General Practice",
+        consultationFee: 500,
+        department: "Front Desk",
+        jobTitle: "Receptionist",
+      });
+      fetchData();
+      setTimeout(() => {
+        setShowStaffModal(false);
+        setStaffSuccess(null);
+      }, 1500);
+    } catch (err: unknown) {
+      const errorMsgText =
+        err instanceof Error ? err.message : "Failed to create staff account.";
+      setStaffError(errorMsgText);
+    } finally {
+      setStaffCreating(false);
+    }
+  };
+
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -165,6 +242,29 @@ export default function SuperAdminConsolePage() {
             >
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
               <span>Refresh</span>
+            </button>
+            <button
+              onClick={() => {
+                setStaffForm({
+                  clinicId: clinics.length > 0 ? clinics[0].id : "",
+                  firstName: "",
+                  lastName: "",
+                  email: "",
+                  password: "",
+                  role: "DOCTOR",
+                  specialization: "General Practice",
+                  consultationFee: 500,
+                  department: "Front Desk",
+                  jobTitle: "Receptionist",
+                });
+                setStaffError(null);
+                setStaffSuccess(null);
+                setShowStaffModal(true);
+              }}
+              className="btn btn-secondary flex items-center gap-2 text-xs"
+            >
+              <Users className="w-4 h-4 text-primary" />
+              <span>Provision Staff / Doctor</span>
             </button>
             <button
               onClick={() => setShowCreateModal(true)}
@@ -563,6 +663,217 @@ export default function SuperAdminConsolePage() {
                   >
                     {creating && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                     <span>{creating ? "Deploying Clinic..." : "Deploy Clinic"}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+        {/* Modal: Provision Staff / Doctor */}
+        {showStaffModal && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-surface border border-border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-scale-in max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between pb-3 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-primary" />
+                  <h3 className="font-bold text-text-primary text-base">Provision Staff / Doctor</h3>
+                </div>
+                <button
+                  onClick={() => setShowStaffModal(false)}
+                  className="text-text-muted hover:text-text-primary text-sm"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {staffError && (
+                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
+                  {staffError}
+                </div>
+              )}
+              {staffSuccess && (
+                <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
+                  {staffSuccess}
+                </div>
+              )}
+
+              <form onSubmit={handleCreateStaff} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-text-secondary mb-1">
+                    Assign to Clinic *
+                  </label>
+                  <select
+                    required
+                    value={staffForm.clinicId || (clinics[0]?.id || "")}
+                    onChange={(e) => setStaffForm({ ...staffForm, clinicId: e.target.value })}
+                    className="input w-full text-xs"
+                  >
+                    {clinics.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.subdomain})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-text-secondary mb-1">
+                      First Name *
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={staffForm.firstName}
+                      onChange={(e) => setStaffForm({ ...staffForm, firstName: e.target.value })}
+                      placeholder="Dr. Emily"
+                      className="input w-full text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-text-secondary mb-1">
+                      Last Name *
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={staffForm.lastName}
+                      onChange={(e) => setStaffForm({ ...staffForm, lastName: e.target.value })}
+                      placeholder="Watson"
+                      className="input w-full text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-text-secondary mb-1">
+                    Email Address (Login ID) *
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    value={staffForm.email}
+                    onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })}
+                    placeholder="emily.watson@clinic.com"
+                    className="input w-full text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-text-secondary mb-1">
+                    Initial Password *
+                  </label>
+                  <input
+                    required
+                    type="password"
+                    value={staffForm.password}
+                    onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value })}
+                    placeholder="Min 6 characters"
+                    className="input w-full text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-text-secondary mb-1">
+                    Assigned Role *
+                  </label>
+                  <select
+                    value={staffForm.role}
+                    onChange={(e) =>
+                      setStaffForm({
+                        ...staffForm,
+                        role: e.target.value as "DOCTOR" | "CLINIC_ADMIN" | "RECEPTIONIST" | "LAB_STAFF",
+                      })
+                    }
+                    className="input w-full text-xs"
+                  >
+                    <option value="DOCTOR">Doctor / Practitioner</option>
+                    <option value="CLINIC_ADMIN">Clinic Admin</option>
+                    <option value="RECEPTIONIST">Receptionist / Front Desk</option>
+                    <option value="LAB_STAFF">Lab Staff / Technician</option>
+                  </select>
+                </div>
+
+                {staffForm.role === "DOCTOR" && (
+                  <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-primary/5 border border-primary/10">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-text-secondary uppercase mb-1">
+                        Specialization
+                      </label>
+                      <input
+                        type="text"
+                        value={staffForm.specialization}
+                        onChange={(e) =>
+                          setStaffForm({ ...staffForm, specialization: e.target.value })
+                        }
+                        placeholder="Pediatrics"
+                        className="input w-full text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-text-secondary uppercase mb-1">
+                        Consultation Fee (₹)
+                      </label>
+                      <input
+                        type="number"
+                        value={staffForm.consultationFee}
+                        onChange={(e) =>
+                          setStaffForm({ ...staffForm, consultationFee: Number(e.target.value) })
+                        }
+                        className="input w-full text-xs"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(staffForm.role === "RECEPTIONIST" || staffForm.role === "LAB_STAFF") && (
+                  <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-surface/50 border border-border">
+                    <div>
+                      <label className="block text-[10px] font-semibold text-text-secondary uppercase mb-1">
+                        Department
+                      </label>
+                      <input
+                        type="text"
+                        value={staffForm.department}
+                        onChange={(e) =>
+                          setStaffForm({ ...staffForm, department: e.target.value })
+                        }
+                        placeholder={staffForm.role === "LAB_STAFF" ? "Biochemistry" : "Front Desk"}
+                        className="input w-full text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-semibold text-text-secondary uppercase mb-1">
+                        Job Title
+                      </label>
+                      <input
+                        type="text"
+                        value={staffForm.jobTitle}
+                        onChange={(e) =>
+                          setStaffForm({ ...staffForm, jobTitle: e.target.value })
+                        }
+                        placeholder={staffForm.role === "LAB_STAFF" ? "Lab Technician" : "Receptionist"}
+                        className="input w-full text-xs"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+                  <button
+                    type="button"
+                    onClick={() => setShowStaffModal(false)}
+                    className="btn btn-secondary text-xs"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={staffCreating}
+                    className="btn btn-primary text-xs flex items-center gap-2"
+                  >
+                    {staffCreating && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                    <span>{staffCreating ? "Creating..." : "Create User"}</span>
                   </button>
                 </div>
               </form>
