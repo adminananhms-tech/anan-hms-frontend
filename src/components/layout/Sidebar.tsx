@@ -1,3 +1,20 @@
+/**
+ * File: Sidebar.tsx
+ *
+ * Purpose:
+ * Main sidebar navigation component rendering role-filtered navigation items and user context summary.
+ *
+ * Why this file exists:
+ * Delivers continuous navigation across clinic modules, enforcing role-based permission visibility
+ * and providing direct links to user profile management and logout.
+ *
+ * Important:
+ * - Automatically filters items based on user role and granular permissions.
+ * - Profile ("My Profile") is accessible to all logged-in roles.
+ *
+ * Related features:
+ * Navigation, Role & Permissions, Profile Management.
+ */
 "use client";
 
 import React from "react";

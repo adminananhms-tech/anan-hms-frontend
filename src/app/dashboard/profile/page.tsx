@@ -1,3 +1,23 @@
+/**
+ * File: page.tsx
+ *
+ * Purpose:
+ * User Self-Service Profile Management view providing access to personal details,
+ * read-only account governance metadata, and password updates.
+ *
+ * Why this file exists:
+ * Delivers a unified, lightweight, common utility page for all authenticated users
+ * (Super Admin, Clinic Admin, Doctor, Receptionist, Lab Staff, Patient) to manage
+ * their own personal identity and credentials independently without administrative bloat.
+ *
+ * Important:
+ * - Users can only view and edit their own personal data.
+ * - Account parameters (Email, System Role, Clinic association, Status) are strictly read-only.
+ * - Passwords require validation of current password and minimum length requirements.
+ *
+ * Related features:
+ * User Authentication, Header User Menu, Sidebar Profile Link, Audit Logs.
+ */
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -16,13 +36,12 @@ import {
   X,
   Camera,
   AlertCircle,
-  Sparkles,
-  Stethoscope,
-  Briefcase,
   KeyRound,
   Shield,
   Eye,
   EyeOff,
+  MapPin,
+  CheckCircle2,
 } from "lucide-react";
 
 export default function ProfilePage() {
@@ -31,20 +50,17 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"personal" | "security" | "professional">("personal");
 
-  // Edit form state
+  // Edit form state for Personal Information
   const [formData, setFormData] = useState<UpdateUserProfileDto>({
     firstName: "",
     lastName: "",
     phone: "",
-    gender: "",
     address: "",
-    dateOfBirth: "",
     avatarUrl: "",
   });
 
-  // Password state
+  // Password state for Security
   const [passwordForm, setPasswordForm] = useState({
     oldPassword: "",
     newPassword: "",
@@ -56,7 +72,7 @@ export default function ProfilePage() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
 
-  // Avatar modal / editor state
+  // Avatar modal state
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [customAvatarUrl, setCustomAvatarUrl] = useState("");
 
@@ -66,6 +82,15 @@ export default function ProfilePage() {
     text: string;
   } | null>(null);
 
+  /**
+   * Function: fetchProfile
+   *
+   * Why:
+   * Retrieves the current user's personal details and account metadata from the backend.
+   *
+   * Business rule:
+   * Queries `/users/profile/me` using the authenticated caller's JWT token.
+   */
   const fetchProfile = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -76,11 +101,7 @@ export default function ProfilePage() {
           firstName: res.data.firstName || "",
           lastName: res.data.lastName || "",
           phone: res.data.phone || "",
-          gender: res.data.gender || "",
           address: res.data.address || "",
-          dateOfBirth: res.data.dateOfBirth
-            ? new Date(res.data.dateOfBirth).toISOString().split("T")[0]
-            : "",
           avatarUrl: res.data.avatarUrl || "",
         });
       }
@@ -96,6 +117,15 @@ export default function ProfilePage() {
     fetchProfile();
   }, [fetchProfile]);
 
+  /**
+   * Function: handleSavePersonal
+   *
+   * Why:
+   * Persists personal information changes (Name, Phone, Address) to the backend.
+   *
+   * Business rule:
+   * Validates required name fields and saves only permitted personal fields.
+   */
   const handleSavePersonal = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
@@ -118,6 +148,12 @@ export default function ProfilePage() {
     }
   };
 
+  /**
+   * Function: handleUpdateAvatar
+   *
+   * Why:
+   * Sets or removes the user's avatar photo.
+   */
   const handleUpdateAvatar = async (url: string | null) => {
     setIsSaving(true);
     setStatusMessage(null);
@@ -131,7 +167,7 @@ export default function ProfilePage() {
         setShowAvatarModal(false);
         setStatusMessage({
           type: "success",
-          text: url ? "Profile photo updated." : "Profile photo removed.",
+          text: url ? "Profile photo updated successfully." : "Profile photo removed.",
         });
       }
     } catch (err: unknown) {
@@ -142,6 +178,15 @@ export default function ProfilePage() {
     }
   };
 
+  /**
+   * Function: handleChangePassword
+   *
+   * Why:
+   * Validates and submits password change requests.
+   *
+   * Business rule:
+   * Requires valid old password, matching confirmation, and minimum 6 characters.
+   */
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setPasswordError(null);
@@ -187,7 +232,7 @@ export default function ProfilePage() {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center space-y-3">
           <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-semibold text-text-muted">Loading your profile...</p>
+          <p className="text-sm font-semibold text-text-muted">Loading profile...</p>
         </div>
       </div>
     );
@@ -197,7 +242,7 @@ export default function ProfilePage() {
   const fullName = profile ? `${profile.firstName} ${profile.lastName}` : authUser?.firstName || "User";
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 pb-16">
+    <div className="max-w-5xl mx-auto space-y-8 pb-16">
       {/* Toast Alert */}
       {statusMessage && (
         <div
@@ -218,20 +263,19 @@ export default function ProfilePage() {
           <button
             onClick={() => setStatusMessage(null)}
             className="p-1 hover:opacity-75 rounded transition-opacity"
+            aria-label="Dismiss alert"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Hero Header & Profile Summary Card */}
-      <div className="card p-8 relative overflow-hidden bg-gradient-to-r from-surface to-surface/80">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
-
+      {/* Hero Header & Quick Summary */}
+      <div className="card p-6 md:p-8 relative overflow-hidden bg-gradient-to-r from-surface to-surface/80 border border-border">
         <div className="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-8 relative z-10">
-          {/* Avatar with Overlay Button */}
+          {/* Avatar with Clickable Change Button */}
           <div className="relative group">
-            <div className="w-28 h-28 rounded-2xl overflow-hidden border-2 border-primary/30 shadow-xl bg-surface flex items-center justify-center">
+            <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden border-2 border-primary/30 shadow-xl bg-surface flex items-center justify-center">
               {profile?.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -252,15 +296,15 @@ export default function ProfilePage() {
               className="absolute inset-0 bg-black/60 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-semibold space-y-1"
               title="Change profile photo"
             >
-              <Camera className="w-6 h-6" />
+              <Camera className="w-5 h-5" />
               <span>Change</span>
             </button>
           </div>
 
-          {/* User Headline & Core Metadata */}
+          {/* User Details Headline */}
           <div className="flex-1 text-center md:text-left space-y-2">
             <div className="flex flex-col md:flex-row md:items-center space-y-2 md:space-y-0 md:space-x-4">
-              <h1 className="text-2xl md:text-3xl font-bold text-text-primary tracking-tight font-sans">
+              <h1 className="text-2xl md:text-3xl font-bold text-text-primary tracking-tight">
                 {fullName}
               </h1>
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 self-center md:self-auto">
@@ -291,18 +335,14 @@ export default function ProfilePage() {
                 </span>
               )}
             </div>
-
-            <p className="text-xs text-text-muted pt-2">
-              Every user has full permission to manage their personal information and password independently.
-            </p>
           </div>
 
-          {/* Quick Action Button */}
+          {/* Edit Profile Toggle Button */}
           <div>
-            {!isEditing && activeTab === "personal" && (
+            {!isEditing && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="btn btn-primary flex items-center space-x-2"
+                className="btn btn-primary flex items-center space-x-2 text-xs md:text-sm"
               >
                 <Edit3 className="w-4 h-4" />
                 <span>Edit Profile</span>
@@ -312,70 +352,22 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* Profile Section Tabs */}
-      <div className="flex border-b border-border space-x-8">
-        <button
-          onClick={() => {
-            setActiveTab("personal");
-            setIsEditing(false);
-          }}
-          className={`pb-3 text-sm font-semibold flex items-center space-x-2 border-b-2 transition-all duration-200 ${
-            activeTab === "personal"
-              ? "border-primary text-primary"
-              : "border-transparent text-text-muted hover:text-text-primary"
-          }`}
-        >
-          <User className="w-4 h-4" />
-          <span>Personal Information</span>
-        </button>
-
-        <button
-          onClick={() => {
-            setActiveTab("security");
-            setIsEditing(false);
-          }}
-          className={`pb-3 text-sm font-semibold flex items-center space-x-2 border-b-2 transition-all duration-200 ${
-            activeTab === "security"
-              ? "border-primary text-primary"
-              : "border-transparent text-text-muted hover:text-text-primary"
-          }`}
-        >
-          <KeyRound className="w-4 h-4" />
-          <span>Security & Password</span>
-        </button>
-
-        {(profile?.doctorProfile || profile?.staffProfile) && (
-          <button
-            onClick={() => {
-              setActiveTab("professional");
-              setIsEditing(false);
-            }}
-            className={`pb-3 text-sm font-semibold flex items-center space-x-2 border-b-2 transition-all duration-200 ${
-              activeTab === "professional"
-                ? "border-primary text-primary"
-                : "border-transparent text-text-muted hover:text-text-primary"
-            }`}
-          >
-            <Stethoscope className="w-4 h-4" />
-            <span>Professional Details</span>
-          </button>
-        )}
-      </div>
-
-      {/* TAB 1: PERSONAL INFORMATION */}
-      {activeTab === "personal" && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Info Card (View Mode / Edit Mode) */}
-          <div className="lg:col-span-2 card p-6 space-y-6">
+      {/* Main 3 Sections Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        {/* SECTION 1: PERSONAL INFORMATION (2 Columns on large screens) */}
+        <div className="lg:col-span-2 space-y-8">
+          <div className="card p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
-                <h2 className="text-base font-bold text-text-primary">
-                  {isEditing ? "Edit Personal Information" : "Personal Information"}
+                <h2 className="text-base font-bold text-text-primary flex items-center space-x-2">
+                  <User className="w-4 h-4 text-primary" />
+                  <span>1. Personal Information</span>
                 </h2>
-                <p className="text-xs text-text-muted">
+                <p className="text-xs text-text-muted mt-0.5">
                   {isEditing
                     ? "Update your personal details below and click Save."
-                    : "Your personal contact and demographic information."}
+                    : "Your personal details and contact information."}
                 </p>
               </div>
 
@@ -385,7 +377,7 @@ export default function ProfilePage() {
                   className="btn btn-secondary text-xs py-1.5 px-3 flex items-center space-x-1.5"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
-                  <span>Edit Details</span>
+                  <span>Edit</span>
                 </button>
               ) : (
                 <button
@@ -399,7 +391,7 @@ export default function ProfilePage() {
             </div>
 
             {!isEditing ? (
-              /* VIEW MODE */
+              /* PERSONAL INFO: VIEW MODE */
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
                 <div className="space-y-1">
                   <span className="text-xs text-text-muted uppercase font-semibold">First Name</span>
@@ -412,46 +404,34 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-xs text-text-muted uppercase font-semibold">Email Address</span>
-                  <p className="font-semibold text-text-primary flex items-center space-x-1.5">
-                    <span>{profile?.email || "—"}</span>
-                    <span className="text-xxs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold">
-                      Verified
-                    </span>
-                  </p>
-                </div>
-
-                <div className="space-y-1">
                   <span className="text-xs text-text-muted uppercase font-semibold">Phone Number</span>
                   <p className="font-semibold text-text-primary">{profile?.phone || "Not set"}</p>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-xs text-text-muted uppercase font-semibold">Date of Birth</span>
-                  <p className="font-semibold text-text-primary">
-                    {profile?.dateOfBirth
-                      ? new Date(profile.dateOfBirth).toLocaleDateString(undefined, {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })
-                      : "Not set"}
+                  <span className="text-xs text-text-muted uppercase font-semibold">Profile Photo</span>
+                  <p className="font-semibold text-text-primary flex items-center space-x-2">
+                    {profile?.avatarUrl ? (
+                      <span className="text-xs text-emerald-500 font-medium flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Photo set
+                      </span>
+                    ) : (
+                      <span className="text-xs text-text-muted">Default avatar</span>
+                    )}
                   </p>
                 </div>
 
-                <div className="space-y-1">
-                  <span className="text-xs text-text-muted uppercase font-semibold">Gender</span>
-                  <p className="font-semibold text-text-primary capitalize">{profile?.gender || "Not set"}</p>
-                </div>
-
                 <div className="space-y-1 md:col-span-2">
-                  <span className="text-xs text-text-muted uppercase font-semibold">Residential Address</span>
+                  <span className="text-xs text-text-muted uppercase font-semibold flex items-center space-x-1">
+                    <MapPin className="w-3.5 h-3.5 text-primary" />
+                    <span>Residential Address</span>
+                  </span>
                   <p className="font-semibold text-text-primary">{profile?.address || "Not set"}</p>
                 </div>
               </div>
             ) : (
-              /* EDIT MODE */
-              <form onSubmit={handleSavePersonal} className="space-y-6">
+              /* PERSONAL INFO: EDIT MODE */
+              <form onSubmit={handleSavePersonal} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-text-secondary">
@@ -462,7 +442,7 @@ export default function ProfilePage() {
                       required
                       value={formData.firstName || ""}
                       onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                      className="input w-full"
+                      className="input w-full text-sm"
                       placeholder="e.g. Sarah"
                     />
                   </div>
@@ -476,28 +456,12 @@ export default function ProfilePage() {
                       required
                       value={formData.lastName || ""}
                       onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                      className="input w-full"
+                      className="input w-full text-sm"
                       placeholder="e.g. Patel"
                     />
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-text-secondary">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      disabled
-                      value={profile?.email || ""}
-                      className="input w-full bg-surface-hover opacity-75 cursor-not-allowed"
-                      title="Email address is governed by account verification"
-                    />
-                    <span className="text-xxs text-text-muted block">
-                      Email address changes require official verification.
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 md:col-span-2">
                     <label className="text-xs font-semibold text-text-secondary">
                       Phone Number
                     </label>
@@ -505,38 +469,9 @@ export default function ProfilePage() {
                       type="tel"
                       value={formData.phone || ""}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="input w-full"
+                      className="input w-full text-sm"
                       placeholder="e.g. +1 555-0199"
                     />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-text-secondary">
-                      Date of Birth
-                    </label>
-                    <input
-                      type="date"
-                      value={formData.dateOfBirth || ""}
-                      onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                      className="input w-full"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-text-secondary">
-                      Gender
-                    </label>
-                    <select
-                      value={formData.gender || ""}
-                      onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                      className="input w-full"
-                    >
-                      <option value="">Select Gender</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Non-Binary">Non-Binary</option>
-                      <option value="Prefer not to say">Prefer not to say</option>
-                    </select>
                   </div>
 
                   <div className="space-y-1.5 md:col-span-2">
@@ -547,8 +482,8 @@ export default function ProfilePage() {
                       rows={2}
                       value={formData.address || ""}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                      className="input w-full resize-none"
-                      placeholder="Enter your street address, suite, city, state and postal code..."
+                      className="input w-full text-sm resize-none"
+                      placeholder="Enter street, city, state and postal code..."
                     />
                   </div>
                 </div>
@@ -579,44 +514,170 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {/* Account & Security Governance Card (Strictly Read-Only) */}
+          {/* SECTION 3: SECURITY (CHANGE PASSWORD) */}
+          <div className="card p-6 space-y-6">
+            <div className="border-b border-border pb-4">
+              <h2 className="text-base font-bold text-text-primary flex items-center space-x-2">
+                <Lock className="w-4 h-4 text-primary" />
+                <span>3. Security (Change Password)</span>
+              </h2>
+              <p className="text-xs text-text-muted mt-0.5">
+                Update your account password securely.
+              </p>
+            </div>
+
+            {passwordSuccess && (
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-center space-x-2">
+                <Check className="w-4 h-4 flex-shrink-0" />
+                <span>{passwordSuccess}</span>
+              </div>
+            )}
+
+            {passwordError && (
+              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center space-x-2">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{passwordError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-text-secondary">
+                  Current Password <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showOldPass ? "text" : "password"}
+                    required
+                    value={passwordForm.oldPassword}
+                    onChange={(e) =>
+                      setPasswordForm({ ...passwordForm, oldPassword: e.target.value })
+                    }
+                    className="input w-full pr-10 text-sm"
+                    placeholder="Enter your current password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowOldPass(!showOldPass)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                    aria-label="Toggle current password visibility"
+                  >
+                    {showOldPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary">
+                    New Password <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showNewPass ? "text" : "password"}
+                      required
+                      value={passwordForm.newPassword}
+                      onChange={(e) =>
+                        setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+                      }
+                      className="input w-full pr-10 text-sm"
+                      placeholder="Minimum 6 characters"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPass(!showNewPass)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                      aria-label="Toggle new password visibility"
+                    >
+                      {showNewPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary">
+                    Confirm New Password <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={passwordForm.confirmPassword}
+                    onChange={(e) =>
+                      setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+                    }
+                    className="input w-full text-sm"
+                    placeholder="Re-enter new password"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-border flex items-center justify-between">
+                <span className="text-xxs text-text-muted">
+                  Passwords are encrypted and never stored in plain text.
+                </span>
+                <button
+                  type="submit"
+                  disabled={isChangingPass}
+                  className="btn btn-primary text-xs flex items-center space-x-2"
+                >
+                  {isChangingPass ? (
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <KeyRound className="w-4 h-4" />
+                  )}
+                  <span>Save Password</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        {/* SECTION 2: ACCOUNT INFORMATION (READ-ONLY) */}
+        <div className="space-y-6">
           <div className="card p-6 space-y-6">
             <div className="border-b border-border pb-3">
               <h2 className="text-base font-bold text-text-primary flex items-center space-x-2">
                 <Shield className="w-4 h-4 text-primary" />
-                <span>Account Governance</span>
+                <span>2. Account Information</span>
               </h2>
               <p className="text-xs text-text-muted mt-0.5">
-                Protected system properties managed by clinic administration.
+                Protected system properties (Read-only).
               </p>
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="p-3 rounded-lg bg-surface-hover/50 border border-border space-y-1">
-                <span className="text-text-muted font-semibold block">System Role</span>
+              <div className="p-3.5 rounded-xl bg-surface-hover/50 border border-border space-y-1">
+                <span className="text-text-muted font-semibold block uppercase text-[10px]">Email Address</span>
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-text-primary truncate">{profile?.email}</span>
+                  <span className="text-xxs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold flex-shrink-0">
+                    Verified
+                  </span>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-surface-hover/50 border border-border space-y-1">
+                <span className="text-text-muted font-semibold block uppercase text-[10px]">System Role</span>
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-text-primary">{roleName.replace("_", " ")}</span>
                   <span className="text-xxs px-2 py-0.5 bg-primary/10 text-primary font-bold rounded-full">
-                    Fixed
+                    Read-only
                   </span>
                 </div>
-                <p className="text-xxs text-text-muted">
-                  Role assignments and permission scopes are controlled via Role & Permission Management.
-                </p>
               </div>
 
-              <div className="p-3 rounded-lg bg-surface-hover/50 border border-border space-y-1">
-                <span className="text-text-muted font-semibold block">Clinic Association</span>
+              <div className="p-3.5 rounded-xl bg-surface-hover/50 border border-border space-y-1">
+                <span className="text-text-muted font-semibold block uppercase text-[10px]">Clinic Association</span>
                 <span className="font-bold text-text-primary block">
                   {profile?.clinic?.name || "Global / Unassigned"}
                 </span>
                 {profile?.clinic?.address && (
-                  <span className="text-xxs text-text-muted block">{profile.clinic.address}</span>
+                  <span className="text-xxs text-text-muted block mt-0.5">{profile.clinic.address}</span>
                 )}
               </div>
 
-              <div className="p-3 rounded-lg bg-surface-hover/50 border border-border space-y-1">
-                <span className="text-text-muted font-semibold block">Account Status</span>
+              <div className="p-3.5 rounded-xl bg-surface-hover/50 border border-border space-y-1">
+                <span className="text-text-muted font-semibold block uppercase text-[10px]">Account Status</span>
                 <div className="flex items-center space-x-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span className="font-bold text-emerald-500">
@@ -624,219 +685,14 @@ export default function ProfilePage() {
                   </span>
                 </div>
               </div>
+            </div>
 
-              <div className="p-3 rounded-lg bg-surface-hover/50 border border-border space-y-1">
-                <span className="text-text-muted font-semibold block">User ID</span>
-                <code className="text-xxs font-mono text-text-secondary break-all block">
-                  {profile?.id}
-                </code>
-              </div>
-
-              <div className="p-3 rounded-lg bg-surface-hover/50 border border-border space-y-1">
-                <span className="text-text-muted font-semibold block">Joined Date</span>
-                <span className="font-medium text-text-primary block">
-                  {profile?.createdAt
-                    ? new Date(profile.createdAt).toLocaleDateString(undefined, {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })
-                    : "—"}
-                </span>
-              </div>
+            <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20 text-xxs text-text-secondary leading-relaxed">
+              Account governance fields (Role, Clinic, Status, Email) are managed by clinic administrators through Staff and Role Management.
             </div>
           </div>
         </div>
-      )}
-
-      {/* TAB 2: SECURITY & PASSWORD */}
-      {activeTab === "security" && (
-        <div className="max-w-2xl mx-auto card p-6 space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-base font-bold text-text-primary flex items-center space-x-2">
-              <Lock className="w-4 h-4 text-primary" />
-              <span>Change Password</span>
-            </h2>
-            <p className="text-xs text-text-muted mt-0.5">
-              Ensure your account is using a long, random password to stay secure.
-            </p>
-          </div>
-
-          {passwordSuccess && (
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs flex items-center space-x-2">
-              <Check className="w-4 h-4 flex-shrink-0" />
-              <span>{passwordSuccess}</span>
-            </div>
-          )}
-
-          {passwordError && (
-            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              <span>{passwordError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-text-secondary">
-                Current Password <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <input
-                  type={showOldPass ? "text" : "password"}
-                  required
-                  value={passwordForm.oldPassword}
-                  onChange={(e) =>
-                    setPasswordForm({ ...passwordForm, oldPassword: e.target.value })
-                  }
-                  className="input w-full pr-10"
-                  placeholder="Enter your current password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowOldPass(!showOldPass)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
-                >
-                  {showOldPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-text-secondary">
-                New Password <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <input
-                  type={showNewPass ? "text" : "password"}
-                  required
-                  value={passwordForm.newPassword}
-                  onChange={(e) =>
-                    setPasswordForm({ ...passwordForm, newPassword: e.target.value })
-                  }
-                  className="input w-full pr-10"
-                  placeholder="Minimum 6 characters"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowNewPass(!showNewPass)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
-                >
-                  {showNewPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-text-secondary">
-                Confirm New Password <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="password"
-                required
-                value={passwordForm.confirmPassword}
-                onChange={(e) =>
-                  setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
-                }
-                className="input w-full"
-                placeholder="Re-enter your new password"
-              />
-            </div>
-
-            <div className="pt-4 border-t border-border flex items-center justify-between">
-              <span className="text-xxs text-text-muted">
-                Passwords are never stored in plain text or audit records.
-              </span>
-              <button
-                type="submit"
-                disabled={isChangingPass}
-                className="btn btn-primary text-xs flex items-center space-x-2"
-              >
-                {isChangingPass ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                ) : (
-                  <KeyRound className="w-4 h-4" />
-                )}
-                <span>Update Password</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* TAB 3: PROFESSIONAL DETAILS (Role specific) */}
-      {activeTab === "professional" && (
-        <div className="max-w-3xl mx-auto card p-6 space-y-6">
-          <div className="border-b border-border pb-4">
-            <h2 className="text-base font-bold text-text-primary flex items-center space-x-2">
-              <Briefcase className="w-4 h-4 text-primary" />
-              <span>Professional Configuration</span>
-            </h2>
-            <p className="text-xs text-text-muted mt-0.5">
-              Role-specific credentials and clinical consultation profiles.
-            </p>
-          </div>
-
-          {profile?.doctorProfile && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-xl bg-surface-hover/50 border border-border space-y-1">
-                  <span className="text-text-muted uppercase font-semibold">Specialization</span>
-                  <p className="text-sm font-bold text-text-primary">
-                    {profile.doctorProfile.specialization || "General Practice"}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-surface-hover/50 border border-border space-y-1">
-                  <span className="text-text-muted uppercase font-semibold">Medical Registration No.</span>
-                  <p className="text-sm font-bold text-text-primary font-mono">
-                    {profile.doctorProfile.registrationNumber || "PENDING"}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-surface-hover/50 border border-border space-y-1">
-                  <span className="text-text-muted uppercase font-semibold">Qualification</span>
-                  <p className="text-sm font-bold text-text-primary">
-                    {profile.doctorProfile.qualification || "MBBS"}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-surface-hover/50 border border-border space-y-1">
-                  <span className="text-text-muted uppercase font-semibold">Consultation Fee</span>
-                  <p className="text-sm font-bold text-primary">
-                    ${profile.doctorProfile.consultationFee?.toFixed(2) || "0.00"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 text-xs text-text-secondary flex items-start space-x-3">
-                <Sparkles className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                <p>
-                  Professional parameters (specialization, fee schedules, and availability hours) are governed by Clinic Administration. To update these parameters, please contact your Clinic Administrator.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {profile?.staffProfile && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="p-4 rounded-xl bg-surface-hover/50 border border-border space-y-1">
-                <span className="text-text-muted uppercase font-semibold">Assigned Department</span>
-                <p className="text-sm font-bold text-text-primary">
-                  {profile.staffProfile.department || "General Administration"}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-surface-hover/50 border border-border space-y-1">
-                <span className="text-text-muted uppercase font-semibold">Official Job Title</span>
-                <p className="text-sm font-bold text-text-primary">
-                  {profile.staffProfile.jobTitle || roleName.replace("_", " ")}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      </div>
 
       {/* AVATAR SELECTOR MODAL */}
       {showAvatarModal && (
@@ -850,6 +706,7 @@ export default function ProfilePage() {
               <button
                 onClick={() => setShowAvatarModal(false)}
                 className="p-1 text-text-muted hover:text-text-primary rounded-lg"
+                aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -906,7 +763,7 @@ export default function ProfilePage() {
                 disabled={isSaving}
                 className="text-xs text-rose-500 hover:underline font-semibold"
               >
-                Remove photo & restore default
+                Remove photo
               </button>
 
               <button
