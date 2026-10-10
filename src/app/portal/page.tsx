@@ -239,8 +239,8 @@ function PatientPortalContent() {
       {isFullScreenMode && (
         <div className="glass-card p-4 flex items-center justify-between border-b border-border">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-primary/20 text-primary rounded-xl">
-              <ShieldCheck className="w-6 h-6" />
+            <div className="w-9 h-9 rounded-xl bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md">
+              <span className="text-white font-extrabold text-xs tracking-tight">Anan</span>
             </div>
             <div>
               <h1 className="text-lg font-bold text-text-primary">Anan HMS — Patient Kiosk Portal</h1>

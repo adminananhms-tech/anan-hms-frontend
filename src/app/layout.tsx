@@ -35,6 +35,11 @@ export const metadata: Metadata = {
   title: "Anan HMS - Clinic & Hospital Portal",
   description:
     "A modern, modular monolith SaaS for medical clinics, schedules, patients, and billing.",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/icon.png",
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({

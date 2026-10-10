@@ -185,8 +185,13 @@ export function Sidebar() {
     <aside className="w-64 glass border-r border-border flex flex-col h-screen fixed left-0 top-0 z-20">
       {/* Brand Logo Header */}
       <div className="h-16 flex items-center px-6 border-b border-border">
-        <Link href="/dashboard" className="flex items-center space-x-2">
-          <ShieldAlert className="w-7 h-7 text-primary glow-text" />
+        <Link href="/dashboard" className="flex items-center space-x-3 group">
+          {/* WHY: Sleek Black Box Anan brand mark consistent with web favicon and mobile icon */}
+          <div className="w-8 h-8 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md shadow-cyan-950/20 transition-transform duration-150 group-hover:scale-105">
+            <span className="text-white font-black text-xs tracking-tighter select-none font-sans">
+              Anan
+            </span>
+          </div>
           <span className="text-lg font-bold text-text-primary font-sans tracking-wide">
             Anan HMS
           </span>
