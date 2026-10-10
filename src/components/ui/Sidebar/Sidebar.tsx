@@ -44,7 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className={styles.logoContainer}>
         <Stethoscope size={24} color="var(--primary)" />
         <div className={styles.userInfo}>
-          <span className={styles.logoText}>Antigravity Med</span>
+          <span className={styles.logoText}>Anan HMS</span>
           <span className={styles.userRole}>{clinicName}</span>
         </div>
       </div>

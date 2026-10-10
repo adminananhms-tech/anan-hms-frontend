@@ -79,7 +79,7 @@ export default function LoginPage() {
             <Stethoscope className="w-9 h-9 text-primary" />
           </div>
           <h1 className="text-2xl font-bold text-text-primary tracking-tight font-sans">
-            Antigravity Med
+            Anan HMS
           </h1>
           <p className="text-sm text-text-secondary">
             Sign in to access your clinic management portal

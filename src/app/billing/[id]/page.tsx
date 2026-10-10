@@ -644,8 +644,8 @@ export default function InvoiceDetailsPage() {
                   <QrCode className="w-10 h-10 text-slate-800 p-1 border border-slate-300 rounded" />
                   <div className="text-[10px] text-slate-500">
                     <p className="font-bold text-slate-800">Digitally Verified Electronic Receipt</p>
-                    <p>Antigravity Med OS • Clinic Auth ID: #{clinic?.id ? clinic.id.slice(0, 8) : 'CLINIC-HQ'}</p>
-                    <p>For support: billing@antigravitymed.com</p>
+                    <p>Anan HMS OS • Clinic Auth ID: #{clinic?.id ? clinic.id.slice(0, 8) : 'CLINIC-HQ'}</p>
+                    <p>For support: billing@ananhms.com</p>
                   </div>
                 </div>
               </div>

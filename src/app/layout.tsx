@@ -32,7 +32,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Antigravity Med - Clinic Portal",
+  title: "Anan HMS - Clinic & Hospital Portal",
   description:
     "A modern, modular monolith SaaS for medical clinics, schedules, patients, and billing.",
 };

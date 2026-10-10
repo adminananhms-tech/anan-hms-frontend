@@ -426,7 +426,7 @@ export default function SuperAdminConsolePage() {
                         </div>
                         <div className="text-[11px] text-text-muted font-mono flex items-center gap-1 mt-0.5">
                           <Globe className="w-3 h-3 text-text-muted" />
-                          {clinic.subdomain}.antigravitymed.com
+                          {clinic.subdomain}.ananhms.com
                         </div>
                       </td>
                       <td className="py-3.5 px-4 text-text-secondary">

@@ -188,7 +188,7 @@ export function Sidebar() {
         <Link href="/dashboard" className="flex items-center space-x-2">
           <ShieldAlert className="w-7 h-7 text-primary glow-text" />
           <span className="text-lg font-bold text-text-primary font-sans tracking-wide">
-            Antigravity Med
+            Anan HMS
           </span>
         </Link>
       </div>

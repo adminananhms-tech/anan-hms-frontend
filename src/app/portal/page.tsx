@@ -243,7 +243,7 @@ function PatientPortalContent() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-text-primary">Antigravity Med — Patient Kiosk Portal</h1>
+              <h1 className="text-lg font-bold text-text-primary">Anan HMS — Patient Kiosk Portal</h1>
               <p className="text-xs text-text-secondary">Self-Service Medical Records, Appointments & Invoices</p>
             </div>
           </div>
