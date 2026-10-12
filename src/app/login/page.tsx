@@ -1,3 +1,21 @@
+/**
+ * File: page.tsx (Login)
+ *
+ * Purpose:
+ * Primary authentication portal for staff, practitioners, and administrators of Anan HMS.
+ *
+ * Why this file exists:
+ * Authenticates users using either their full email or short identifier (e.g. ananhms),
+ * validates input strings, provides persistent "remember me" session storage, and redirects
+ * authenticated sessions to the main clinical dashboard.
+ *
+ * Important:
+ * - Must accept both full email and short identifier / ID without browser email regex blocking.
+ * - Trims input strings to prevent mobile keyboard trailing whitespace errors.
+ *
+ * Related features:
+ * AuthContext, ProtectedRoute, Dashboard.
+ */
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -7,6 +25,7 @@ import {
   Loader2,
   Lock,
   ArrowRight,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -34,8 +53,11 @@ export default function LoginPage() {
     setError("");
     clearError();
 
-    if (!email || !password) {
-      setError("Please fill in all fields.");
+    const cleanIdentifier = email.trim();
+    const cleanPassword = password.trim();
+
+    if (!cleanIdentifier || !cleanPassword) {
+      setError("Please fill in both Email/ID and Password.");
       return;
     }
 
@@ -45,13 +67,13 @@ export default function LoginPage() {
       // Save or remove remembered email
       if (typeof window !== "undefined") {
         if (rememberMe) {
-          localStorage.setItem("remembered_email", email);
+          localStorage.setItem("remembered_email", cleanIdentifier);
         } else {
           localStorage.removeItem("remembered_email");
         }
       }
 
-      await login(email, password, rememberMe);
+      await login(cleanIdentifier, cleanPassword, rememberMe);
     } catch (err: unknown) {
       const errorMsg =
         err instanceof Error
@@ -61,6 +83,13 @@ export default function LoginPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleFillAdmin = () => {
+    setEmail("ananhms@gmail.com");
+    setPassword("ananhms");
+    setError("");
+    clearError();
   };
 
   const displayError = error || authError;
@@ -100,14 +129,26 @@ export default function LoginPage() {
 
         {/* Login Form */}
         <form className="space-y-5" onSubmit={handleSubmit}>
-          {/* Email field */}
+          {/* Email / ID field */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
-              Email Address
-            </label>
+            <div className="flex justify-between items-center">
+              <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                Email / ID
+              </label>
+              <button
+                type="button"
+                onClick={handleFillAdmin}
+                className="text-xs text-primary hover:underline font-semibold flex items-center space-x-1 cursor-pointer"
+              >
+                <Sparkles className="w-3 h-3 inline text-primary" />
+                <span>Fill Admin</span>
+              </button>
+            </div>
             <input
-              type="email"
-              placeholder="doctor@apex.com"
+              type="text"
+              autoCapitalize="none"
+              autoCorrect="off"
+              placeholder="ananhms@gmail.com or ananhms"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isLoading}

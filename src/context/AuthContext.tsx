@@ -155,8 +155,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           scopes?: Record<string, PermissionScope>;
         }
       >("auth/login", {
-        email,
-        password,
+        email: email.trim(),
+        password: password.trim(),
       });
       const {
         accessToken: token,
