@@ -42,6 +42,7 @@ import {
   Tv,
   ExternalLink,
   X,
+  PlusCircle,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -148,6 +149,12 @@ const MENU_ITEMS: MenuItem[] = [
     path: "/admin",
     superAdminOnly: true,
     apiEndpoint: "clinics/platform/summary",
+  },
+  {
+    label: "Create Clinic & Admin",
+    icon: PlusCircle,
+    path: "/admin/create",
+    superAdminOnly: true,
   },
   {
     label: "Audit Logs & Security",

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { api } from "@/services/api-client";
 import {
@@ -53,6 +54,7 @@ export default function SuperAdminConsolePage() {
   // Create Clinic Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [createForm, setCreateForm] = useState({
     name: "",
     subdomain: "",
@@ -176,6 +178,7 @@ export default function SuperAdminConsolePage() {
   const handleCreateClinic = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreating(true);
+    setCreateError(null);
     try {
       await api.post("clinics", createForm);
       setShowCreateModal(false);
@@ -191,7 +194,9 @@ export default function SuperAdminConsolePage() {
         adminPassword: "",
       });
       fetchData();
-    } catch (err) {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to create clinic.";
+      setCreateError(msg);
       console.error("Failed to create clinic", err);
     } finally {
       setCreating(false);
@@ -267,12 +272,22 @@ export default function SuperAdminConsolePage() {
               <span>Provision Staff / Doctor</span>
             </button>
             <button
-              onClick={() => setShowCreateModal(true)}
-              className="btn btn-primary flex items-center gap-2 shadow-lg shadow-blue-500/20"
+              onClick={() => {
+                setCreateError(null);
+                setShowCreateModal(true);
+              }}
+              className="btn btn-secondary flex items-center gap-2 text-xs"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Onboard New Clinic</span>
+              <span>Quick Modal</span>
             </button>
+            <Link
+              href="/admin/create"
+              className="btn btn-primary flex items-center gap-2 shadow-lg shadow-blue-500/20 text-xs"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Creation Center (Clinic & Admin)</span>
+            </Link>
           </div>
         </div>
 
@@ -497,6 +512,12 @@ export default function SuperAdminConsolePage() {
                   ✕
                 </button>
               </div>
+
+              {createError && (
+                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs">
+                  {createError}
+                </div>
+              )}
 
               <form onSubmit={handleCreateClinic} className="space-y-4">
                 <div className="space-y-3">

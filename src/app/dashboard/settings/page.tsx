@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/services/api-client";
 import {
@@ -54,7 +55,7 @@ interface TeamMember {
 }
 
 export default function SettingsPage() {
-  const { clinic } = useAuth();
+  const { clinic, role } = useAuth();
   const { theme, mode, setTheme, toggleMode, currentOption } = useTheme();
   const [activeTab, setActiveTab] = useState<
     "clinic" | "team" | "doctors" | "permissions" | "appearance"
@@ -725,6 +726,19 @@ export default function SettingsPage() {
             {/* Staff Provisioning & Invite Workspace Member Card */}
             <div className="space-y-6">
               <div className="glass-card p-6 space-y-4">
+                <div className="flex items-center justify-between pb-2 border-b border-border">
+                  <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+                    <UserPlus className="w-4 h-4 text-primary" />
+                    <span>Staff Provisioning</span>
+                  </span>
+                  <Link
+                    href="/dashboard/team/create"
+                    className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1"
+                  >
+                    <span>Full Creation Page →</span>
+                  </Link>
+                </div>
+
                 {/* Mode Selector Tabs */}
                 <div className="flex rounded-lg border border-border bg-background/50 p-1 text-xs">
                   <button
@@ -827,8 +841,15 @@ export default function SettingsPage() {
                         <option value="DOCTOR">Doctor / Practitioner</option>
                         <option value="RECEPTIONIST">Receptionist / Front Desk</option>
                         <option value="LAB_STAFF">Lab Staff / Technician</option>
-                        <option value="CLINIC_ADMIN">Clinic Admin</option>
+                        {role === "SUPER_ADMIN" && (
+                          <option value="CLINIC_ADMIN">Clinic Admin</option>
+                        )}
                       </select>
+                      {role !== "SUPER_ADMIN" && (
+                        <p className="text-[10px] text-text-muted mt-0.5">
+                          🔒 Only Super Administrators can provision Clinic Administrators.
+                        </p>
+                      )}
                     </div>
 
                     {/* Role specific dynamic fields */}
@@ -931,8 +952,15 @@ export default function SettingsPage() {
                         <option value="DOCTOR">Practitioner (Doctor)</option>
                         <option value="RECEPTIONIST">Receptionist</option>
                         <option value="LAB_STAFF">Lab Staff</option>
-                        <option value="CLINIC_ADMIN">Clinic Admin</option>
+                        {role === "SUPER_ADMIN" && (
+                          <option value="CLINIC_ADMIN">Clinic Admin</option>
+                        )}
                       </select>
+                      {role !== "SUPER_ADMIN" && (
+                        <p className="text-[10px] text-text-muted mt-0.5">
+                          🔒 Only Super Administrators can invite Clinic Administrators.
+                        </p>
+                      )}
                     </div>
 
                     <button
