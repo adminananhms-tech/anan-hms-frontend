@@ -82,12 +82,20 @@ export async function apiClient<T = any>(
       if (
         response.status === 401 &&
         typeof window !== "undefined" &&
-        !endpoint.includes("auth/login")
+        !endpoint.includes("auth/login") &&
+        !endpoint.includes("auth/change-password")
       ) {
         localStorage.removeItem("access_token");
         localStorage.removeItem("refresh_token");
         localStorage.removeItem("user_context");
+        sessionStorage.removeItem("access_token");
+        sessionStorage.removeItem("refresh_token");
+        sessionStorage.removeItem("user_context");
         dataCache.clear();
+
+        if (!window.location.pathname.startsWith("/login") && !window.location.pathname.startsWith("/register")) {
+          window.location.href = "/login?notice=session_expired";
+        }
       }
 
       throw new ApiError(

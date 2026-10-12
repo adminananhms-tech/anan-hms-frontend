@@ -136,10 +136,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
     } catch {
       clearSession();
+      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login") && !window.location.pathname.startsWith("/register")) {
+        router.push("/login?notice=session_expired");
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [clearSession]);
+  }, [clearSession, router]);
 
   useEffect(() => {
     restoreSession();

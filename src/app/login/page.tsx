@@ -26,6 +26,7 @@ import {
   Lock,
   ArrowRight,
   Sparkles,
+  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -35,15 +36,25 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Load remembered email on mount
+  // Load remembered email and notice on mount
   useEffect(() => {
     if (typeof window !== "undefined") {
       const savedEmail = localStorage.getItem("remembered_email");
       if (savedEmail) {
         setEmail(savedEmail);
         setRememberMe(true);
+      }
+
+      // Check query parameter for security notices (e.g. password changed or session expired)
+      const urlParams = new URLSearchParams(window.location.search);
+      const noticeParam = urlParams.get("notice");
+      if (noticeParam === "password_changed") {
+        setNotice("Password changed successfully. Please sign in with your new credentials.");
+      } else if (noticeParam === "session_expired") {
+        setNotice("Your session has expired after 24 hours. Please sign in again to continue.");
       }
     }
   }, []);
@@ -118,6 +129,14 @@ export default function LoginPage() {
             </p>
           </div>
         </div>
+
+        {/* Security / Session Notice Banner */}
+        {notice && (
+          <div className="flex items-start space-x-3 p-3.5 bg-primary/10 border border-primary/20 rounded-lg text-primary text-sm animate-fade-in font-medium">
+            <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5 text-primary" />
+            <span>{notice}</span>
+          </div>
+        )}
 
         {/* Error Alert */}
         {displayError && (

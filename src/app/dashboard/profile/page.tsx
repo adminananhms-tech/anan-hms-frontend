@@ -21,6 +21,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/services/api-client";
 import { UserProfileDetails, UpdateUserProfileDto } from "@/types";
@@ -45,7 +46,8 @@ import {
 } from "lucide-react";
 
 export default function ProfilePage() {
-  const { user: authUser, role: authRole } = useAuth();
+  const { user: authUser, role: authRole, logout } = useAuth();
+  const router = useRouter();
   const [profile, setProfile] = useState<UserProfileDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -208,8 +210,14 @@ export default function ProfilePage() {
         oldPassword: passwordForm.oldPassword,
         newPassword: passwordForm.newPassword,
       });
-      setPasswordSuccess("Password changed successfully. Your account is secured.");
+      // WHY: Business rule requires re-authentication immediately after password update
+      // to ensure all active sessions verify new credentials securely.
+      setPasswordSuccess("Password changed successfully! Signing out to authenticate with new credentials...");
       setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+      setTimeout(async () => {
+        await logout();
+        router.push("/login?notice=password_changed");
+      }, 1200);
     } catch (err: unknown) {
       const errorMsg = err instanceof Error ? err.message : "Invalid current password.";
       setPasswordError(errorMsg);
