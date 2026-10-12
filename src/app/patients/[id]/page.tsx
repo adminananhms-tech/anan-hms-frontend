@@ -769,7 +769,8 @@ export default function PatientProfilePage() {
 
                 {/* Documents Vault List Table */}
                 <div className="glass-card overflow-hidden">
-                  <table className="w-full text-left text-sm border-collapse">
+                  <div className="overflow-x-auto table-responsive-container">
+                    <table className="w-full text-left text-sm border-collapse min-w-[650px]">
                     <thead>
                       <tr className="border-b border-border text-text-secondary bg-surface/30">
                         <th className="p-4 font-semibold">
@@ -836,6 +837,7 @@ export default function PatientProfilePage() {
                       )}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
             )}
@@ -921,7 +923,8 @@ export default function PatientProfilePage() {
 
                 {followUps.length > 0 ? (
                   <div className="border border-border rounded-xl overflow-hidden bg-background">
-                    <table className="w-full text-left text-xs border-collapse">
+                    <div className="overflow-x-auto table-responsive-container">
+                      <table className="w-full text-left text-xs border-collapse min-w-[650px]">
                       <thead>
                         <tr className="border-b border-border bg-surface text-text-secondary font-bold">
                           <th className="p-3">Scheduled Date</th>
@@ -975,6 +978,7 @@ export default function PatientProfilePage() {
                         })}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-text-secondary py-4 text-center">
@@ -1005,7 +1009,8 @@ export default function PatientProfilePage() {
 
                 {invoices.length > 0 ? (
                   <div className="border border-border rounded-xl overflow-hidden bg-background">
-                    <table className="w-full text-left text-xs border-collapse">
+                    <div className="overflow-x-auto table-responsive-container">
+                      <table className="w-full text-left text-xs border-collapse min-w-[650px]">
                       <thead>
                         <tr className="border-b border-border bg-surface text-text-secondary font-bold">
                           <th className="p-3">Invoice No</th>
@@ -1046,6 +1051,7 @@ export default function PatientProfilePage() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-text-secondary py-4 text-center">
@@ -1068,7 +1074,8 @@ export default function PatientProfilePage() {
 
                 {patientLabOrders.length > 0 ? (
                   <div className="border border-border rounded-xl overflow-hidden bg-background">
-                    <table className="w-full text-left text-xs border-collapse">
+                    <div className="overflow-x-auto table-responsive-container">
+                      <table className="w-full text-left text-xs border-collapse min-w-[650px]">
                       <thead>
                         <tr className="border-b border-border bg-surface text-text-secondary font-bold">
                           <th className="p-3">Test Name</th>
@@ -1115,6 +1122,7 @@ export default function PatientProfilePage() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-text-secondary py-4 text-center">
@@ -1139,7 +1147,8 @@ export default function PatientProfilePage() {
 
                 {patientAdmissions.length > 0 ? (
                   <div className="border border-border rounded-xl overflow-hidden bg-background">
-                    <table className="w-full text-left text-xs border-collapse">
+                    <div className="overflow-x-auto table-responsive-container">
+                      <table className="w-full text-left text-xs border-collapse min-w-[650px]">
                       <thead>
                         <tr className="border-b border-border bg-surface text-text-secondary font-bold">
                           <th className="p-3">Admission #</th>
@@ -1171,6 +1180,7 @@ export default function PatientProfilePage() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-text-secondary py-4 text-center">

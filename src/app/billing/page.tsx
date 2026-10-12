@@ -235,56 +235,58 @@ export default function BillingCenterPage() {
           </div>
         ) : (
           <div className="border border-border rounded-2xl overflow-hidden bg-surface shadow-sm">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-border bg-surface-hover text-text-secondary font-bold">
-                  <th className="p-4">Invoice No</th>
-                  <th className="p-4">Patient Code / Name</th>
-                  <th className="p-4">Created Date</th>
-                  <th className="p-4">Due Date</th>
-                  <th className="p-4">Total</th>
-                  <th className="p-4">Paid</th>
-                  <th className="p-4">Outstanding</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {invoices.map((inv) => {
-                  const patName = inv.patient ? `${inv.patient.firstName} ${inv.patient.lastName}` : 'N/A';
-                  return (
-                    <tr key={inv.id} className="text-text-primary hover:bg-surface/30 transition-colors">
-                      <td className="p-4 font-bold font-mono text-primary flex items-center space-x-1">
-                        <FileText className="w-3.5 h-3.5 text-text-secondary" />
-                        <span>{inv.invoiceNumber}</span>
-                      </td>
-                      <td className="p-4">
-                        <span className="font-semibold">{patName}</span>
-                        <span className="block text-xxs text-text-secondary font-mono">{inv.patient?.patientCode}</span>
-                      </td>
-                      <td className="p-4 text-text-secondary">
-                        {new Date(inv.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="p-4 text-text-secondary">
-                        {inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : 'N/A'}
-                      </td>
-                      <td className="p-4 font-bold">${inv.total.toFixed(2)}</td>
-                      <td className="p-4 text-success font-semibold">${inv.paid.toFixed(2)}</td>
-                      <td className="p-4 text-error font-semibold">${inv.outstanding.toFixed(2)}</td>
-                      <td className="p-4">{getStatusBadge(inv.status)}</td>
-                      <td className="p-4 text-right">
-                        <button
-                          onClick={() => router.push(`/billing/${inv.id}`)}
-                          className="text-xs bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1.5 rounded-lg transition-colors border border-primary/20 font-bold"
-                        >
-                          Checkout / View
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto table-responsive-container">
+              <table className="w-full min-w-[750px] text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-border bg-surface-hover text-text-secondary font-bold">
+                    <th className="p-4">Invoice No</th>
+                    <th className="p-4">Patient Code / Name</th>
+                    <th className="p-4">Created Date</th>
+                    <th className="p-4">Due Date</th>
+                    <th className="p-4">Total</th>
+                    <th className="p-4">Paid</th>
+                    <th className="p-4">Outstanding</th>
+                    <th className="p-4">Status</th>
+                    <th className="p-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {invoices.map((inv) => {
+                    const patName = inv.patient ? `${inv.patient.firstName} ${inv.patient.lastName}` : 'N/A';
+                    return (
+                      <tr key={inv.id} className="text-text-primary hover:bg-surface/30 transition-colors">
+                        <td className="p-4 font-bold font-mono text-primary flex items-center space-x-1">
+                          <FileText className="w-3.5 h-3.5 text-text-secondary" />
+                          <span>{inv.invoiceNumber}</span>
+                        </td>
+                        <td className="p-4">
+                          <span className="font-semibold">{patName}</span>
+                          <span className="block text-xxs text-text-secondary font-mono">{inv.patient?.patientCode}</span>
+                        </td>
+                        <td className="p-4 text-text-secondary">
+                          {new Date(inv.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="p-4 text-text-secondary">
+                          {inv.dueDate ? new Date(inv.dueDate).toLocaleDateString() : 'N/A'}
+                        </td>
+                        <td className="p-4 font-bold">${inv.total.toFixed(2)}</td>
+                        <td className="p-4 text-success font-semibold">${inv.paid.toFixed(2)}</td>
+                        <td className="p-4 text-error font-semibold">${inv.outstanding.toFixed(2)}</td>
+                        <td className="p-4">{getStatusBadge(inv.status)}</td>
+                        <td className="p-4 text-right">
+                          <button
+                            onClick={() => router.push(`/billing/${inv.id}`)}
+                            className="text-xs bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1.5 rounded-lg transition-colors border border-primary/20 font-bold"
+                          >
+                            Checkout / View
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

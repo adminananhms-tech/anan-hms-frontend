@@ -388,8 +388,8 @@ export default function SuperAdminConsolePage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto table-responsive-container">
+            <table className="w-full text-left text-sm min-w-[800px]">
               <thead className="bg-surface-hover/50 text-text-muted text-xs uppercase tracking-wider border-b border-border">
                 <tr>
                   <th className="py-3 px-4">Clinic & Subdomain</th>

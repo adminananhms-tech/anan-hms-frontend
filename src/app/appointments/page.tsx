@@ -401,95 +401,97 @@ export default function AppointmentsPage() {
         {/* Appointments List Directory */}
         {!isLoading && !hasError && filteredAppointments.length > 0 && (
           <div className="glass-card overflow-hidden">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead>
-                <tr className="border-b border-border text-text-secondary bg-surface/30">
-                  <th className="p-4 font-semibold">Scheduled Time</th>
-                  <th className="p-4 font-semibold">Patient File</th>
-                  <th className="p-4 font-semibold">Practitioner</th>
-                  <th className="p-4 font-semibold">Treatment Type</th>
-                  <th className="p-4 font-semibold text-center">Status</th>
-                  <th className="p-4 font-semibold text-right">Lifecycle Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredAppointments.map((app) => {
-                  const datePart = new Date(app.appointmentDate).toLocaleDateString();
-                  const timePart = new Date(app.appointmentDate).toISOString().split('T')[1].substring(0, 5);
+            <div className="overflow-x-auto table-responsive-container">
+              <table className="w-full min-w-[700px] text-left text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-border text-text-secondary bg-surface/30">
+                    <th className="p-4 font-semibold">Scheduled Time</th>
+                    <th className="p-4 font-semibold">Patient File</th>
+                    <th className="p-4 font-semibold">Practitioner</th>
+                    <th className="p-4 font-semibold">Treatment Type</th>
+                    <th className="p-4 font-semibold text-center">Status</th>
+                    <th className="p-4 font-semibold text-right">Lifecycle Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredAppointments.map((app) => {
+                    const datePart = new Date(app.appointmentDate).toLocaleDateString();
+                    const timePart = new Date(app.appointmentDate).toISOString().split('T')[1].substring(0, 5);
 
-                  return (
-                    <tr key={app.id} className="hover:bg-surface/20 transition-colors">
-                      <td className="p-4">
-                        <div className="flex flex-col">
-                          <span className="font-bold text-text-primary">{datePart}</span>
-                          <span className="text-xs text-primary font-semibold flex items-center space-x-1 mt-0.5">
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>{timePart}</span>
+                    return (
+                      <tr key={app.id} className="hover:bg-surface/20 transition-colors">
+                        <td className="p-4">
+                          <div className="flex flex-col">
+                            <span className="font-bold text-text-primary">{datePart}</span>
+                            <span className="text-xs text-primary font-semibold flex items-center space-x-1 mt-0.5">
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>{timePart}</span>
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <div className="flex flex-col">
+                            <span className="font-bold text-text-primary">
+                              {app.patient ? `${app.patient.firstName} ${app.patient.lastName}` : 'N/A'}
+                            </span>
+                            <span className="text-xs font-mono text-text-secondary">
+                              {app.patient?.patientCode}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <span className="text-text-secondary font-medium">
+                            {app.doctor ? `Dr. ${app.doctor.firstName} ${app.doctor.lastName}` : 'N/A'}
                           </span>
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <div className="flex flex-col">
-                          <span className="font-bold text-text-primary">
-                            {app.patient ? `${app.patient.firstName} ${app.patient.lastName}` : 'N/A'}
+                        </td>
+                        <td className="p-4 capitalize text-text-secondary">
+                          {app.type.replace('_', ' ')}
+                        </td>
+                        <td className="p-4 text-center">
+                          <span className={`inline-flex px-2.5 py-0.5 border text-xs font-semibold rounded-full capitalize ${getStatusStyle(app.status)}`}>
+                            {app.status.toLowerCase().replace('_', ' ')}
                           </span>
-                          <span className="text-xs font-mono text-text-secondary">
-                            {app.patient?.patientCode}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <span className="text-text-secondary font-medium">
-                          {app.doctor ? `Dr. ${app.doctor.firstName} ${app.doctor.lastName}` : 'N/A'}
-                        </span>
-                      </td>
-                      <td className="p-4 capitalize text-text-secondary">
-                        {app.type.replace('_', ' ')}
-                      </td>
-                      <td className="p-4 text-center">
-                        <span className={`inline-flex px-2.5 py-0.5 border text-xs font-semibold rounded-full capitalize ${getStatusStyle(app.status)}`}>
-                          {app.status.toLowerCase().replace('_', ' ')}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right space-x-2">
-                        {app.status === 'PENDING' && (
-                          <button
-                            onClick={() => handleUpdateStatus(app.id, 'CONFIRMED')}
-                            className="text-xs text-primary font-bold hover:underline px-1.5 cursor-pointer"
-                          >
-                            Confirm
-                          </button>
-                        )}
-                        {app.status === 'CONFIRMED' && (
-                          <button
-                            onClick={() => handleUpdateStatus(app.id, 'COMPLETED')}
-                            className="text-xs text-success font-bold hover:underline px-1.5 cursor-pointer"
-                          >
-                            Complete
-                          </button>
-                        )}
-                        {app.status !== 'CANCELLED' && app.status !== 'COMPLETED' && (
-                          <>
+                        </td>
+                        <td className="p-4 text-right space-x-2">
+                          {app.status === 'PENDING' && (
                             <button
-                              onClick={() => handleUpdateStatus(app.id, 'CANCELLED')}
-                              className="text-xs text-error font-semibold hover:underline px-1.5 cursor-pointer"
+                              onClick={() => handleUpdateStatus(app.id, 'CONFIRMED')}
+                              className="text-xs text-primary font-bold hover:underline px-1.5 cursor-pointer"
                             >
-                              Cancel
+                              Confirm
                             </button>
+                          )}
+                          {app.status === 'CONFIRMED' && (
                             <button
-                              onClick={() => handleUpdateStatus(app.id, 'NO_SHOW')}
-                              className="text-xs text-text-secondary font-semibold hover:underline px-1.5 cursor-pointer"
+                              onClick={() => handleUpdateStatus(app.id, 'COMPLETED')}
+                              className="text-xs text-success font-bold hover:underline px-1.5 cursor-pointer"
                             >
-                              No-Show
+                              Complete
                             </button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                          )}
+                          {app.status !== 'CANCELLED' && app.status !== 'COMPLETED' && (
+                            <>
+                              <button
+                                onClick={() => handleUpdateStatus(app.id, 'CANCELLED')}
+                                className="text-xs text-error font-semibold hover:underline px-1.5 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                onClick={() => handleUpdateStatus(app.id, 'NO_SHOW')}
+                                className="text-xs text-text-secondary font-semibold hover:underline px-1.5 cursor-pointer"
+                              >
+                                No-Show
+                              </button>
+                            </>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

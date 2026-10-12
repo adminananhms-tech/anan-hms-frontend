@@ -375,56 +375,58 @@ export default function PatientsPage() {
                     No matching patients found in this workspace.
                   </div>
                 ) : (
-                  <table className="w-full text-left text-sm border-collapse">
-                    <thead>
-                      <tr className="border-b border-border text-text-secondary bg-surface/30">
-                        <th className="p-4 font-semibold">Patient ID</th>
-                        <th className="p-4 font-semibold">Full Name</th>
-                        <th className="p-4 font-semibold">Phone Number</th>
-                        <th className="p-4 font-semibold">Gender</th>
-                        <th className="p-4 font-semibold">Date of Birth</th>
-                        <th className="p-4 font-semibold text-right">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {patients.map((patient) => (
-                        <tr
-                          key={patient.id}
-                          className="hover:bg-surface/20 transition-colors duration-150"
-                        >
-                          <td className="p-4 font-bold text-primary font-mono">
-                            {patient.patientCode}
-                          </td>
-                          <td className="p-4 font-medium text-text-primary">
-                            {`${patient.firstName} ${patient.lastName}`}
-                          </td>
-                          <td className="p-4 text-text-secondary">
-                            {patient.phone}
-                          </td>
-                          <td className="p-4 text-text-secondary capitalize">
-                            {patient.gender}
-                          </td>
-                          <td className="p-4 text-text-secondary">
-                            {patient.dateOfBirth
-                              ? new Date(patient.dateOfBirth).toLocaleDateString()
-                              : "N/A"}
-                          </td>
-                          <td className="p-4 text-right">
-                            <button
-                              onClick={() =>
-                                router.push(`/patients/${patient.id}`)
-                              }
-                              className="text-xs font-semibold text-primary hover:underline px-3 py-1 cursor-pointer"
-                            >
-                              View File
-                            </button>
-                          </td>
+                  <div className="overflow-x-auto table-responsive-container">
+                    <table className="w-full min-w-[650px] text-left text-sm border-collapse">
+                      <thead>
+                        <tr className="border-b border-border text-text-secondary bg-surface/30">
+                          <th className="p-4 font-semibold">Patient ID</th>
+                          <th className="p-4 font-semibold">Full Name</th>
+                          <th className="p-4 font-semibold">Phone Number</th>
+                          <th className="p-4 font-semibold">Gender</th>
+                          <th className="p-4 font-semibold">Date of Birth</th>
+                          <th className="p-4 font-semibold text-right">
+                            Actions
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {patients.map((patient) => (
+                          <tr
+                            key={patient.id}
+                            className="hover:bg-surface/20 transition-colors duration-150"
+                          >
+                            <td className="p-4 font-bold text-primary font-mono">
+                              {patient.patientCode}
+                            </td>
+                            <td className="p-4 font-medium text-text-primary">
+                              {`${patient.firstName} ${patient.lastName}`}
+                            </td>
+                            <td className="p-4 text-text-secondary">
+                              {patient.phone}
+                            </td>
+                            <td className="p-4 text-text-secondary capitalize">
+                              {patient.gender}
+                            </td>
+                            <td className="p-4 text-text-secondary">
+                              {patient.dateOfBirth
+                                ? new Date(patient.dateOfBirth).toLocaleDateString()
+                                : "N/A"}
+                            </td>
+                            <td className="p-4 text-right">
+                              <button
+                                onClick={() =>
+                                  router.push(`/patients/${patient.id}`)
+                                }
+                                className="text-xs font-semibold text-primary hover:underline px-3 py-1 cursor-pointer"
+                              >
+                                View File
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             </div>

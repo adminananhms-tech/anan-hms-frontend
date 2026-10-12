@@ -41,6 +41,7 @@ import {
   ShieldCheck,
   Tv,
   ExternalLink,
+  X,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -163,7 +164,12 @@ const MENU_ITEMS: MenuItem[] = [
   },
 ];
 
-export function Sidebar() {
+export interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { user, role, logout, hasPermission } = useAuth();
 
@@ -181,25 +187,16 @@ export function Sidebar() {
     }
   };
 
-  return (
-    <aside className="w-64 glass border-r border-border flex flex-col h-screen fixed left-0 top-0 z-20">
-      {/* Brand Logo Header */}
-      <div className="h-16 flex items-center px-6 border-b border-border">
-        <Link href="/dashboard" className="flex items-center space-x-3 group">
-          {/* WHY: Sleek Black Box Anan brand mark consistent with web favicon and mobile icon */}
-          <div className="w-8 h-8 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md shadow-cyan-950/20 transition-transform duration-150 group-hover:scale-105">
-            <span className="text-white font-black text-xs tracking-tighter select-none font-sans">
-              Anan
-            </span>
-          </div>
-          <span className="text-lg font-bold text-text-primary font-sans tracking-wide">
-            Anan HMS
-          </span>
-        </Link>
-      </div>
+  const handleLinkClick = () => {
+    if (onClose) {
+      onClose();
+    }
+  };
 
+  const navContent = (
+    <>
       {/* Navigation Links */}
-      <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
         {filteredMenuItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -210,16 +207,17 @@ export function Sidebar() {
               <Link
                 href={item.path}
                 prefetch={true}
+                onClick={handleLinkClick}
                 onMouseEnter={() => handleWarmLink(item.apiEndpoint)}
                 onFocus={() => handleWarmLink(item.apiEndpoint)}
-                className={`flex-1 flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                className={`flex-1 flex items-center space-x-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                   isActive
-                    ? "bg-primary/10 text-primary border-l-2 border-primary pl-3.5"
+                    ? "bg-primary/10 text-primary border-l-2 border-primary pl-3"
                     : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? "text-primary" : ""}`} />
-                <span className="flex-1">{item.label}</span>
+                <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? "text-primary" : ""}`} />
+                <span className="flex-1 truncate">{item.label}</span>
               </Link>
               {item.newTabUrl && (
                 <a
@@ -238,10 +236,11 @@ export function Sidebar() {
       </nav>
 
       {/* Sidebar Footer displaying User context */}
-      <div className="p-4 border-t border-border bg-surface/30 space-y-3">
+      <div className="p-4 border-t border-border bg-surface/30 space-y-3 flex-shrink-0">
         {user && (
           <Link
             href="/dashboard/profile"
+            onClick={handleLinkClick}
             className="block px-3 py-2 rounded-xl bg-surface/50 border border-border hover:border-primary/40 hover:bg-surface-hover transition-all space-y-0.5 group"
             title="Manage My Profile"
           >
@@ -253,19 +252,83 @@ export function Sidebar() {
             </div>
             <p className="text-sm font-bold text-text-primary group-hover:text-primary transition-colors truncate">{`${user.firstName} ${user.lastName}`}</p>
             <p className="text-xs text-primary font-semibold truncate flex items-center gap-1">
-              <UserCheck className="w-3 h-3" />
-              <span>{role?.replace("_", " ")}</span>
+              <UserCheck className="w-3 h-3 flex-shrink-0" />
+              <span className="truncate">{role?.replace("_", " ")}</span>
             </p>
           </Link>
         )}
         <button
-          onClick={logout}
-          className="w-full flex items-center space-x-3 px-4 py-3 text-sm font-medium text-error hover:bg-error/10 rounded-lg transition-all duration-200"
+          onClick={() => {
+            handleLinkClick();
+            logout();
+          }}
+          className="w-full flex items-center space-x-3 px-4 py-2.5 text-sm font-medium text-error hover:bg-error/10 rounded-lg transition-all duration-200 cursor-pointer"
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut className="w-5 h-5 flex-shrink-0" />
           <span>Sign Out</span>
         </button>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* 1. Desktop Fixed Sidebar */}
+      <aside className="hidden md:flex w-64 glass border-r border-border flex-col h-screen fixed left-0 top-0 z-20">
+        {/* Desktop Brand Logo Header */}
+        <div className="h-16 flex items-center px-6 border-b border-border flex-shrink-0">
+          <Link href="/dashboard" className="flex items-center space-x-3 group">
+            {/* WHY: Sleek Black Box Anan brand mark consistent with web favicon and mobile icon */}
+            <div className="w-8 h-8 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md shadow-cyan-950/20 transition-transform duration-150 group-hover:scale-105 flex-shrink-0">
+              <span className="text-white font-black text-xs tracking-tighter select-none font-sans">
+                Anan
+              </span>
+            </div>
+            <span className="text-lg font-bold text-text-primary font-sans tracking-wide truncate">
+              Anan HMS
+            </span>
+          </Link>
+        </div>
+        {navContent}
+      </aside>
+
+      {/* 2. Mobile Drawer Backdrop Overlay */}
+      <div
+        className={`fixed inset-0 bg-black/70 backdrop-blur-sm z-40 transition-opacity duration-300 md:hidden ${
+          isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* 3. Mobile Sliding Drawer */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-surface border-r border-border flex flex-col h-screen transform transition-transform duration-300 ease-in-out md:hidden shadow-2xl ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Mobile Drawer Header with Close Button */}
+        <div className="h-16 flex items-center justify-between px-5 border-b border-border flex-shrink-0">
+          <Link href="/dashboard" onClick={handleLinkClick} className="flex items-center space-x-3">
+            <div className="w-8 h-8 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md shadow-cyan-950/20 flex-shrink-0">
+              <span className="text-white font-black text-xs tracking-tighter select-none font-sans">
+                Anan
+              </span>
+            </div>
+            <span className="text-lg font-bold text-text-primary font-sans tracking-wide">
+              Anan HMS
+            </span>
+          </Link>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
+            aria-label="Close Navigation"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {navContent}
+      </aside>
+    </>
   );
 }

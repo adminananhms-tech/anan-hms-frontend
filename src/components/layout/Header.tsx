@@ -41,13 +41,18 @@ import {
   LogOut,
   ChevronDown,
   Search,
+  Menu,
 } from "lucide-react";
 import { api } from "@/services/api-client";
 import { useAuth } from "@/context/AuthContext";
 import { NotificationDetails } from "@clinic-management/types";
 import { ThemeSelector } from "@/components/common/ThemeSelector";
 
-export function Header() {
+export interface HeaderProps {
+  onToggleMobileNav?: () => void;
+}
+
+export function Header({ onToggleMobileNav }: HeaderProps) {
   const pathname = usePathname();
   const { user, role, logout } = useAuth();
   const [dbStatus, setDbStatus] = useState<"online" | "offline" | "checking">("checking");
@@ -155,10 +160,27 @@ export function Header() {
   const displayUserRole = role ? role.replace("_", " ") : "Super Admin";
 
   return (
-    <header className="h-16 glass border-b border-border flex items-center justify-between px-8 fixed top-0 right-0 left-64 z-10">
-      {/* Title block */}
-      <div className="flex items-center gap-6">
-        <h1 className="text-xl font-bold text-text-primary tracking-tight font-sans">
+    <header className="h-16 glass border-b border-border flex items-center justify-between px-3 sm:px-6 md:px-8 fixed top-0 right-0 left-0 md:left-64 z-30 transition-all duration-300">
+      {/* Title & Mobile Nav block */}
+      <div className="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0">
+        {/* Mobile Hamburger Menu Toggle */}
+        <button
+          type="button"
+          onClick={onToggleMobileNav}
+          className="md:hidden p-2 -ml-1 text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-xl transition-colors cursor-pointer"
+          aria-label="Open navigation menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        {/* Mobile Brand Mark */}
+        <Link href="/dashboard" className="md:hidden flex items-center gap-1.5 flex-shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md">
+            <span className="text-white font-black text-[10px]">Anan</span>
+          </div>
+        </Link>
+
+        <h1 className="text-base sm:text-lg md:text-xl font-bold text-text-primary tracking-tight font-sans truncate max-w-[130px] sm:max-w-xs md:max-w-none">
           {getPageTitle()}
         </h1>
 
@@ -185,31 +207,31 @@ export function Header() {
       </div>
 
       {/* Right widgets */}
-      <div className="flex items-center space-x-6">
+      <div className="flex items-center space-x-2 sm:space-x-4 md:space-x-6 flex-shrink-0">
         {/* API connection & Background sync status */}
-        <div className="flex items-center space-x-3 text-xs">
-          <div className="flex items-center space-x-1.5 bg-surface/50 border border-border px-2.5 py-1 rounded-full text-[11px]">
-            <span className="text-text-muted">Live Link:</span>
+        <div className="flex items-center space-x-2 text-xs">
+          <div className="flex items-center space-x-1.5 bg-surface/50 border border-border px-2 sm:px-2.5 py-1 rounded-full text-[11px]">
+            <span className="hidden sm:inline text-text-muted">Live Link:</span>
             {dbStatus === "checking" && (
               <span className="flex items-center space-x-1 text-text-muted animate-pulse">
                 <Activity className="w-3 h-3" />
-                <span>Syncing</span>
+                <span className="hidden sm:inline">Syncing</span>
               </span>
             )}
             {dbStatus === "online" && (
               <span className="flex items-center space-x-1 text-emerald-400 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>Active</span>
+                <span className="text-[10px] sm:text-xs">Live</span>
               </span>
             )}
             {dbStatus === "offline" && (
               <span className="flex items-center space-x-1 text-rose-400 font-semibold animate-pulse">
                 <Activity className="w-3 h-3" />
-                <span>Offline</span>
+                <span className="text-[10px] sm:text-xs">Offline</span>
               </span>
             )}
           </div>
-          <span className="hidden lg:inline-flex items-center gap-1 text-[10px] text-text-muted font-mono bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full">
+          <span className="hidden xl:inline-flex items-center gap-1 text-[10px] text-text-muted font-mono bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full">
             <Sparkles className="w-2.5 h-2.5" />
             <span>Instant Preload Active</span>
           </span>
@@ -235,7 +257,7 @@ export function Header() {
 
           {/* Notifications Dropdown Panel */}
           {showDropdown && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface border border-border rounded-2xl shadow-2xl z-50 overflow-hidden text-xs animate-fade-in">
+            <div className="fixed sm:absolute top-16 sm:top-full right-2 sm:right-0 mt-2 w-[calc(100vw-16px)] sm:w-96 max-w-sm bg-surface border border-border rounded-2xl shadow-2xl z-50 overflow-hidden text-xs animate-fade-in max-h-[85vh] flex flex-col">
               {/* Header */}
               <div className="p-4 border-b border-border bg-surface-hover flex justify-between items-center">
                 <div className="flex items-center space-x-2">
@@ -348,7 +370,7 @@ export function Header() {
 
           {/* Popover Menu */}
           {showUserMenu && (
-            <div className="absolute right-0 mt-2 w-64 bg-surface border border-border rounded-2xl shadow-2xl z-50 overflow-hidden text-xs animate-fade-in divide-y divide-border">
+            <div className="fixed sm:absolute top-16 sm:top-full right-2 sm:right-0 mt-2 w-[calc(100vw-16px)] sm:w-64 max-w-xs bg-surface border border-border rounded-2xl shadow-2xl z-50 overflow-hidden text-xs animate-fade-in divide-y divide-border">
               {/* User Header */}
               <div className="p-4 bg-surface-hover/50">
                 <p className="font-bold text-sm text-text-primary truncate">{displayUserName}</p>

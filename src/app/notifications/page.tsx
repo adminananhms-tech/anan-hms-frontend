@@ -437,8 +437,8 @@ export default function NotificationsPage() {
 
           {/* Table */}
           <div className="border border-border rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            <div className="overflow-x-auto table-responsive-container">
+              <table className="w-full text-left text-xs min-w-[650px]">
                 <thead className="bg-background border-b border-border text-text-secondary uppercase tracking-wider font-semibold text-xxs">
                   <tr>
                     <th className="p-4">Channel & Event</th>

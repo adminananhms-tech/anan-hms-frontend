@@ -680,7 +680,8 @@ export default function IpdManagementPage() {
             </div>
           ) : (
             <div className="border border-border rounded-2xl overflow-hidden bg-surface shadow-sm text-xs">
-              <table className="w-full text-left border-collapse">
+              <div className="overflow-x-auto table-responsive-container">
+                <table className="w-full text-left border-collapse min-w-[700px]">
                 <thead>
                   <tr className="border-b border-border bg-surface-hover text-text-secondary font-bold">
                     <th className="p-4">Admission ID / Patient</th>
@@ -746,6 +747,7 @@ export default function IpdManagementPage() {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           )
         )}
@@ -762,7 +764,8 @@ export default function IpdManagementPage() {
                     No rooms configured yet. Create a room or ward to begin adding beds.
                   </div>
                 ) : (
-                  <table className="w-full text-left border-collapse">
+                  <div className="overflow-x-auto table-responsive-container">
+                    <table className="w-full text-left border-collapse min-w-[500px]">
                     <thead>
                       <tr className="border-b border-border bg-surface-hover text-text-secondary font-bold">
                         <th className="p-3">Room / Ward</th>
@@ -788,6 +791,7 @@ export default function IpdManagementPage() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
 

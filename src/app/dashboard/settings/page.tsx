@@ -647,7 +647,8 @@ export default function SettingsPage() {
 
               {/* Roster List Table */}
               <div className="glass-card overflow-hidden">
-                <table className="w-full text-left text-sm border-collapse">
+                <div className="overflow-x-auto table-responsive-container">
+                  <table className="w-full text-left text-sm border-collapse min-w-[550px]">
                   <thead>
                     <tr className="border-b border-border text-text-secondary bg-surface/30">
                       <th className="p-4 font-semibold">Roster Member</th>
@@ -717,6 +718,7 @@ export default function SettingsPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
 

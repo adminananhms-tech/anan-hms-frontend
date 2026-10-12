@@ -42,6 +42,9 @@ export default function QueuePage() {
   const [walkInDoctorId, setWalkInDoctorId] = useState('');
   const [notes, setNotes] = useState('');
 
+  // Mobile column tab view selector ('all', 'waiting', 'called', 'in_consultation')
+  const [mobileColumn, setMobileColumn] = useState<'all' | 'waiting' | 'called' | 'in_consultation'>('all');
+
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -287,12 +290,58 @@ export default function QueuePage() {
           />
         )}
 
+        {/* Mobile Segmented Queue Column Tabs */}
+        {!isLoading && !hasError && (
+          <div className="flex lg:hidden overflow-x-auto gap-2 pb-1 table-responsive-container">
+            <button
+              onClick={() => setMobileColumn('all')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                mobileColumn === 'all'
+                  ? 'bg-primary text-background shadow-sm'
+                  : 'bg-surface hover:bg-surface-hover border border-border text-text-secondary'
+              }`}
+            >
+              All Boards ({waitingQueue.length + calledQueue.length + inConsultationQueue.length})
+            </button>
+            <button
+              onClick={() => setMobileColumn('waiting')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                mobileColumn === 'waiting'
+                  ? 'bg-amber-500 text-black shadow-sm'
+                  : 'bg-surface hover:bg-surface-hover border border-border text-text-secondary'
+              }`}
+            >
+              Waiting ({waitingQueue.length})
+            </button>
+            <button
+              onClick={() => setMobileColumn('called')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                mobileColumn === 'called'
+                  ? 'bg-primary text-background shadow-sm'
+                  : 'bg-surface hover:bg-surface-hover border border-border text-text-secondary'
+              }`}
+            >
+              Announced ({calledQueue.length})
+            </button>
+            <button
+              onClick={() => setMobileColumn('in_consultation')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                mobileColumn === 'in_consultation'
+                  ? 'bg-success text-black shadow-sm'
+                  : 'bg-surface hover:bg-surface-hover border border-border text-text-secondary'
+              }`}
+            >
+              In Cabin ({inConsultationQueue.length})
+            </button>
+          </div>
+        )}
+
         {/* Live Queue Boards Grid */}
         {!isLoading && !hasError && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             {/* COLUMN 1: WAITING */}
-            <div className="glass-card flex flex-col h-[580px] overflow-hidden">
+            <div className={`glass-card flex flex-col h-[520px] sm:h-[580px] overflow-hidden ${mobileColumn !== 'all' && mobileColumn !== 'waiting' ? 'hidden lg:flex' : 'flex'}`}>
               <div className="p-4 border-b border-border bg-surface/50 flex justify-between items-center">
                 <h3 className="font-bold text-text-primary flex items-center space-x-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -358,7 +407,7 @@ export default function QueuePage() {
             </div>
 
             {/* COLUMN 2: CALLED */}
-            <div className="glass-card flex flex-col h-[580px] overflow-hidden border-primary/30">
+            <div className={`glass-card flex flex-col h-[520px] sm:h-[580px] overflow-hidden border-primary/30 ${mobileColumn !== 'all' && mobileColumn !== 'called' ? 'hidden lg:flex' : 'flex'}`}>
               <div className="p-4 border-b border-border bg-primary/5 flex justify-between items-center">
                 <h3 className="font-bold text-text-primary flex items-center space-x-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-primary animate-ping" />
@@ -427,7 +476,7 @@ export default function QueuePage() {
             </div>
 
             {/* COLUMN 3: IN CONSULTATION */}
-            <div className="glass-card flex flex-col h-[580px] overflow-hidden border-success/30">
+            <div className={`glass-card flex flex-col h-[520px] sm:h-[580px] overflow-hidden border-success/30 ${mobileColumn !== 'all' && mobileColumn !== 'in_consultation' ? 'hidden lg:flex' : 'flex'}`}>
               <div className="p-4 border-b border-border bg-success/5 flex justify-between items-center">
                 <h3 className="font-bold text-text-primary flex items-center space-x-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-success animate-pulse" />

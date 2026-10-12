@@ -357,7 +357,8 @@ export default function LaboratoryHubPage() {
             </div>
           ) : (
             <div className="border border-border rounded-2xl overflow-hidden bg-surface shadow-sm text-xs">
-              <table className="w-full text-left border-collapse">
+              <div className="overflow-x-auto table-responsive-container">
+                <table className="w-full text-left border-collapse min-w-[700px]">
                 <thead>
                   <tr className="border-b border-border bg-surface-hover text-text-secondary font-bold">
                     <th className="p-4">Patient Code / Name</th>
@@ -425,6 +426,7 @@ export default function LaboratoryHubPage() {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           )
         )}
@@ -442,7 +444,8 @@ export default function LaboratoryHubPage() {
                     No configured tests in the catalog definitions. Add one using the catalog builder form.
                   </div>
                 ) : (
-                  <table className="w-full text-left border-collapse">
+                  <div className="overflow-x-auto table-responsive-container">
+                    <table className="w-full text-left border-collapse min-w-[550px]">
                     <thead>
                       <tr className="border-b border-border bg-surface-hover text-text-secondary font-bold">
                         <th className="p-3">Test Name</th>
@@ -473,6 +476,7 @@ export default function LaboratoryHubPage() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
 

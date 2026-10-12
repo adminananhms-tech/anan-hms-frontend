@@ -223,3 +223,38 @@ textarea {
 .animate-fade-in {
   animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
+
+/* Phone & Mobile Responsiveness Enhancements */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Touch-optimized horizontal scrolling containers for tables and badges */
+.table-responsive-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Thin sleek scrollbar on touch devices */
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    height: 4px;
+    width: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+  }
+
+  /* Prevent text zoom on input focus in mobile Safari */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

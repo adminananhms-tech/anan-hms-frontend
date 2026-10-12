@@ -594,8 +594,8 @@ function PatientPortalContent() {
           {appointments.length === 0 ? (
             <div className="p-12 text-center text-text-secondary text-sm">No appointment records found.</div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm border-collapse">
+            <div className="overflow-x-auto table-responsive-container">
+              <table className="w-full text-left text-sm border-collapse min-w-[600px]">
                 <thead>
                   <tr className="border-b border-border text-text-secondary bg-surface/30">
                     <th className="p-4 font-semibold">Date & Time</th>

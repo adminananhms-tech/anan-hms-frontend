@@ -38,7 +38,7 @@ export function ThemeSelector() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-72 bg-surface border border-border rounded-2xl shadow-2xl z-50 p-4 space-y-4 animate-fade-in">
+        <div className="fixed sm:absolute top-16 sm:top-full right-2 sm:right-0 mt-2 w-[calc(100vw-24px)] sm:w-72 max-w-xs bg-surface border border-border rounded-2xl shadow-2xl z-50 p-4 space-y-4 animate-fade-in">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center space-x-2">

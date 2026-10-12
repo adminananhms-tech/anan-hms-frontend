@@ -847,7 +847,8 @@ export default function ConsultationsRoomPage() {
                       {/* Items table */}
                       {prescription.length > 0 && (
                         <div className="border border-border rounded-lg overflow-hidden bg-background animate-fade-in">
-                          <table className="w-full text-left text-xs">
+                          <div className="overflow-x-auto table-responsive-container">
+                            <table className="w-full text-left text-xs min-w-[650px]">
                             <thead>
                               <tr className="border-b border-border bg-surface text-text-secondary font-semibold">
                                 <th className="p-2">Medicine Name</th>
@@ -881,6 +882,7 @@ export default function ConsultationsRoomPage() {
                               ))}
                             </tbody>
                           </table>
+                          </div>
                         </div>
                       )}
                     </div>

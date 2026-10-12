@@ -357,7 +357,7 @@ export default function ReportsPage() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 pt-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
                       <div className="p-4 bg-background border border-border rounded-xl space-y-1">
                         <span className="text-xxs text-text-muted font-bold uppercase">Expected</span>
                         <p className="text-xl font-black text-text-primary font-mono">
@@ -534,8 +534,8 @@ export default function ReportsPage() {
                 </div>
 
                 <div className="border border-border rounded-xl overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                  <div className="overflow-x-auto table-responsive-container">
+                    <table className="w-full text-left text-xs min-w-[700px]">
                       <thead className="bg-background border-b border-border text-text-secondary uppercase tracking-wider font-semibold text-xxs">
                         <tr>
                           <th className="p-4">Physician Name</th>

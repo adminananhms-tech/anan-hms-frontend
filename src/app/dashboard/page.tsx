@@ -219,32 +219,32 @@ export default function DashboardPage() {
   const clinicDisplayName = clinic?.name || "Apex Medical Center";
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in">
       {/* Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 glass-card rounded-lg">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 glass-card rounded-2xl">
         <div>
-          <h2 className="text-2xl font-bold text-text-primary tracking-tight font-sans">
+          <h2 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight font-sans">
             Clinic Dashboard Overview
           </h2>
-          <p className="text-text-secondary text-sm mt-1">
+          <p className="text-text-secondary text-xs sm:text-sm mt-1">
             Welcome back, <span className="text-text-primary font-semibold">{greetingName}</span>. Here is the operational digest for {clinicDisplayName} today.
           </p>
         </div>
-        <div className="flex items-center gap-3 self-start md:self-center">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <button
             id="btn-kiosk-tv-display"
             onClick={() => router.push("/tv-display")}
-            className="flex items-center space-x-1.5 text-xs px-3.5 py-1.5 bg-surface hover:bg-surface-hover border border-border rounded-md font-medium text-text-secondary transition-all cursor-pointer"
+            className="flex items-center space-x-1.5 text-xs px-3 py-1.5 bg-surface hover:bg-surface-hover border border-border rounded-lg font-medium text-text-secondary transition-all cursor-pointer"
             title="Open Kiosk Live TV Queue"
           >
             <Tv className="w-3.5 h-3.5 text-accent" />
             <span>TV Waiting Display</span>
           </button>
-          <div className="text-xs px-3.5 py-1.5 bg-surface border border-border rounded-md font-medium text-text-secondary">
+          <div className="text-xs px-3 py-1.5 bg-surface border border-border rounded-lg font-medium text-text-secondary truncate">
             {new Date().toLocaleDateString("en-US", {
-              weekday: "long",
+              weekday: "short",
               year: "numeric",
-              month: "long",
+              month: "short",
               day: "numeric",
             })}
           </div>
@@ -252,7 +252,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Doctor Next Patient Quick-Call Widget (PRD Section 7) */}
-      <div className="bg-gradient-to-r from-emerald-950/40 via-teal-900/30 to-blue-950/40 border border-emerald-500/30 p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-md shadow-lg shadow-emerald-900/10">
+      <div className="bg-gradient-to-r from-emerald-950/40 via-teal-900/30 to-blue-950/40 border border-emerald-500/30 p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-md shadow-lg shadow-emerald-900/10">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-lg">
             #01
@@ -328,12 +328,12 @@ export default function DashboardPage() {
       </div>
 
       {/* Split section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
         {/* Waiting queue list */}
-        <div className="lg:col-span-2 glass-card p-6 space-y-6">
+        <div className="lg:col-span-2 glass-card p-4 sm:p-6 space-y-4 sm:space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-text-primary tracking-tight">
+              <h3 className="text-base sm:text-lg font-bold text-text-primary tracking-tight">
                 Today&apos;s Waiting Queue
               </h3>
               <p className="text-xs text-text-muted mt-0.5">Live patient appointments and walk-in consultation pipeline</p>
@@ -348,8 +348,8 @@ export default function DashboardPage() {
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse">
+          <div className="overflow-x-auto table-responsive-container">
+            <table className="w-full min-w-[460px] text-left text-sm border-collapse">
               <thead>
                 <tr className="border-b border-border text-text-secondary font-medium">
                   <th className="pb-3 font-semibold">Token</th>

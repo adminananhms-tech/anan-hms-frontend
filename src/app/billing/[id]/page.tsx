@@ -364,10 +364,10 @@ export default function InvoiceDetailsPage() {
           {/* =========================================================================
               PRINTABLE INVOICE SHEET (Span 2 on Web, Full Width on Print)
               ========================================================================= */}
-          <div className="lg:col-span-2 printable-document bg-white text-slate-900 border border-border shadow-xl rounded-2xl p-8 md:p-10 font-sans print:p-0 print:border-none print:shadow-none print:rounded-none">
+          <div className="lg:col-span-2 printable-document bg-white text-slate-900 border border-border shadow-xl rounded-2xl p-4 sm:p-8 md:p-10 font-sans print:p-0 print:border-none print:shadow-none print:rounded-none">
             
             {/* Top Brand & Clinic Letterhead */}
-            <div className="flex justify-between items-start border-b-2 border-slate-800 pb-6 mb-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-slate-800 pb-6 mb-6">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center font-black text-lg">
@@ -404,7 +404,7 @@ export default function InvoiceDetailsPage() {
               </div>
 
               {/* Invoice Meta Box */}
-              <div className="text-right space-y-1">
+              <div className="text-left sm:text-right space-y-1">
                 <span className="inline-block bg-slate-900 text-white text-[11px] font-black px-3 py-1 rounded tracking-wider uppercase">
                   Tax Invoice / Receipt
                 </span>
@@ -449,8 +449,8 @@ export default function InvoiceDetailsPage() {
             </div>
 
             {/* Patient & Encounter Details Card */}
-            <div className="grid grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl mb-6 text-xs text-slate-800">
-              <div className="space-y-1 border-r border-slate-200 pr-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl mb-6 text-xs text-slate-800">
+              <div className="space-y-1 border-b sm:border-b-0 sm:border-r border-slate-200 pb-3 sm:pb-0 pr-0 sm:pr-3">
                 <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider block">
                   Billed To (Patient Record)
                 </span>
@@ -462,7 +462,7 @@ export default function InvoiceDetailsPage() {
                 </div>
               </div>
 
-              <div className="space-y-1 pl-2 text-right">
+              <div className="space-y-1 text-left sm:text-right">
                 <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider block">
                   Billing & Encounter Details
                 </span>
@@ -484,7 +484,8 @@ export default function InvoiceDetailsPage() {
 
             {/* Line Items Table */}
             <div className="mb-6 border border-slate-300 rounded-xl overflow-hidden">
-              <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto table-responsive-container">
+                <table className="w-full text-left text-xs border-collapse min-w-[550px]">
                 <thead>
                   <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-300">
                     <th className="py-2.5 px-3 w-10 text-center">#</th>
@@ -521,10 +522,11 @@ export default function InvoiceDetailsPage() {
                   )}
                 </tbody>
               </table>
+              </div>
             </div>
 
             {/* Calculations & Totals Area */}
-            <div className="grid grid-cols-2 gap-6 items-start border-t-2 border-slate-200 pt-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 items-start border-t-2 border-slate-200 pt-4 mb-6">
               <div className="space-y-2 text-[11px] text-slate-600">
                 <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
                   <p className="font-bold text-slate-800 flex items-center gap-1">
@@ -598,7 +600,8 @@ export default function InvoiceDetailsPage() {
                   Recorded Transaction Receipts ({invoice.payments.length})
                 </span>
                 <div className="border border-slate-200 rounded-xl overflow-hidden text-xs">
-                  <table className="w-full text-left">
+                  <div className="overflow-x-auto table-responsive-container">
+                    <table className="w-full text-left min-w-[500px]">
                     <thead>
                       <tr className="bg-slate-100 border-b border-slate-200 text-slate-700 font-semibold text-[11px]">
                         <th className="py-2 px-3">Date & Time</th>
@@ -633,6 +636,7 @@ export default function InvoiceDetailsPage() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               </div>
             )}
