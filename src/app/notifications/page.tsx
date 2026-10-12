@@ -30,6 +30,7 @@ import {
   Permission,
 } from "@clinic-management/types";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+import { useDebounce } from "@/hooks/useDebounce";
 
 export default function NotificationsPage() {
   const [logs, setLogs] = useState<NotificationDetails[]>([]);
@@ -48,6 +49,7 @@ export default function NotificationsPage() {
   // Filters
   const [selectedChannel, setSelectedChannel] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const debouncedSearch = useDebounce(searchQuery, 350);
 
   // Simulator Form State
   const [showSimulatorModal, setShowSimulatorModal] = useState(false);
@@ -63,7 +65,7 @@ export default function NotificationsPage() {
   const fetchLogsAndTelemetry = useCallback(async () => {
     try {
       const [logsRes, queueRes] = await Promise.all([
-        api.get<NotificationDetails[]>(`notifications/logs?channel=${selectedChannel}&search=${encodeURIComponent(searchQuery)}`),
+        api.get<NotificationDetails[]>(`notifications/logs?channel=${selectedChannel}&search=${encodeURIComponent(debouncedSearch)}`),
         api.get<QueueStatusDetails>("notifications/queue-status"),
       ]);
 
@@ -78,12 +80,27 @@ export default function NotificationsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedChannel, searchQuery]);
+  }, [selectedChannel, debouncedSearch]);
 
   useEffect(() => {
     fetchLogsAndTelemetry();
-    const interval = setInterval(fetchLogsAndTelemetry, 15000);
-    return () => clearInterval(interval);
+    // WHY: Avoid running interval when tab is backgrounded to keep CPU usage minimal
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      fetchLogsAndTelemetry();
+    }, 15000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchLogsAndTelemetry();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [fetchLogsAndTelemetry]);
 
   // Run Batch Reminders Job On-Demand

@@ -144,7 +144,10 @@ export default function TvDisplayPage() {
 
   // Live Clock Tick
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      setCurrentTime(new Date());
+    }, 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -174,11 +177,25 @@ export default function TvDisplayPage() {
     }
   }, [lastAnnouncedToken, privacyMode, speakAnnouncement]);
 
-  // Polling Interval (Every 4 seconds)
+  // Polling Interval (Every 4 seconds) - Pauses when tab is hidden to save CPU
   useEffect(() => {
     fetchLiveQueue();
-    const pollTimer = setInterval(fetchLiveQueue, 4000);
-    return () => clearInterval(pollTimer);
+    const pollTimer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      fetchLiveQueue();
+    }, 4000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchLiveQueue();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      clearInterval(pollTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [fetchLiveQueue]);
 
   // Fullscreen Handler

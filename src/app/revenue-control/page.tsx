@@ -27,6 +27,7 @@ import {
   Sparkles,
   SlidersHorizontal,
 } from 'lucide-react';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export default function RevenueControlPage() {
   const [summary, setSummary] = useState<RevenueAuditSummary | null>(null);
@@ -40,6 +41,7 @@ export default function RevenueControlPage() {
   const [filterStatus, setFilterStatus] = useState<string>('OPEN');
   const [filterType, setFilterType] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const debouncedSearch = useDebounce(searchQuery, 300);
   const [discountThreshold, setDiscountThreshold] = useState<number>(30);
 
   // Resolution modal state
@@ -57,7 +59,7 @@ export default function RevenueControlPage() {
       const params: Record<string, string> = {};
       if (filterStatus !== 'ALL') params.status = filterStatus;
       if (filterType !== 'ALL') params.issueType = filterType;
-      if (searchQuery) params.search = searchQuery;
+      if (debouncedSearch) params.search = debouncedSearch;
 
       const [summaryRes, issuesRes] = await Promise.all([
         api.get<RevenueAuditSummary>('revenue-control/summary'),
@@ -71,7 +73,7 @@ export default function RevenueControlPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [filterStatus, filterType, searchQuery]);
+  }, [filterStatus, filterType, debouncedSearch]);
 
   useEffect(() => {
     fetchData();

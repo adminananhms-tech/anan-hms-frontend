@@ -6,6 +6,7 @@ import { LabTestDetails, LabOrderDetails, PatientDetails } from '@clinic-managem
 import { LoadingState } from '@/components/common/States';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { Search, Plus, X, FlaskConical, Beaker, Check, Loader2, AlertCircle, FileText, CheckCircle, RefreshCw, ClipboardList, Database, Download } from 'lucide-react';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export default function LaboratoryHubPage() {
   const [activeTab, setActiveTab] = useState<'queue' | 'catalog'>('queue');
@@ -19,6 +20,7 @@ export default function LaboratoryHubPage() {
   // Filters
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const debouncedSearch = useDebounce(searchQuery, 300);
 
   // Catalog item creation states
   const [showCatalogModal, setShowCatalogModal] = useState(false);
@@ -59,8 +61,8 @@ export default function LaboratoryHubPage() {
       if (filterStatus !== 'all') {
         params.status = filterStatus;
       }
-      if (searchQuery) {
-        params.search = searchQuery;
+      if (debouncedSearch) {
+        params.search = debouncedSearch;
       }
       const queueRes = await api.get<LabOrderDetails[]>('labs/orders', { params });
       setQueue(queueRes.data || []);
@@ -73,7 +75,7 @@ export default function LaboratoryHubPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [filterStatus, searchQuery]);
+  }, [filterStatus, debouncedSearch]);
 
   useEffect(() => {
     fetchData();

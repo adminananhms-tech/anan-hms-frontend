@@ -103,12 +103,28 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
     checkHealth();
     fetchNotifications();
 
+    // WHY: Pause polling when tab is hidden to dramatically reduce CPU and battery usage on mobile/laptops
     const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") {
+        return;
+      }
       checkHealth();
       fetchNotifications();
     }, 20000);
 
-    return () => clearInterval(interval);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkHealth();
+        fetchNotifications();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, [fetchNotifications]);
 
   // Click outside to close dropdowns

@@ -7,6 +7,7 @@ import { InvoiceDetails, PatientDetails, Permission } from '@clinic-management/t
 import { LoadingState } from '@/components/common/States';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Search, Plus, X, Receipt, AlertCircle, FileText, CheckCircle, RefreshCw, Loader2 } from 'lucide-react';
+import { useDebounce } from '@/hooks/useDebounce';
 
 interface BillingItemInput {
   name: string;
@@ -25,6 +26,7 @@ export default function BillingCenterPage() {
   // Filters
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const debouncedSearch = useDebounce(searchQuery, 300);
 
   // Invoice creation modal state
   const [showModal, setShowModal] = useState(false);
@@ -52,8 +54,8 @@ export default function BillingCenterPage() {
       if (filterStatus !== 'all') {
         params.status = filterStatus;
       }
-      if (searchQuery) {
-        params.search = searchQuery;
+      if (debouncedSearch) {
+        params.search = debouncedSearch;
       }
       const response = await api.getWithCache<InvoiceDetails[]>('invoices', { params });
       setInvoices(response.data || []);
@@ -62,7 +64,7 @@ export default function BillingCenterPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [filterStatus, searchQuery]);
+  }, [filterStatus, debouncedSearch]);
 
   const fetchPatients = useCallback(async () => {
     try {

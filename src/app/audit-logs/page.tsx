@@ -23,12 +23,14 @@ import {
   Permission,
 } from "@clinic-management/types";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
+import { useDebounce } from "@/hooks/useDebounce";
 
 export default function AuditLogsPage() {
   const [logs, setLogs] = useState<AuditLogDetails[]>([]);
   const [posture, setPosture] = useState<SecurityPostureDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedSearch = useDebounce(searchQuery, 350);
   const [selectedAction, setSelectedAction] = useState("ALL");
 
   // Diff Modal State
@@ -42,7 +44,7 @@ export default function AuditLogsPage() {
     setIsLoading(true);
     try {
       const [logsRes, postureRes] = await Promise.all([
-        api.get<AuditLogDetails[]>(`audit-logs?action=${selectedAction}&search=${encodeURIComponent(searchQuery)}`),
+        api.get<AuditLogDetails[]>(`audit-logs?action=${selectedAction}&search=${encodeURIComponent(debouncedSearch)}`),
         api.get<SecurityPostureDetails>("audit-logs/security-posture"),
       ]);
 
@@ -57,7 +59,7 @@ export default function AuditLogsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedAction, searchQuery]);
+  }, [selectedAction, debouncedSearch]);
 
   useEffect(() => {
     fetchData();
