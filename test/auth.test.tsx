@@ -59,7 +59,7 @@ describe("LoginPage", () => {
   it("renders login form with email, password fields and sign in button", () => {
     render(<LoginPage />);
 
-    expect(screen.getByPlaceholderText(/doctor@apex\.com/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/ananhms/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/••••••••/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sign In/i })).toBeInTheDocument();
     expect(screen.getByText(/Register Clinic/i)).toBeInTheDocument();
@@ -69,16 +69,16 @@ describe("LoginPage", () => {
     mockLogin.mockResolvedValueOnce(undefined);
     render(<LoginPage />);
 
-    const emailInput = screen.getByPlaceholderText(/doctor@apex\.com/i);
+    const emailInput = screen.getByPlaceholderText(/ananhms/i);
     const passwordInput = screen.getByPlaceholderText(/••••••••/i);
     const submitBtn = screen.getByRole("button", { name: /Sign In/i });
 
-    fireEvent.change(emailInput, { target: { value: "doctor@apex.com" } });
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
+    fireEvent.change(emailInput, { target: { value: "ananhms@gmail.com" } });
+    fireEvent.change(passwordInput, { target: { value: "ananhms" } });
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(mockLogin).toHaveBeenCalledWith("doctor@apex.com", "Password123!", true);
+      expect(mockLogin).toHaveBeenCalledWith("ananhms@gmail.com", "ananhms", true);
     });
   });
 });
