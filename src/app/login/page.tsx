@@ -5,7 +5,7 @@
  * Primary authentication portal for staff, practitioners, and administrators of Anan HMS.
  *
  * Why this file exists:
- * Authenticates users using either their full email or short identifier (e.g. ananhms),
+ * Authenticates users using either their full email or short identifier (e.g. admin.anan.hms),
  * validates input strings, provides persistent "remember me" session storage, and redirects
  * authenticated sessions to the main clinical dashboard.
  *
@@ -97,8 +97,8 @@ export default function LoginPage() {
   };
 
   const handleFillAdmin = () => {
-    setEmail("ananhms@gmail.com");
-    setPassword("ananhms");
+    setEmail("admin.anan.hms@gmail.com");
+    setPassword("R@msita123");
     setError("");
     clearError();
   };
@@ -167,7 +167,7 @@ export default function LoginPage() {
               type="text"
               autoCapitalize="none"
               autoCorrect="off"
-              placeholder="ananhms@gmail.com or ananhms"
+              placeholder="admin.anan.hms@gmail.com or admin.anan.hms"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isLoading}
