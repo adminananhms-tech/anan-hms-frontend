@@ -79,8 +79,20 @@ export async function apiClient<T = any>(
     }
 
     if (!response.ok) {
+      // WHY: If session or password expired (HTTP 401 or HTTP 403 with expiration/inactivity message),
+      // we must purge credentials and immediately redirect the user to the login screen.
+      const isAuthExpiry =
+        response.status === 401 ||
+        (response.status === 403 &&
+          (responseData?.message?.toLowerCase().includes("expired") ||
+            responseData?.message?.toLowerCase().includes("password") ||
+            responseData?.message?.toLowerCase().includes("session") ||
+            responseData?.message?.toLowerCase().includes("token") ||
+            responseData?.message?.toLowerCase().includes("inactive") ||
+            responseData?.message?.toLowerCase().includes("login")));
+
       if (
-        response.status === 401 &&
+        isAuthExpiry &&
         typeof window !== "undefined" &&
         !endpoint.includes("auth/login") &&
         !endpoint.includes("auth/change-password")
@@ -93,8 +105,11 @@ export async function apiClient<T = any>(
         sessionStorage.removeItem("user_context");
         dataCache.clear();
 
-        if (!window.location.pathname.startsWith("/login") && !window.location.pathname.startsWith("/register")) {
-          window.location.href = "/login?notice=session_expired";
+        if (
+          !window.location.pathname.startsWith("/login") &&
+          !window.location.pathname.startsWith("/register")
+        ) {
+          window.location.href = "/login?notice=password_expired";
         }
       }
 

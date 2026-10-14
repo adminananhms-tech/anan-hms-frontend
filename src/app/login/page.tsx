@@ -55,6 +55,8 @@ export default function LoginPage() {
         setNotice("Password changed successfully. Please sign in with your new credentials.");
       } else if (noticeParam === "session_expired") {
         setNotice("Your session has expired after 24 hours. Please sign in again to continue.");
+      } else if (noticeParam === "password_expired") {
+        setNotice("Your session or password has expired. Please sign in again to continue.");
       }
     }
   }, []);
