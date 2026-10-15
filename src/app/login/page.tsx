@@ -29,15 +29,24 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const { login, error: authError, clearError } = useAuth();
+  const { login, error: authError, clearError, isAuthenticated, isLoading: authLoading } = useAuth();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  // WHY: If user already has an active authenticated session, immediately route to dashboard
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.replace("/dashboard");
+    }
+  }, [authLoading, isAuthenticated, router]);
 
   // Load remembered email and notice on mount
   useEffect(() => {
@@ -57,10 +66,24 @@ export default function LoginPage() {
         setNotice("Your session has expired after 24 hours. Please sign in again to continue.");
       } else if (noticeParam === "password_expired") {
         setNotice("Your session or password has expired. Please sign in again to continue.");
+      } else if (noticeParam === "auth_required") {
+        setNotice("Authentication required. Please sign in to access this clinic workspace.");
       }
     }
   }, []);
 
+  /**
+   * Function: handleSubmit
+   *
+   * Why:
+   * Validates form credentials, manages submission state, and executes user authentication.
+   *
+   * Business rule:
+   * Trims whitespace and validates presence of credentials before dispatching to API.
+   *
+   * Important / Constraints:
+   * - Must clear previous error alerts before attempting new authentication requests.
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");

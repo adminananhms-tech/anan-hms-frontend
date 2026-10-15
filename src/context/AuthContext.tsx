@@ -1,3 +1,23 @@
+/**
+ * File: AuthContext.tsx
+ *
+ * Purpose:
+ * Core React Context managing client-side authentication lifecycle, JWT token storage, user roles, and granular permissions.
+ *
+ * Why this file exists:
+ * Provides unified authentication state across the entire Next.js frontend application.
+ * Manages silent token refreshing, proactive local JWT expiration validation, user profile rehydration,
+ * and seamless redirection to the login portal with structured notice codes upon session termination.
+ *
+ * Important:
+ * - Automatically detects expired refresh tokens before attempting network requests to prevent spurious error cascades.
+ * - Supports dual-storage strategy (localStorage for persistent Remember Me, sessionStorage for transient tabs).
+ * - Restores dynamic permission matrices and permission scopes for UI action-level authorization.
+ *
+ * Related features:
+ * ProtectedRoute, LoginPage, Navigation Sidebar, API Client, Dynamic Permissions.
+ */
+
 "use client";
 
 import React, {
@@ -7,7 +27,7 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
-import { api } from "@/services/api-client";
+import { api, isJwtExpired } from "@/services/api-client";
 import {
   AuthResponse,
   UserRole,
@@ -54,6 +74,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return localStorage.getItem(key) || sessionStorage.getItem(key);
   };
 
+  /**
+   * Function: clearSession
+   *
+   * Why:
+   * Completely purges in-memory and persistent storage tokens and user profile state.
+   *
+   * Business rule:
+   * Invoked upon explicit logout or token expiration to guarantee zero residual access rights.
+   *
+   * Important / Constraints:
+   * - Must clear credentials across both localStorage and sessionStorage.
+   *
+   * Side effects / Dependencies:
+   * Clears access_token, refresh_token, and user_context storage keys.
+   */
+  // WARNING: Purging stored credentials forces immediate re-authentication across all views.
   const clearSession = useCallback(() => {
     setAccessToken(null);
     setUser(null);
@@ -71,14 +107,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  /**
+   * Function: restoreSession
+   *
+   * Why:
+   * Rehydrates user session on initial web app boot, validates token expiration locally,
+   * performs token rotation via `/auth/refresh`, and pulls fresh permissions from `/auth/me`.
+   *
+   * Business rule:
+   * If refresh token is expired or rejected by the backend, user is immediately redirected
+   * to `/login?notice=session_expired` to enforce the 24-hour medical data security policy.
+   *
+   * Important / Constraints:
+   * - Checks local JWT expiration before firing refresh request to eliminate doomed requests.
+   * - Resets loading state safely in finally block.
+   *
+   * Side effects / Dependencies:
+   * Rotates refresh tokens, populates user_context, triggers navigation if expired.
+   */
   const restoreSession = useCallback(async () => {
     if (typeof window === "undefined") return;
 
+    const storedAccessToken = getStorageItem("access_token");
     const refreshToken = getStorageItem("refresh_token");
     const storedContext = getStorageItem("user_context");
 
-    if (!refreshToken || !storedContext) {
+    // If no tokens or session context exist, stop loading immediately
+    if (!refreshToken && !storedAccessToken && !storedContext) {
       setIsLoading(false);
+      return;
+    }
+
+    // WHY: Check if the refresh token is expired locally. If so, immediately trigger session_expired notice.
+    if (refreshToken && isJwtExpired(refreshToken)) {
+      clearSession();
+      setIsLoading(false);
+      if (
+        !window.location.pathname.startsWith("/login") &&
+        !window.location.pathname.startsWith("/register")
+      ) {
+        router.push("/login?notice=session_expired");
+      }
+      return;
+    }
+
+    if (!refreshToken || !storedContext) {
+      clearSession();
+      setIsLoading(false);
+      if (
+        !window.location.pathname.startsWith("/login") &&
+        !window.location.pathname.startsWith("/register")
+      ) {
+        router.push("/login?notice=session_expired");
+      }
       return;
     }
 
@@ -148,6 +229,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     restoreSession();
   }, [restoreSession]);
 
+  /**
+   * Function: login
+   *
+   * Why:
+   * Authenticates user against `/auth/login`, saves JWT access and refresh tokens,
+   * configures dynamic permissions and scopes, and navigates to the dashboard.
+   *
+   * Business rule:
+   * Validates credentials against cloud backend and stores session persistently if rememberMe is enabled.
+   *
+   * Important / Constraints:
+   * - Must cleanly switch storage engines between localStorage and sessionStorage based on rememberMe.
+   *
+   * Side effects / Dependencies:
+   * Updates state variables, mutates web storage, navigates to `/dashboard`.
+   */
   const login = async (email: string, password: string, rememberMe = true) => {
     setError(null);
     setIsLoading(true);
@@ -189,6 +286,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         storage.setItem("access_token", token);
         storage.setItem("refresh_token", refreshToken);
+        sessionStorage.setItem("had_session", "true");
         storage.setItem(
           "user_context",
           JSON.stringify({
@@ -211,6 +309,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  /**
+   * Function: registerClinic
+   *
+   * Why:
+   * Self-service registration endpoint establishing a new tenant clinic and initial administrator account.
+   *
+   * Business rule:
+   * Auto-authenticates administrator upon successful registration and redirects to `/dashboard`.
+   *
+   * Important / Constraints:
+   * - Sets initial default permissions mapped from UserRole.
+   */
   const registerClinic = async (payload: Record<string, unknown>) => {
     setError(null);
     setIsLoading(true);
@@ -235,6 +345,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (typeof window !== "undefined") {
         localStorage.setItem("access_token", token);
         localStorage.setItem("refresh_token", refreshToken);
+        sessionStorage.setItem("had_session", "true");
         localStorage.setItem(
           "user_context",
           JSON.stringify({
@@ -258,10 +369,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  /**
+   * Function: logout
+   *
+   * Why:
+   * Revokes user refresh tokens via the backend `/auth/logout` API, purges local credentials,
+   * and returns the user to `/login`.
+   *
+   * Business rule:
+   * Backend token invalidation is attempted; local storage is always wiped regardless of network status.
+   *
+   * Side effects / Dependencies:
+   * Calls clearSession(), redirects to `/login`.
+   */
+  // WARNING: Logging out revokes active session state and redirects to the login screen.
   const logout = async () => {
     setIsLoading(true);
     try {
-      const token = accessToken || localStorage.getItem("access_token");
+      const token = accessToken || localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
       if (token) {
         await api.post(
           "auth/logout",

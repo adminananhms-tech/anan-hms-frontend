@@ -1,3 +1,23 @@
+/**
+ * File: api-client.ts
+ *
+ * Purpose:
+ * Central HTTP client for making REST API calls to the NestJS backend with caching, deduplication, and auth handling.
+ *
+ * Why this file exists:
+ * Injects JWT Bearer tokens automatically from either localStorage or sessionStorage, inspects responses
+ * for 401/403 authentication and session expirations, purges stale credentials, and redirects users
+ * to the login portal with structured notice codes.
+ *
+ * Important:
+ * - Must retrieve tokens from both localStorage and sessionStorage to support both Remember Me and session-only modes.
+ * - Distinguishes between session_expired and password_expired notices.
+ * - Clears in-memory SWR data cache on auth expiration to prevent stale data leaks across users.
+ *
+ * Related features:
+ * AuthContext, ProtectedRoute, SWR DataCache, Auto-Logout.
+ */
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { dataCache } from "./data-cache";
 
@@ -29,6 +49,64 @@ export class ApiError extends Error {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
+/**
+ * Function: isJwtExpired
+ *
+ * Why:
+ * Validates whether a given JWT token string has passed its expiration time (exp).
+ *
+ * Business rule:
+ * Sessions expire after 24 hours. Preemptively detecting expired tokens prevents
+ * sending doomed HTTP requests and speeds up session expiration detection.
+ *
+ * Important / Constraints:
+ * - Includes a 10-second buffer to avoid race conditions right on the boundary.
+ * - Handles malformed or non-JWT tokens safely by treating them as expired.
+ *
+ * Side effects / Dependencies:
+ * None (pure validation function).
+ */
+export function isJwtExpired(token: string | null): boolean {
+  if (!token) return true;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return true;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join("")
+    );
+    const { exp } = JSON.parse(jsonPayload);
+    if (typeof exp === "number") {
+      return Date.now() >= (exp - 10) * 1000;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Function: apiClient
+ *
+ * Why:
+ * Wraps native fetch with abort timeouts, bearer token injection, JSON parsing,
+ * and global 401/403 session expiration interception.
+ *
+ * Business rule:
+ * When session expires (401 or 403), credentials must be purged immediately
+ * and user redirected to `/login?notice=session_expired` or `/login?notice=password_expired`.
+ *
+ * Important / Constraints:
+ * - Must not redirect on public auth endpoints (login, register, forgot/reset-password).
+ * - Must wipe both localStorage and sessionStorage credentials to prevent credential residue.
+ *
+ * Side effects / Dependencies:
+ * Invalides DataCache, purges storage, triggers browser navigation on 401/403.
+ */
 export async function apiClient<T = any>(
   endpoint: string,
   options: ApiRequestOptions = {},
@@ -51,8 +129,11 @@ export async function apiClient<T = any>(
     Accept: "application/json",
   };
 
+  // WHY: Support both persistent localStorage (Remember Me checked) and transient sessionStorage
   if (typeof window !== "undefined") {
-    const token = localStorage.getItem("access_token");
+    const token =
+      localStorage.getItem("access_token") ||
+      sessionStorage.getItem("access_token");
     if (token) {
       defaultHeaders["Authorization"] = `Bearer ${token}`;
     }
@@ -91,12 +172,17 @@ export async function apiClient<T = any>(
             responseData?.message?.toLowerCase().includes("inactive") ||
             responseData?.message?.toLowerCase().includes("login")));
 
-      if (
-        isAuthExpiry &&
-        typeof window !== "undefined" &&
-        !endpoint.includes("auth/login") &&
-        !endpoint.includes("auth/change-password")
-      ) {
+      const isPublicAuthEndpoint =
+        endpoint.includes("auth/login") ||
+        endpoint.includes("auth/register") ||
+        endpoint.includes("auth/change-password") ||
+        endpoint.includes("auth/forgot-password") ||
+        endpoint.includes("auth/reset-password") ||
+        endpoint.includes("auth/accept-invite");
+
+      if (isAuthExpiry && typeof window !== "undefined" && !isPublicAuthEndpoint) {
+        // WARNING: Purging stored credentials across all web storage engines
+        // forces the client to re-authenticate and prevents infinite request loops with stale tokens.
         localStorage.removeItem("access_token");
         localStorage.removeItem("refresh_token");
         localStorage.removeItem("user_context");
@@ -105,11 +191,15 @@ export async function apiClient<T = any>(
         sessionStorage.removeItem("user_context");
         dataCache.clear();
 
+        const noticeCode = responseData?.message?.toLowerCase().includes("password")
+          ? "password_expired"
+          : "session_expired";
+
         if (
           !window.location.pathname.startsWith("/login") &&
           !window.location.pathname.startsWith("/register")
         ) {
-          window.location.href = "/login?notice=password_expired";
+          window.location.href = `/login?notice=${noticeCode}`;
         }
       }
 

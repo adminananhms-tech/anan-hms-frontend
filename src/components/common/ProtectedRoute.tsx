@@ -1,3 +1,22 @@
+/**
+ * File: ProtectedRoute.tsx
+ *
+ * Purpose:
+ * Higher-order layout wrapper enforcing authentication and granular role-based permissions on frontend pages.
+ *
+ * Why this file exists:
+ * Restricts unauthenticated access to clinical modules, redirects expired sessions to `/login?notice=session_expired`,
+ * renders standard clinical application shells (Sidebar & Header), and provides a 403 Forbidden screen
+ * when a user lacks required module permissions.
+ *
+ * Important:
+ * - Directs unauthenticated attempts to login with the explicit `notice=session_expired` query parameter.
+ * - Displays 403 access restriction screen rather than hard crashes when a user lacks permission.
+ *
+ * Related features:
+ * AuthContext, Sidebar, Header, Permission matrices.
+ */
+
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -14,6 +33,22 @@ interface ProtectedRouteProps {
   noShell?: boolean;
 }
 
+/**
+ * Function: ProtectedRoute
+ *
+ * Why:
+ * Guards children components by validating authentication and permission state.
+ *
+ * Business rule:
+ * Unauthenticated users are redirected to login with session_expired notice. Users lacking
+ * required module permission are shown a 403 restricted access screen.
+ *
+ * Important / Constraints:
+ * - Must wait until isLoading is false before issuing redirection decisions.
+ *
+ * Side effects / Dependencies:
+ * Evaluates AuthContext, navigates via useRouter.
+ */
 export function ProtectedRoute({
   children,
   permission,
@@ -30,7 +65,9 @@ export function ProtectedRoute({
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      router.push("/login");
+      // WHY: If user is not authenticated when landing on a protected clinical view,
+      // redirect them to the login screen with the session_expired notice.
+      router.push("/login?notice=session_expired");
     }
   }, [isLoading, isAuthenticated, router]);
 
