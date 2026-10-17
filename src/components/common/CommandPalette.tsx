@@ -111,9 +111,19 @@ export function CommandPalette() {
         icon: <Settings className="w-4 h-4 text-slate-400" />,
         url: "/dashboard/settings",
       },
+      {
+        id: "action-users",
+        type: "action",
+        title: "User Management & Staff Directory",
+        subtitle: "Manage clinic users, Clinic Heads, roles, tags, and account statuses",
+        badge: "Admin",
+        icon: <User className="w-4 h-4 text-purple-400" />,
+        url: "/users",
+      },
     ],
     [],
   );
+
 
   /**
    * Function: handleKeyDownGlobal
