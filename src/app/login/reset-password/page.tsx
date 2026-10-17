@@ -9,6 +9,8 @@ import {
   AlertCircle,
   CheckCircle2,
   ArrowLeft,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 function ResetPasswordForm() {
@@ -17,6 +19,8 @@ function ResetPasswordForm() {
   const [token, setToken] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -113,30 +117,52 @@ function ResetPasswordForm() {
             <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
               New Password
             </label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-              className="w-full bg-surface border border-border focus:border-primary px-4 py-2.5 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+                className="w-full bg-surface border border-border focus:border-primary pl-4 pr-11 py-2.5 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex={-1}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded-md transition-colors cursor-pointer"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">
             <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
               Confirm New Password
             </label>
-            <input
-              type="password"
-              placeholder="••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={isLoading}
-              className="w-full bg-surface border border-border focus:border-primary px-4 py-2.5 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={isLoading}
+                className="w-full bg-surface border border-border focus:border-primary pl-4 pr-11 py-2.5 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                tabIndex={-1}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded-md transition-colors cursor-pointer"
+                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           <button

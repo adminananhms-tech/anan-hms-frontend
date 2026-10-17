@@ -39,6 +39,7 @@ import {
   ShieldCheck,
   Tag as TagIcon,
   Eye,
+  EyeOff,
   Edit2,
   KeyRound,
   X,
@@ -99,6 +100,7 @@ export default function UserManagementPage() {
   const [createDepartment, setCreateDepartment] = useState("Front Desk");
   const [createJobTitle, setCreateJobTitle] = useState("Staff");
   const [createIsActive, setCreateIsActive] = useState(true);
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
 
   // Form states: Edit User
   const [editFirstName, setEditFirstName] = useState("");
@@ -121,6 +123,7 @@ export default function UserManagementPage() {
 
   // Force Password Reset modal
   const [resetPasswordValue, setResetPasswordValue] = useState("");
+  const [showResetPassword, setShowResetPassword] = useState(false);
 
   /**
    * Fetch master list of users based on active filters
@@ -1119,15 +1122,26 @@ export default function UserManagementPage() {
                   <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                     Initial Password *
                   </label>
-                  <input
-                    type="password"
-                    placeholder="••••••••"
-                    value={createPassword}
-                    onChange={(e) => setCreatePassword(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
-                    required
-                    minLength={6}
-                  />
+                  <div className="relative">
+                    <input
+                      type={showCreatePassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={createPassword}
+                      onChange={(e) => setCreatePassword(e.target.value)}
+                      className="w-full px-3 py-2 pr-10 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                      required
+                      minLength={6}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCreatePassword(!showCreatePassword)}
+                      tabIndex={-1}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded-md transition-colors cursor-pointer"
+                      aria-label={showCreatePassword ? "Hide password" : "Show password"}
+                    >
+                      {showCreatePassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                   <p className="text-[11px] text-text-secondary">Minimum 6 characters. User can update later.</p>
                 </div>
 
@@ -1789,15 +1803,26 @@ export default function UserManagementPage() {
                   <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                     New Temporary / Permanent Password
                   </label>
-                  <input
-                    type="password"
-                    placeholder="••••••••"
-                    value={resetPasswordValue}
-                    onChange={(e) => setResetPasswordValue(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
-                    required
-                    minLength={6}
-                  />
+                  <div className="relative">
+                    <input
+                      type={showResetPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={resetPasswordValue}
+                      onChange={(e) => setResetPasswordValue(e.target.value)}
+                      className="w-full px-3 py-2 pr-10 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                      required
+                      minLength={6}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowResetPassword(!showResetPassword)}
+                      tabIndex={-1}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded-md transition-colors cursor-pointer"
+                      aria-label={showResetPassword ? "Hide password" : "Show password"}
+                    >
+                      {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                   <p className="text-[11px] text-text-secondary">Minimum 6 characters.</p>
                 </div>
 
