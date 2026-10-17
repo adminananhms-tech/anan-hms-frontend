@@ -1403,7 +1403,6 @@ export default function RootHomePage() {
               <ul className="space-y-2 text-xs">
                 <li><Link href="/login" className="hover:text-cyan-400 transition-colors font-bold text-white">Doctor / Staff Sign In</Link></li>
                 <li><Link href="/portal" className="hover:text-cyan-400 transition-colors">Patient Portal Login</Link></li>
-                <li><Link href="/register" className="hover:text-cyan-400 transition-colors">Register New Clinic</Link></li>
                 <li><a href="mailto:support@ananhms.cloud" className="hover:text-cyan-400 transition-colors">Contact Support</a></li>
               </ul>
             </div>

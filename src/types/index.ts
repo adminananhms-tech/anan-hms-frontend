@@ -332,6 +332,58 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   ],
 };
 
+// WHY: Normalized classification tags for staff and user management.
+// Business rule: Tags are classifications ONLY and must NOT automatically grant permissions.
+// Actual permissions are governed exclusively by centralized RBAC.
+export const PREDEFINED_TAGS = [
+  "Clinic Head",
+  "Doctor",
+  "Nurse",
+  "Receptionist",
+  "Lab Technician",
+  "Billing Staff",
+] as const;
+
+export type PredefinedTag = (typeof PREDEFINED_TAGS)[number];
+
+export interface TagDto {
+  id: string;
+  name: string;
+  color?: string | null;
+  isPredefined: boolean;
+  clinicId?: string | null;
+}
+
+export interface ManagedUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+  isActive: boolean;
+  role: UserRole;
+  clinicId?: string | null;
+  clinicName?: string | null;
+  tags: TagDto[];
+  doctorProfile?: {
+    id?: string;
+    specialization?: string;
+    qualification?: string | null;
+    registrationNumber?: string;
+    consultationFee?: number;
+    duration?: number;
+    availability?: unknown;
+  } | null;
+  staffProfile?: {
+    id?: string;
+    department?: string;
+    jobTitle?: string;
+  } | null;
+  createdAt: string | Date;
+  updatedAt?: string | Date;
+}
+
 export interface ClinicRolePermissionDetails {
   id: string;
   clinicId: string;

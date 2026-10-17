@@ -211,6 +211,13 @@ const MENU_CATEGORIES: MenuCategory[] = [
     icon: SlidersHorizontal,
     items: [
       {
+        label: "Users",
+        icon: UserCheck,
+        path: "/users",
+        permission: Permission.USER_MANAGE,
+        apiEndpoint: "users",
+      },
+      {
         label: "Super Admin Platform",
         icon: ShieldCheck,
         path: "/admin",
