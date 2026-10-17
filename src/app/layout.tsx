@@ -23,6 +23,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ToastProvider } from "@/context/ToastContext";
+import { SidebarProvider } from "@/context/SidebarContext";
 import { CommandPalette } from "@/components/common/CommandPalette";
 
 const outfit = Outfit({
@@ -52,10 +53,12 @@ export default function RootLayout({
       <body className={outfit.className}>
         <ThemeProvider>
           <AuthProvider>
-            <ToastProvider>
-              {children}
-              <CommandPalette />
-            </ToastProvider>
+            <SidebarProvider>
+              <ToastProvider>
+                {children}
+                <CommandPalette />
+              </ToastProvider>
+            </SidebarProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

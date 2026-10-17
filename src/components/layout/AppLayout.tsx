@@ -2,43 +2,64 @@
  * File: AppLayout.tsx
  *
  * Purpose:
- * Primary application shell layout providing phone-responsive navigation, mobile drawer controls,
- * header status widgets, background data preloading, and permission guard enforcement.
+ * Primary application shell layout providing responsive navigation, mobile drawer controls,
+ * dynamic sidebar margin adjustments (w-64 expanded vs w-20 collapsed), and unconstrained document-level scrolling.
  *
  * Why this file exists:
- * Guarantees a unified, responsive viewport across mobile phones, tablets, and desktop workstations.
- * Manages mobile drawer toggle state and automatically closes on navigation route changes.
+ * Guarantees a unified viewport across all clinical workstations and mobile devices. Eliminates
+ * nested overflow traps (`overflow-y-auto` deadlock) so high-density pages like Reports, Consultations,
+ * and Billing can scroll smoothly with standard browser and mouse wheel gestures.
  *
  * Important:
+ * - Dynamically adjusts main content left padding (`md:pl-64` or `md:pl-20`) based on `isCollapsed`.
  * - Automatically closes mobile navigation drawer when pathname changes.
- * - Enforces zero horizontal scroll on mobile with min-w-0 and overflow-x-hidden wrappers.
+ * - Enforces zero horizontal scroll on mobile with min-w-0 wrappers.
  *
  * Related features:
- * Sidebar, Header, ProtectedRoute, BackgroundPreloader.
+ * Sidebar, Header, ProtectedRoute, BackgroundPreloader, SidebarContext.
  */
+
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 import { Permission } from "@clinic-management/types";
 import { backgroundPreloader } from "@/services/background-preloader";
+import { useSidebar } from "@/context/SidebarContext";
 
 interface AppLayoutProps {
   children: React.ReactNode;
   permission?: Permission;
 }
 
+/**
+ * Function: AppLayout
+ *
+ * Why:
+ * Wraps authorized clinic pages with the application shell, synchronizing layout padding
+ * with the collapsible sidebar and allowing natural document-level scrolling.
+ *
+ * Business rule:
+ * Users must satisfy the optional module permission or be blocked by ProtectedRoute.
+ *
+ * Important / Constraints:
+ * - Do NOT put `overflow-y-auto` or `h-screen` on `<main>`, as this locks the scrollbar
+ *   and clips long reports/tables on modern desktop browsers.
+ *
+ * Side effects / Dependencies:
+ * Inits BackgroundPreloader, synchronizes SidebarContext.
+ */
 export function AppLayout({ children, permission }: AppLayoutProps) {
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const { isCollapsed, isMobileOpen, setMobileOpen, toggleMobileNav } = useSidebar();
   const pathname = usePathname();
 
   // Close mobile navigation drawer whenever route changes
   useEffect(() => {
-    setIsMobileNavOpen(false);
-  }, [pathname]);
+    setMobileOpen(false);
+  }, [pathname, setMobileOpen]);
 
   useEffect(() => {
     backgroundPreloader.init();
@@ -46,19 +67,22 @@ export function AppLayout({ children, permission }: AppLayoutProps) {
 
   return (
     <ProtectedRoute permission={permission} noShell={true}>
-      <div className="min-h-screen bg-background text-text-primary flex overflow-x-hidden">
+      <div className="min-h-screen bg-background text-text-primary">
         {/* Navigation Sidebar (Desktop Fixed + Mobile Drawer with Backdrop) */}
         <Sidebar
-          isOpen={isMobileNavOpen}
-          onClose={() => setIsMobileNavOpen(false)}
+          isOpen={isMobileOpen}
+          onClose={() => setMobileOpen(false)}
         />
 
-        {/* Responsive Content Shell */}
-        <div className="flex-1 flex flex-col min-w-0 w-full pl-0 md:pl-64 transition-all duration-300">
-          <Header
-            onToggleMobileNav={() => setIsMobileNavOpen((prev) => !prev)}
-          />
-          <main className="flex-1 pt-16 p-3 sm:p-5 md:p-8 min-w-0 max-w-full overflow-y-auto overflow-x-hidden">
+        {/* Responsive Content Shell - Smooth padding transition matching sidebar collapse state */}
+        <div
+          className={`min-w-0 transition-all duration-300 ${
+            isCollapsed ? "md:pl-20" : "md:pl-64"
+          }`}
+        >
+          <Header onToggleMobileNav={toggleMobileNav} />
+          {/* WHY: Natural window scrolling without overflow-y-auto trap allows full-page scrolling without clipping */}
+          <main className="pt-16 p-3 sm:p-5 md:p-8 min-w-0 max-w-full">
             {children}
           </main>
         </div>

@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { api } from "@/services/api-client";
 import { useAuth } from "@/context/AuthContext";
+import { useSidebar } from "@/context/SidebarContext";
 import { NotificationDetails } from "@clinic-management/types";
 import { ThemeSelector } from "@/components/common/ThemeSelector";
 
@@ -55,6 +56,7 @@ export interface HeaderProps {
 export function Header({ onToggleMobileNav }: HeaderProps) {
   const pathname = usePathname();
   const { user, role, logout } = useAuth();
+  const { isCollapsed, toggleMobileNav } = useSidebar();
   const [dbStatus, setDbStatus] = useState<"online" | "offline" | "checking">("checking");
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<NotificationDetails[]>([]);
@@ -176,13 +178,17 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
   const displayUserRole = role ? role.replace("_", " ") : "Super Admin";
 
   return (
-    <header className="h-16 glass border-b border-border flex items-center justify-between px-3 sm:px-6 md:px-8 fixed top-0 right-0 left-0 md:left-64 z-30 transition-all duration-300">
+    <header
+      className={`h-16 glass border-b border-border flex items-center justify-between px-3 sm:px-6 md:px-8 fixed top-0 right-0 left-0 z-30 transition-all duration-300 ${
+        isCollapsed ? "md:left-20" : "md:left-64"
+      }`}
+    >
       {/* Title & Mobile Nav block */}
       <div className="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0">
         {/* Mobile Hamburger Menu Toggle */}
         <button
           type="button"
-          onClick={onToggleMobileNav}
+          onClick={onToggleMobileNav || toggleMobileNav}
           className="md:hidden p-2 -ml-1 text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-xl transition-colors cursor-pointer"
           aria-label="Open navigation menu"
         >
