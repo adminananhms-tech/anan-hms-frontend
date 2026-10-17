@@ -22,7 +22,7 @@
  * - Fully responsive with high-performance CSS glassmorphism and mobile optimization.
  *
  * Related features:
- * AuthContext, DashboardPage, LoginPage, RegisterPage, QueuePage, TVDisplayPage, IPDPage, LabPage.
+ * AuthContext, DashboardPage, LoginPage, RegisterPage, QueuePage, IPDPage, LabPage.
  */
 
 "use client";
@@ -40,7 +40,6 @@ import {
   CreditCard,
   FlaskConical,
   Bed,
-  Tv,
   FileText,
   Sparkles,
   ArrowRight,
@@ -412,8 +411,8 @@ export default function RootHomePage() {
               </div>
 
               <div className="hidden md:flex absolute bottom-6 left-6 p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 backdrop-blur-md items-center gap-2.5 text-xs text-slate-300">
-                <Tv className="w-4 h-4 text-teal-400" />
-                <span>Token <strong>#A-14</strong> called to Waiting Display</span>
+                <Clock className="w-4 h-4 text-teal-400" />
+                <span>Token <strong>#A-14</strong> called to Consultation Room 1</span>
               </div>
             </div>
           </div>
@@ -509,7 +508,7 @@ export default function RootHomePage() {
                 </p>
                 <ul className="space-y-2 text-xs text-slate-300 pt-2">
                   <li className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-teal-400 flex-shrink-0" /> Smart Live Queue &amp; TV Kiosk
+                    <Check className="w-4 h-4 text-teal-400 flex-shrink-0" /> Smart Live Queue Management
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-teal-400 flex-shrink-0" /> Fast EMR / SOAP Case Sheets
@@ -752,10 +751,10 @@ export default function RootHomePage() {
                   </p>
                   <div className="space-y-3 pt-2">
                     <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-                      <Tv className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                      <Clock className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
                       <div>
-                        <div className="text-sm font-bold text-white">Integrated TV Waiting Room Kiosk</div>
-                        <div className="text-xs text-slate-400">Audio chime caller for patient waiting areas.</div>
+                        <div className="text-sm font-bold text-white">Live Patient Queue Management</div>
+                        <div className="text-xs text-slate-400">Real-time token calls and doctor consultation tracking.</div>
                       </div>
                     </div>
                     <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
@@ -1004,8 +1003,8 @@ export default function RootHomePage() {
               </div>
               <h4 className="text-lg font-bold text-white">4. ATAWAD: Any Device, Anywhere</h4>
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                Access your clinical workspace seamlessly from doctor iPads, clinic reception desktops, mobile
-                phones, and waiting area TV displays.
+                Access your clinical workspace seamlessly from doctor iPads, clinic reception desktops,
+                and staff mobile phones.
               </p>
             </div>
 
@@ -1390,7 +1389,7 @@ export default function RootHomePage() {
             <div className="space-y-3">
               <div className="font-extrabold text-white uppercase text-xs tracking-wider">Features</div>
               <ul className="space-y-2 text-xs">
-                <li><a href="#preview" className="hover:text-cyan-400 transition-colors">Smart Queue &amp; TV Kiosk</a></li>
+                <li><a href="#preview" className="hover:text-cyan-400 transition-colors">Smart Live Queue</a></li>
                 <li><a href="#compliance" className="hover:text-cyan-400 transition-colors">ABDM M1-M3 Gateway</a></li>
                 <li><a href="#compliance" className="hover:text-cyan-400 transition-colors">Machine Analyzer Sync</a></li>
                 <li><a href="#roi-calc" className="hover:text-cyan-400 transition-colors">ROI Calculator</a></li>
@@ -1404,7 +1403,6 @@ export default function RootHomePage() {
               <ul className="space-y-2 text-xs">
                 <li><Link href="/login" className="hover:text-cyan-400 transition-colors font-bold text-white">Doctor / Staff Sign In</Link></li>
                 <li><Link href="/portal" className="hover:text-cyan-400 transition-colors">Patient Portal Login</Link></li>
-                <li><Link href="/tv-display" className="hover:text-cyan-400 transition-colors">Waiting Kiosk Display</Link></li>
                 <li><Link href="/register" className="hover:text-cyan-400 transition-colors">Register New Clinic</Link></li>
                 <li><a href="mailto:support@ananhms.cloud" className="hover:text-cyan-400 transition-colors">Contact Support</a></li>
               </ul>

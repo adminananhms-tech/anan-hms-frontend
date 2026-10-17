@@ -46,7 +46,7 @@ import {
   BellRing,
   BarChart3,
   ShieldCheck,
-  Tv,
+  Monitor,
   ExternalLink,
   X,
   PlusCircle,
@@ -186,17 +186,9 @@ const MENU_CATEGORIES: MenuCategory[] = [
   },
   {
     id: "operations",
-    title: "Operations & Displays",
-    icon: Tv,
+    title: "Operations & Portals",
+    icon: Monitor,
     items: [
-      {
-        label: "TV Display Mode",
-        icon: Tv,
-        path: "/tv-display",
-        permission: Permission.APPOINTMENT_VIEW,
-        apiEndpoint: "appointments",
-        newTabUrl: "/tv-display",
-      },
       {
         label: "Patient Kiosk",
         icon: Users,

@@ -13,7 +13,7 @@
  * - SWR cached data fetching provides instantaneous view loading.
  *
  * Related features:
- * Live Queue, Appointments, Consultations, Billing, TV Waiting Kiosk.
+ * Live Queue, Appointments, Consultations, Billing.
  */
 
 "use client";
@@ -31,7 +31,6 @@ import {
   ChevronRight,
   Stethoscope,
   Receipt,
-  Tv,
   Clock,
   FlaskConical,
   Bed,
@@ -291,14 +290,6 @@ export default function DashboardPage() {
           >
             <Calendar className="w-3.5 h-3.5 text-primary" />
             <span>Book Visit</span>
-          </button>
-          <button
-            onClick={() => router.push("/tv-display")}
-            className="flex items-center space-x-1.5 px-3 py-2 bg-surface hover:bg-surface-hover border border-border text-text-secondary hover:text-text-primary text-xs rounded-xl transition-all cursor-pointer"
-            title="Open Kiosk Waiting Room TV"
-          >
-            <Tv className="w-3.5 h-3.5 text-accent" />
-            <span className="hidden sm:inline">TV Waiting Display</span>
           </button>
         </div>
       </div>
@@ -569,7 +560,7 @@ export default function DashboardPage() {
               { title: "Inpatient (IPD)", desc: "Beds & Admissions", icon: Bed, path: "/ipd", color: "text-purple-400" },
               { title: "Revenue Control", desc: "Financial Audits", icon: ShieldAlert, path: "/revenue-control", color: "text-amber-400" },
               { title: "Patients Directory", desc: "EMR & History", icon: Users, path: "/patients", color: "text-secondary" },
-              { title: "TV Waiting Screen", desc: "Fullscreen Queue", icon: Tv, path: "/tv-display", color: "text-cyan-400" },
+              { title: "Live Queue", desc: "Patient Queue Flow", icon: Layers, path: "/queue", color: "text-cyan-400" },
               { title: "Audit Trail", desc: "Compliance Logs", icon: ShieldCheck, path: "/audit-logs", color: "text-slate-400" },
             ].map((mod) => {
               const Icon = mod.icon;

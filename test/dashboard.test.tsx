@@ -91,10 +91,10 @@ describe("DashboardPage", () => {
     expect(screen.getAllByText(/Total Patients/i).length).toBeGreaterThanOrEqual(1);
   });
 
-  it("renders TV waiting display and queue action buttons", () => {
+  it("renders queue and visit action buttons", () => {
     render(<DashboardPage />);
 
-    expect(screen.getByText(/TV Waiting Display/i)).toBeInTheDocument();
+    expect(screen.getByText(/Book Visit/i)).toBeInTheDocument();
     expect(screen.getByText(/Manage Queue/i)).toBeInTheDocument();
   });
 });

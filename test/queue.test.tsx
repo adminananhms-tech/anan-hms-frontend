@@ -5,7 +5,7 @@
  * Unit tests for the Live Token Queue page in Next.js frontend.
  *
  * Why this file exists:
- * Verifies live queue token listings, TV display button navigation, and status badges.
+ * Verifies live queue token listings, walk-in registration, and status badges.
  *
  * Related features:
  * QueuePage, Token Calling, Walk-in Check-in.
@@ -94,11 +94,11 @@ describe("QueuePage", () => {
     });
   });
 
-  it("renders page title and TV Display mode link", async () => {
+  it("renders page title and queue action buttons", async () => {
     render(<QueuePage />);
 
     expect(screen.getByText(/Live Queue Management/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Launch TV Display/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Register Walk-In/i })).toBeInTheDocument();
   });
 
   it("renders active token and patient in queue list", async () => {

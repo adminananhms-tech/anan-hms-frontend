@@ -7,7 +7,7 @@ import {
   LoadingState,
   ErrorState,
 } from '@/components/common/States';
-import { Plus, X, Loader2, Check, AlertCircle, RefreshCw, Volume2, UserCheck, Stethoscope, Tv, Zap, BellRing, Play, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Plus, X, Loader2, Check, AlertCircle, RefreshCw, Volume2, UserCheck, Stethoscope, Zap, BellRing, Play, CheckCircle2, ArrowRight } from 'lucide-react';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { Permission, AppointmentDetails } from '@clinic-management/types';
 
@@ -184,16 +184,6 @@ export default function QueuePage() {
             >
               <RefreshCw className="w-4 h-4" />
             </button>
-            
-            <Link
-              href="/tv-display"
-              target="_blank"
-              className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-500 text-white hover:from-emerald-500 hover:to-teal-400 rounded-lg text-sm font-semibold transition-all shadow-md shadow-emerald-500/20"
-              title="Launch full-screen Waiting Room TV Display with audio caller"
-            >
-              <Tv className="w-4 h-4" />
-              <span>Launch TV Display 📺</span>
-            </Link>
 
             <button
               onClick={() => setShowDrawer(true)}

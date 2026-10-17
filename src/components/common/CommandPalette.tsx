@@ -4,7 +4,7 @@
  * Purpose:
  * Global spotlight / command bar overlay triggered with Cmd+K (Mac) or Ctrl+K (Windows/Linux).
  * Enables instant searching across Patients, Appointments, and Invoices, along
- * with quick shortcuts to common clinic workflows (New Patient, Queue, TV Display, Profile).
+ * with quick shortcuts to common clinic workflows (New Patient, Queue, Profile).
  *
  * Why this file exists:
  * High-velocity clinic operations require receptionists and doctors to jump
@@ -29,7 +29,6 @@ import {
   User,
   Calendar,
   PlusCircle,
-  Tv,
   ListOrdered,
   Settings,
   UserCheck,
@@ -84,15 +83,6 @@ export function CommandPalette() {
         badge: "Queue",
         icon: <ListOrdered className="w-4 h-4 text-emerald-400" />,
         url: "/queue",
-      },
-      {
-        id: "action-tv",
-        type: "action",
-        title: "Launch TV Display Waiting Room",
-        subtitle: "Full-screen patient queue board with audio chime",
-        badge: "Display",
-        icon: <Tv className="w-4 h-4 text-purple-400" />,
-        url: "/tv-display",
       },
       {
         id: "action-appointments",
