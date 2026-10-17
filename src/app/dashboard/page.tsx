@@ -215,7 +215,7 @@ export default function DashboardPage() {
 
   const stats = [
     {
-      title: "Today's Schedule",
+      title: "Appointments",
       value: metrics.appointmentsCount.toString(),
       label: `${metrics.pendingCheckins} awaiting check-in`,
       icon: Calendar,
@@ -224,7 +224,7 @@ export default function DashboardPage() {
       link: "/appointments",
     },
     {
-      title: "Live Waiting Queue",
+      title: "Active Queue",
       value: metrics.activeQueueCount.toString(),
       label: `Next: ${metrics.nextPatientName}`,
       icon: Layers,
@@ -242,7 +242,7 @@ export default function DashboardPage() {
       link: "/billing",
     },
     {
-      title: "Active Patients",
+      title: "Total Patients",
       value: metrics.newPatientsCount.toString(),
       label: "Registered records",
       icon: Users,
@@ -283,7 +283,7 @@ export default function DashboardPage() {
             className="flex items-center space-x-1.5 px-3.5 py-2 bg-primary hover:bg-primary-hover text-background font-bold text-xs rounded-xl shadow-md shadow-primary/20 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Walk-in Token</span>
+            <span>Manage Queue</span>
           </button>
           <button
             onClick={() => router.push("/appointments?book=true")}
@@ -298,7 +298,7 @@ export default function DashboardPage() {
             title="Open Kiosk Waiting Room TV"
           >
             <Tv className="w-3.5 h-3.5 text-accent" />
-            <span className="hidden sm:inline">TV Screen</span>
+            <span className="hidden sm:inline">TV Waiting Display</span>
           </button>
         </div>
       </div>
