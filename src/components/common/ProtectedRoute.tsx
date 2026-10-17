@@ -102,7 +102,7 @@ export function ProtectedRoute({
           }`}
         >
           <Header onToggleMobileNav={toggleMobileNav} />
-          <main className="pt-16 p-3 sm:p-5 md:p-8 min-w-0 max-w-full">
+          <main className="pt-20 md:pt-24 px-4 sm:px-6 md:px-8 pb-12 min-w-0 max-w-full">
             <div className="flex flex-col items-center justify-center text-center p-6 sm:p-12 space-y-6 max-w-md mx-auto min-h-[400px]">
               <div className="p-4 bg-error/15 border border-error/20 rounded-full text-error font-mono text-2xl font-bold">
                 403
@@ -156,7 +156,7 @@ export function ProtectedRoute({
       >
         <Header onToggleMobileNav={toggleMobileNav} />
         {/* WHY: Natural window scrolling allows large dashboards and reports to scroll to bottom without clipping */}
-        <main className="pt-16 p-3 sm:p-5 md:p-8 min-w-0 max-w-full">
+        <main className="pt-20 md:pt-24 px-4 sm:px-6 md:px-8 pb-12 min-w-0 max-w-full">
           {children}
         </main>
       </div>

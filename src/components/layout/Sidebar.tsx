@@ -620,7 +620,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
     <>
       {/* 1. Desktop Fixed Sidebar (Dynamic w-64 expanded vs w-20 collapsed) */}
       <aside
-        className={`hidden md:flex glass border-r border-border flex-col h-screen fixed left-0 top-0 z-30 transition-all duration-300 ease-in-out ${
+        className={`hidden md:flex glass border-r border-border flex-col h-screen fixed left-0 top-0 z-40 transition-all duration-300 ease-in-out ${
           isCollapsed ? "w-20" : "w-64"
         }`}
       >
