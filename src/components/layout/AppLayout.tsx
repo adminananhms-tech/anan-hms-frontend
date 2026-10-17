@@ -82,7 +82,7 @@ export function AppLayout({ children, permission }: AppLayoutProps) {
         >
           <Header onToggleMobileNav={toggleMobileNav} />
           {/* WHY: Natural window scrolling without overflow-y-auto trap allows full-page scrolling without clipping */}
-          <main className="pt-20 md:pt-24 px-4 sm:px-6 md:px-8 pb-12 min-w-0 max-w-full">
+          <main className="px-4 sm:px-6 md:px-8 py-6 md:py-8 pb-16 min-w-0 max-w-full">
             {children}
           </main>
         </div>

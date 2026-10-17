@@ -56,7 +56,7 @@ export interface HeaderProps {
 export function Header({ onToggleMobileNav }: HeaderProps) {
   const pathname = usePathname();
   const { user, role, logout } = useAuth();
-  const { isCollapsed, toggleMobileNav } = useSidebar();
+  const { toggleMobileNav } = useSidebar();
   const [dbStatus, setDbStatus] = useState<"online" | "offline" | "checking">("checking");
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<NotificationDetails[]>([]);
@@ -178,11 +178,7 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
   const displayUserRole = role ? role.replace("_", " ") : "Super Admin";
 
   return (
-    <header
-      className={`h-16 glass border-b border-border flex items-center justify-between px-3 sm:px-6 md:px-8 fixed top-0 right-0 left-0 z-30 transition-all duration-300 ${
-        isCollapsed ? "md:left-20" : "md:left-64"
-      }`}
-    >
+    <header className="h-16 glass border-b border-border flex items-center justify-between px-3 sm:px-6 md:px-8 sticky top-0 z-30 w-full transition-all duration-300">
       {/* Title & Mobile Nav block */}
       <div className="flex items-center gap-2 sm:gap-4 md:gap-6 min-w-0">
         {/* Mobile Hamburger Menu Toggle */}

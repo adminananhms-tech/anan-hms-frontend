@@ -375,13 +375,13 @@ export default function SuperAdminConsolePage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
-                <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Search clinic name or domain..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="input pl-9 text-xs py-2 w-64 bg-background/50"
+                  className="input pl-10 text-xs py-2 w-64 bg-background/50"
                 />
               </div>
 

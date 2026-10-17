@@ -234,7 +234,7 @@ export default function CreateTeamMemberPage() {
         )}
 
         {/* Mode Selector Tabs */}
-        <div className="flex rounded-xl border border-border bg-surface/50 p-1 text-xs">
+        <div className="flex rounded-xl border border-border bg-surface/70 p-1 text-xs">
           <button
             type="button"
             onClick={() => {
@@ -243,7 +243,7 @@ export default function CreateTeamMemberPage() {
             }}
             className={`flex-1 py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
               mode === "direct"
-                ? "bg-primary text-background shadow-md shadow-primary/20"
+                ? "bg-primary text-white shadow-md shadow-primary/20"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -258,7 +258,7 @@ export default function CreateTeamMemberPage() {
             }}
             className={`flex-1 py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
               mode === "invite"
-                ? "bg-primary text-background shadow-md shadow-primary/20"
+                ? "bg-primary text-white shadow-md shadow-primary/20"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >

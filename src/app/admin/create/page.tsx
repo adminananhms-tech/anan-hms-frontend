@@ -259,15 +259,15 @@ export default function SuperAdminCreationPage() {
         </div>
 
         {/* Security Rule Architecture Callout */}
-        <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="font-semibold text-blue-200">
+        <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 text-xs flex items-start gap-3">
+          <ShieldAlert className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+          <div className="space-y-1 text-text-secondary">
+            <p className="font-semibold text-text-primary">
               Strict Role Hierarchy Governance
             </p>
-            <p className="text-blue-300/90 leading-relaxed">
-              <strong>Super Administrator</strong> is the sole role authorized to create Clinic Administrators and deploy new clinics. 
-              Once provisioned, the <strong>Clinic Administrator</strong> has sovereign rights within their workspace to create everything else:
+            <p className="leading-relaxed">
+              <strong className="text-primary font-semibold">Super Administrator</strong> is the sole role authorized to create Clinic Administrators and deploy new clinics. 
+              Once provisioned, the <strong className="text-text-primary font-semibold">Clinic Administrator</strong> has sovereign rights within their workspace to create everything else:
               Doctors, Receptionists, Lab Staff, and Patients. Clinic Admins cannot create or invite other Clinic Admins.
             </p>
           </div>
@@ -338,7 +338,7 @@ export default function SuperAdminCreationPage() {
         )}
 
         {/* Tab Switcher */}
-        <div className="flex rounded-xl border border-border bg-surface/50 p-1 text-xs">
+        <div className="flex rounded-xl border border-border bg-surface/70 p-1 text-xs">
           <button
             type="button"
             onClick={() => {
@@ -347,7 +347,7 @@ export default function SuperAdminCreationPage() {
             }}
             className={`flex-1 py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
               activeTab === "new_clinic"
-                ? "bg-primary text-background shadow-md shadow-primary/20"
+                ? "bg-primary text-white shadow-md shadow-primary/20"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -362,7 +362,7 @@ export default function SuperAdminCreationPage() {
             }}
             className={`flex-1 py-2.5 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
               activeTab === "existing_clinic"
-                ? "bg-primary text-background shadow-md shadow-primary/20"
+                ? "bg-primary text-white shadow-md shadow-primary/20"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -393,14 +393,14 @@ export default function SuperAdminCreationPage() {
                   Clinic / Hospital Name *
                 </label>
                 <div className="relative">
-                  <Building2 className="w-4 h-4 text-text-muted absolute left-3 top-3" />
+                  <Building2 className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     required
                     type="text"
                     value={clinicName}
                     onChange={(e) => setClinicName(e.target.value)}
                     placeholder="e.g. Apollo Medical Center or Anan Health Clinic"
-                    className="input w-full pl-9 text-xs"
+                    className="input w-full pl-11 text-sm"
                   />
                 </div>
               </div>
@@ -410,13 +410,13 @@ export default function SuperAdminCreationPage() {
                   Official Contact Email
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-text-muted absolute left-3 top-3" />
+                  <Mail className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     value={clinicEmail}
                     onChange={(e) => setClinicEmail(e.target.value)}
                     placeholder="contact@medicalcenter.com"
-                    className="input w-full pl-9 text-xs"
+                    className="input w-full pl-11 text-sm"
                   />
                 </div>
               </div>
@@ -426,13 +426,13 @@ export default function SuperAdminCreationPage() {
                   Official Phone / Helpdesk
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-text-muted absolute left-3 top-3" />
+                  <Phone className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="tel"
                     value={clinicPhone}
                     onChange={(e) => setClinicPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="input w-full pl-9 text-xs"
+                    placeholder="+91 88280 56288"
+                    className="input w-full pl-11 text-sm"
                   />
                 </div>
               </div>
@@ -442,11 +442,11 @@ export default function SuperAdminCreationPage() {
                   Timezone
                 </label>
                 <div className="relative">
-                  <Clock className="w-4 h-4 text-text-muted absolute left-3 top-3" />
+                  <Clock className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <select
                     value={clinicTimezone}
                     onChange={(e) => setClinicTimezone(e.target.value)}
-                    className="input w-full pl-9 text-xs"
+                    className="input w-full pl-11 pr-8 text-sm cursor-pointer"
                   >
                     <option value="Asia/Kolkata">IST (Asia/Kolkata - Indian Standard Time)</option>
                     <option value="UTC">UTC (Universal Coordinate Time)</option>
@@ -462,13 +462,13 @@ export default function SuperAdminCreationPage() {
                   Physical Address
                 </label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-text-muted absolute left-3 top-3" />
+                  <MapPin className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={clinicAddress}
                     onChange={(e) => setClinicAddress(e.target.value)}
                     placeholder="Floor 2, MediCare Complex, MG Road..."
-                    className="input w-full pl-9 text-xs"
+                    className="input w-full pl-11 text-sm"
                   />
                 </div>
               </div>
@@ -497,7 +497,7 @@ export default function SuperAdminCreationPage() {
                     value={adminFirstName}
                     onChange={(e) => setAdminFirstName(e.target.value)}
                     placeholder="e.g. Dr. Rajesh"
-                    className="input w-full text-xs"
+                    className="input w-full text-sm"
                   />
                 </div>
 
@@ -511,7 +511,7 @@ export default function SuperAdminCreationPage() {
                     value={adminLastName}
                     onChange={(e) => setAdminLastName(e.target.value)}
                     placeholder="e.g. Sharma"
-                    className="input w-full text-xs"
+                    className="input w-full text-sm"
                   />
                 </div>
 
@@ -525,7 +525,7 @@ export default function SuperAdminCreationPage() {
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
                     placeholder="rajesh.admin@clinic.com"
-                    className="input w-full text-xs"
+                    className="input w-full text-sm"
                   />
                 </div>
 
@@ -540,12 +540,14 @@ export default function SuperAdminCreationPage() {
                       value={adminPassword}
                       onChange={(e) => setAdminPassword(e.target.value)}
                       placeholder="Min 6 characters"
-                      className="input w-full pr-10 text-xs"
+                      className="input w-full pr-11 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-2.5 text-text-muted hover:text-text-primary"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-text-muted hover:text-text-primary rounded-lg transition-colors cursor-pointer"
+                      title={showPassword ? "Hide password" : "Show password"}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -561,7 +563,7 @@ export default function SuperAdminCreationPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn btn-primary w-full sm:w-auto text-xs px-6 py-2.5 flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                className="btn btn-primary w-full sm:w-auto text-sm px-6 py-2.5 font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25"
               >
                 {isSubmitting ? (
                   <>
@@ -604,7 +606,7 @@ export default function SuperAdminCreationPage() {
                 disabled={isLoadingClinics || clinics.length === 0}
                 value={selectedClinicId}
                 onChange={(e) => setSelectedClinicId(e.target.value)}
-                className="input w-full text-xs"
+                className="input w-full text-sm cursor-pointer"
               >
                 {isLoadingClinics ? (
                   <option>Loading clinics...</option>
@@ -631,7 +633,7 @@ export default function SuperAdminCreationPage() {
                   value={existAdminFirstName}
                   onChange={(e) => setExistAdminFirstName(e.target.value)}
                   placeholder="e.g. Dr. Priya"
-                  className="input w-full text-xs"
+                  className="input w-full text-sm"
                 />
               </div>
 
@@ -645,7 +647,7 @@ export default function SuperAdminCreationPage() {
                   value={existAdminLastName}
                   onChange={(e) => setExistAdminLastName(e.target.value)}
                   placeholder="e.g. Verma"
-                  className="input w-full text-xs"
+                  className="input w-full text-sm"
                 />
               </div>
 
@@ -659,7 +661,7 @@ export default function SuperAdminCreationPage() {
                   value={existAdminEmail}
                   onChange={(e) => setExistAdminEmail(e.target.value)}
                   placeholder="priya.admin@clinic.com"
-                  className="input w-full text-xs"
+                  className="input w-full text-sm"
                 />
               </div>
 
@@ -674,12 +676,14 @@ export default function SuperAdminCreationPage() {
                     value={existAdminPassword}
                     onChange={(e) => setExistAdminPassword(e.target.value)}
                     placeholder="Min 6 characters"
-                    className="input w-full pr-10 text-xs"
+                    className="input w-full pr-11 text-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-text-muted hover:text-text-primary"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-text-muted hover:text-text-primary rounded-lg transition-colors cursor-pointer"
+                    title={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -694,7 +698,7 @@ export default function SuperAdminCreationPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn btn-primary w-full sm:w-auto text-xs px-6 py-2.5 flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                className="btn btn-primary w-full sm:w-auto text-sm px-6 py-2.5 font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/25"
               >
                 {isSubmitting ? (
                   <>
