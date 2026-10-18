@@ -500,12 +500,12 @@ export default function SettingsPage() {
                     Support Email
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
                     <input
                       type="email"
                       value={clinicEmail}
                       onChange={(e) => setClinicEmail(e.target.value)}
-                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      className="w-full bg-surface border border-border focus:border-primary !pl-11 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
                     />
                   </div>
                 </div>
@@ -515,12 +515,12 @@ export default function SettingsPage() {
                     Contact Phone
                   </label>
                   <div className="relative">
-                    <Phone className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
                     <input
                       type="text"
                       value={clinicPhone}
                       onChange={(e) => setClinicPhone(e.target.value)}
-                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      className="w-full bg-surface border border-border focus:border-primary !pl-11 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
                     />
                   </div>
                 </div>
@@ -530,12 +530,12 @@ export default function SettingsPage() {
                     Address Details
                   </label>
                   <div className="relative">
-                    <MapPin className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
                     <input
                       type="text"
                       value={clinicAddress}
                       onChange={(e) => setClinicAddress(e.target.value)}
-                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      className="w-full bg-surface border border-border focus:border-primary !pl-11 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
                     />
                   </div>
                 </div>
@@ -545,11 +545,11 @@ export default function SettingsPage() {
                     Workspace Timezone
                   </label>
                   <div className="relative">
-                    <Globe className="absolute left-3.5 top-2.5 w-4 h-4 text-text-muted" />
+                    <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
                     <select
                       value={clinicTimezone}
                       onChange={(e) => setClinicTimezone(e.target.value)}
-                      className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      className="w-full bg-surface border border-border focus:border-primary !pl-11 pr-8 py-2 text-sm rounded-lg text-text-primary outline-none cursor-pointer"
                     >
                       <option value="UTC">
                         UTC (Universal Coordinate Time)

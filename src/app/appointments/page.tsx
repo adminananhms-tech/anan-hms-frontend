@@ -332,13 +332,13 @@ export default function AppointmentsPage() {
         {/* Filters Area */}
         <div className="glass-card p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
           <div className="relative w-full md:w-80">
-            <Search className="absolute left-3.5 top-3 w-4 h-4 text-text-muted" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
             <input
               type="text"
               placeholder="Search patient or treatment..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-surface border border-border focus:border-primary pl-10 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
+              className="w-full bg-surface border border-border focus:border-primary !pl-11 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
             />
           </div>
 

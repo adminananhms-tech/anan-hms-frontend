@@ -381,7 +381,7 @@ export default function SuperAdminConsolePage() {
                   placeholder="Search clinic name or domain..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="input pl-10 text-xs py-2 w-64 bg-background/50"
+                  className="input !pl-11 text-xs py-2 w-64 bg-background/50 has-icon-left"
                 />
               </div>
 

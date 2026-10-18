@@ -313,13 +313,13 @@ export default function AuditLogsPage() {
 
           {/* Search bar */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-text-muted" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
             <input
               type="text"
               placeholder="Search audit trail by user, entity, action, or IP address..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-background border border-border focus:border-primary pl-10 pr-4 py-2.5 text-xs rounded-xl text-text-primary outline-none transition-colors"
+              className="w-full bg-background border border-border focus:border-primary !pl-11 pr-4 py-2.5 text-xs rounded-xl text-text-primary outline-none transition-colors"
             />
           </div>
 

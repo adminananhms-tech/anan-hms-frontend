@@ -400,7 +400,7 @@ export default function SuperAdminCreationPage() {
                     value={clinicName}
                     onChange={(e) => setClinicName(e.target.value)}
                     placeholder="e.g. Apollo Medical Center or Anan Health Clinic"
-                    className="input w-full pl-11 text-sm"
+                    className="input w-full !pl-11 text-sm has-icon-left"
                   />
                 </div>
               </div>
@@ -416,7 +416,7 @@ export default function SuperAdminCreationPage() {
                     value={clinicEmail}
                     onChange={(e) => setClinicEmail(e.target.value)}
                     placeholder="contact@medicalcenter.com"
-                    className="input w-full pl-11 text-sm"
+                    className="input w-full !pl-11 text-sm has-icon-left"
                   />
                 </div>
               </div>
@@ -432,7 +432,7 @@ export default function SuperAdminCreationPage() {
                     value={clinicPhone}
                     onChange={(e) => setClinicPhone(e.target.value)}
                     placeholder="+91 88280 56288"
-                    className="input w-full pl-11 text-sm"
+                    className="input w-full !pl-11 text-sm has-icon-left"
                   />
                 </div>
               </div>
@@ -446,7 +446,7 @@ export default function SuperAdminCreationPage() {
                   <select
                     value={clinicTimezone}
                     onChange={(e) => setClinicTimezone(e.target.value)}
-                    className="input w-full pl-11 pr-8 text-sm cursor-pointer"
+                    className="input w-full !pl-11 pr-8 text-sm cursor-pointer has-icon-left"
                   >
                     <option value="Asia/Kolkata">IST (Asia/Kolkata - Indian Standard Time)</option>
                     <option value="UTC">UTC (Universal Coordinate Time)</option>
@@ -468,7 +468,7 @@ export default function SuperAdminCreationPage() {
                     value={clinicAddress}
                     onChange={(e) => setClinicAddress(e.target.value)}
                     placeholder="Floor 2, MediCare Complex, MG Road..."
-                    className="input w-full pl-11 text-sm"
+                    className="input w-full !pl-11 text-sm has-icon-left"
                   />
                 </div>
               </div>
@@ -540,7 +540,7 @@ export default function SuperAdminCreationPage() {
                       value={adminPassword}
                       onChange={(e) => setAdminPassword(e.target.value)}
                       placeholder="Min 6 characters"
-                      className="input w-full pr-11 text-sm"
+                      className="input w-full !pr-11 text-sm has-icon-right"
                     />
                     <button
                       type="button"
@@ -676,7 +676,7 @@ export default function SuperAdminCreationPage() {
                     value={existAdminPassword}
                     onChange={(e) => setExistAdminPassword(e.target.value)}
                     placeholder="Min 6 characters"
-                    className="input w-full pr-11 text-sm"
+                    className="input w-full !pr-11 text-sm has-icon-right"
                   />
                   <button
                     type="button"

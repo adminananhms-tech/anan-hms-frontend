@@ -429,7 +429,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                           onClick={handleLinkClick}
                           onMouseEnter={() => handleWarmLink(item.apiEndpoint)}
                           onFocus={() => handleWarmLink(item.apiEndpoint)}
-                          className={`flex-1 flex items-center space-x-2.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
+                          className={`flex-1 flex items-center gap-2.5 min-w-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
                             isItemActive
                               ? "text-primary font-bold bg-primary/10 border-l-2 border-primary pl-2 shadow-sm"
                               : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"
@@ -575,7 +575,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                         href={item.path}
                         prefetch={true}
                         onMouseEnter={() => handleWarmLink(item.apiEndpoint)}
-                        className={`flex items-center space-x-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        className={`flex items-center gap-2 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                           isItemActive
                             ? "bg-primary/15 text-primary font-bold"
                             : "text-text-secondary hover:text-text-primary hover:bg-surface-hover"

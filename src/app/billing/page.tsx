@@ -195,13 +195,13 @@ export default function BillingCenterPage() {
         {/* Filter Toolbar */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center bg-surface border border-border rounded-xl p-4 shadow-sm">
           <div className="relative md:col-span-2">
-            <Search className="w-4 h-4 text-text-secondary absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Search by invoice number or patient name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-background border border-border focus:border-primary pl-9 pr-4 py-2 text-xs rounded-lg outline-none text-text-primary transition-all"
+              className="w-full bg-background border border-border focus:border-primary !pl-11 pr-4 py-2 text-xs rounded-lg outline-none text-text-primary transition-all"
             />
           </div>
 

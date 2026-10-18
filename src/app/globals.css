@@ -148,86 +148,114 @@ a {
 
 /* Base form controls & buttons component layer
  * WHY: Reusable, theme-aware styling for form inputs, selects, and action buttons.
- * Prevents Tailwind preflight from stripping input borders and backgrounds.
+ * Defined inside @layer components so that Tailwind utility classes (like !pl-11, pl-11, px-4)
+ * can naturally override default component padding without specificity conflicts.
  */
-.input {
-  display: block;
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: var(--text-primary);
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+@layer components {
+  .input {
+    display: block;
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--text-primary);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  .input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary-glow);
+  }
+
+  .input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: var(--surface-hover);
+  }
+
+  select.input {
+    cursor: pointer;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    border: 1px solid transparent;
+    user-select: none;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .btn-primary {
+    background-color: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px var(--primary-glow);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    box-shadow: 0 4px 14px var(--primary-glow);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background-color: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--surface-hover);
+    border-color: var(--text-muted);
+  }
 }
 
-.input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-glow);
-}
+@layer utilities {
+  /* WHY: Enforces explicit clearance for inputs with embedded left icons so that text and icons NEVER collide,
+   * regardless of browser rendering engine, theme, or specificity nuances.
+   */
+  .input-has-icon-left,
+  .input.has-icon-left,
+  input.has-icon-left,
+  select.has-icon-left,
+  .input.pl-11,
+  input.pl-11,
+  select.pl-11,
+  .input.\!pl-11 {
+    padding-left: 2.75rem !important;
+  }
 
-.input::placeholder {
-  color: var(--text-muted);
-}
-
-.input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  background-color: var(--surface-hover);
-}
-
-select.input {
-  cursor: pointer;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  border-radius: var(--radius-md);
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  transition: all var(--transition-fast);
-  cursor: pointer;
-  border: 1px solid transparent;
-  user-select: none;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none !important;
-  box-shadow: none !important;
-}
-
-.btn-primary {
-  background-color: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
-  box-shadow: 0 2px 8px var(--primary-glow);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--primary-hover);
-  border-color: var(--primary-hover);
-  box-shadow: 0 4px 14px var(--primary-glow);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background-color: var(--surface);
-  color: var(--text-primary);
-  border-color: var(--border);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background-color: var(--surface-hover);
-  border-color: var(--text-muted);
+  .input-has-icon-right,
+  .input.has-icon-right,
+  input.has-icon-right,
+  .input.pr-11,
+  input.pr-11,
+  .input.\!pr-11 {
+    padding-right: 2.75rem !important;
+  }
 }
 
 button,
