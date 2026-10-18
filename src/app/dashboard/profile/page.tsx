@@ -479,7 +479,7 @@ export default function ProfilePage() {
                       value={formData.phone || ""}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="input w-full text-sm"
-                      placeholder="e.g. +91 88280 56288"
+                      placeholder="e.g. +91 98765 43210"
                     />
                   </div>
 

@@ -431,7 +431,7 @@ export default function SuperAdminCreationPage() {
                     type="tel"
                     value={clinicPhone}
                     onChange={(e) => setClinicPhone(e.target.value)}
-                    placeholder="+91 88280 56288"
+                    placeholder="+91 98765 43210"
                     className="input w-full !pl-11 text-sm has-icon-left"
                   />
                 </div>
