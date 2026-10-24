@@ -5,8 +5,8 @@
  * Unit test suite for the flagship public Home Page (RootHomePage) of Anan HMS.
  *
  * Why this file exists:
- * Ensures the landing page, navigation header, hospital floor plan telemetry,
- * module walkthrough, ROI calculator, and live demo booking modal render accurately and
+ * Ensures the bespoke landing page, navigation header, live department telemetry deck,
+ * interactive workflow tour, ROI calculator, and live demo booking modal render accurately and
  * respond cleanly to user interactions.
  *
  * Important:
@@ -36,7 +36,7 @@ jest.mock("@/context/AuthContext", () => ({
   useAuth: jest.fn(),
 }));
 
-describe("RootHomePage (Flagship Clean & Posh Softpital Landing)", () => {
+describe("RootHomePage (Bespoke Anan HMS Clean & Posh Landing)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useAuth as jest.Mock).mockReturnValue({
@@ -47,27 +47,26 @@ describe("RootHomePage (Flagship Clean & Posh Softpital Landing)", () => {
   });
 
   /**
-   * Test: Renders flagship hero title, hospital badge, and primary CTA buttons.
+   * Test: Renders bespoke hero title, ABDM badge, and primary CTA buttons.
    */
-  it("renders the flagship hero title and primary CTA buttons", () => {
+  it("renders the bespoke hero title and primary CTA buttons", () => {
     render(<RootHomePage />);
 
     expect(
-      screen.getByText(/Complete Hospital OS for Indian Hospitals/i)
+      screen.getByText(/The Modern Hospital OS for/i)
     ).toBeInTheDocument();
-    expect(screen.getAllByText(/Hospital HMS/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/Book Free Demo →/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Zero Clinical Friction/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Book 1-on-1 Hospital Demo/i).length).toBeGreaterThanOrEqual(1);
   });
 
   /**
-   * Test: Renders the problem section and module walkthrough.
+   * Test: Renders the problem section and interactive department tour.
    */
-  it("renders the problem section and module walkthrough", () => {
+  it("renders the problem section and interactive department tour", () => {
     render(<RootHomePage />);
 
-    expect(screen.getByText(/What Slows Indian Hospitals Down/i)).toBeInTheDocument();
-    expect(screen.getByText(/Every Workflow, Built In/i)).toBeInTheDocument();
-    expect(screen.getByText(/Built Different for Indian Hospitals/i)).toBeInTheDocument();
+    expect(screen.getByText(/Why Indian Hospitals Are Moving Away from Legacy Software/i)).toBeInTheDocument();
+    expect(screen.getByText(/Explore Every Hospital Department/i)).toBeInTheDocument();
   });
 
   /**
@@ -76,25 +75,25 @@ describe("RootHomePage (Flagship Clean & Posh Softpital Landing)", () => {
   it("renders the interactive ROI calculator", () => {
     render(<RootHomePage />);
 
-    expect(screen.getByText(/How Much Could You Save\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/See How Much You Save Every Month/i)).toBeInTheDocument();
   });
 
   /**
-   * Test: Opens the interactive demo booking modal when clicking Book Demo.
+   * Test: Opens the interactive demo booking modal when clicking Book Live Demo.
    */
-  it("opens the demo booking modal when clicking Book Demo", () => {
+  it("opens the demo booking modal when clicking Book Live Demo", () => {
     render(<RootHomePage />);
 
-    const bookDemoButtons = screen.getAllByRole("button", { name: /Book Demo/i });
+    const bookDemoButtons = screen.getAllByRole("button", { name: /Book Live Demo/i });
     fireEvent.click(bookDemoButtons[0]);
 
-    expect(screen.getByText(/Schedule Anan HMS Walkthrough/i)).toBeInTheDocument();
+    expect(screen.getByText(/Schedule Anan HMS Demo/i)).toBeInTheDocument();
     expect(screen.getByText(/Your Full Name \*/i)).toBeInTheDocument();
     expect(screen.getByText(/Work Email \*/i)).toBeInTheDocument();
   });
 
   /**
-   * Test: Shows direct dashboard link when user is authenticated.
+   * Test: Shows direct clinical console link when user is authenticated.
    */
   it("displays dashboard access button when user has an active session", () => {
     (useAuth as jest.Mock).mockReturnValue({
@@ -105,6 +104,6 @@ describe("RootHomePage (Flagship Clean & Posh Softpital Landing)", () => {
 
     render(<RootHomePage />);
 
-    expect(screen.getByText(/Go to Dashboard →/i)).toBeInTheDocument();
+    expect(screen.getByText(/Go to Clinical Console →/i)).toBeInTheDocument();
   });
 });
