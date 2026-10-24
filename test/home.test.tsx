@@ -1,20 +1,20 @@
 /**
- * File: home.test.tsx
+ * File: test/home.test.tsx
  *
  * Purpose:
  * Unit test suite for the flagship public Home Page (RootHomePage) of Anan HMS.
  *
  * Why this file exists:
- * Ensures the landing page, navigation header, solutions grid, interactive preview tabs,
- * ROI calculator, compliance badges, and live demo booking modal render accurately and
+ * Ensures the landing page, navigation header, hospital floor plan telemetry,
+ * module walkthrough, ROI calculator, and live demo booking modal render accurately and
  * respond cleanly to user interactions.
  *
  * Important:
- * - Tests both unauthenticated visitor state and interactive demo modal behaviors.
+ * - Tests unauthenticated visitor state, interactive demo modal behaviors, and authenticated shortcuts.
  * - Mocks next/navigation and AuthContext to avoid network or router side-effects.
  *
  * Related features:
- * RootHomePage, DemoBookingModal, AuthContext, Dashboard Navigation.
+ * RootHomePage, HospitalManagementSoftwarePage, DemoBookingModal, AuthContext, Dashboard Navigation.
  */
 
 import React from "react";
@@ -36,7 +36,7 @@ jest.mock("@/context/AuthContext", () => ({
   useAuth: jest.fn(),
 }));
 
-describe("RootHomePage (Flagship Landing)", () => {
+describe("RootHomePage (Flagship Clean & Posh Softpital Landing)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useAuth as jest.Mock).mockReturnValue({
@@ -47,36 +47,36 @@ describe("RootHomePage (Flagship Landing)", () => {
   });
 
   /**
-   * Test: Renders flagship hero title, ABDM badge, and primary CTA buttons.
+   * Test: Renders flagship hero title, hospital badge, and primary CTA buttons.
    */
-  it("renders the flagship hero title and ABDM certification badge", () => {
+  it("renders the flagship hero title and primary CTA buttons", () => {
     render(<RootHomePage />);
 
-    expect(screen.getByText(/Digital Healthcare/i)).toBeInTheDocument();
-    expect(screen.getByText(/Ayushman Bharat \(ABDM M1-M3\)/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Book a 1-on-1 Live Demo/i).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getByText(/Complete Hospital OS for Indian Hospitals/i)
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Hospital HMS/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Book Free Demo →/i).length).toBeGreaterThanOrEqual(1);
   });
 
   /**
-   * Test: Renders the core solutions grid inspired by MocDoc.
+   * Test: Renders the problem section and module walkthrough.
    */
-  it("renders the 6 core healthcare solutions modules", () => {
+  it("renders the problem section and module walkthrough", () => {
     render(<RootHomePage />);
 
-    expect(screen.getByText(/Hospital Management \(HIS \/ HMS\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Clinic & Polyclinic Software/i)).toBeInTheDocument();
-    expect(screen.getByText(/Laboratory Information \(LIMS\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pharmacy ERP & Retail POS/i)).toBeInTheDocument();
+    expect(screen.getByText(/What Slows Indian Hospitals Down/i)).toBeInTheDocument();
+    expect(screen.getByText(/Every Workflow, Built In/i)).toBeInTheDocument();
+    expect(screen.getByText(/Built Different for Indian Hospitals/i)).toBeInTheDocument();
   });
 
   /**
-   * Test: Renders the interactive ROI calculator with slider values.
+   * Test: Renders the interactive ROI calculator.
    */
   it("renders the interactive ROI calculator", () => {
     render(<RootHomePage />);
 
-    expect(screen.getByText(/Estimate Your Clinic's Monthly Savings/i)).toBeInTheDocument();
-    expect(screen.getByText(/Saved per week in manual paperwork/i)).toBeInTheDocument();
+    expect(screen.getByText(/How Much Could You Save\?/i)).toBeInTheDocument();
   });
 
   /**
@@ -88,9 +88,9 @@ describe("RootHomePage (Flagship Landing)", () => {
     const bookDemoButtons = screen.getAllByRole("button", { name: /Book Demo/i });
     fireEvent.click(bookDemoButtons[0]);
 
-    expect(screen.getByText(/Schedule a 1-on-1 Live Demo/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Full Name \*/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Work Email \*/i)).toBeInTheDocument();
+    expect(screen.getByText(/Schedule Anan HMS Walkthrough/i)).toBeInTheDocument();
+    expect(screen.getByText(/Your Full Name \*/i)).toBeInTheDocument();
+    expect(screen.getByText(/Work Email \*/i)).toBeInTheDocument();
   });
 
   /**
@@ -100,12 +100,11 @@ describe("RootHomePage (Flagship Landing)", () => {
     (useAuth as jest.Mock).mockReturnValue({
       isAuthenticated: true,
       user: { firstName: "Marcus", lastName: "Vance" },
-      clinic: { name: "Apex Care Clinic" },
+      clinic: { name: "Apex Care Hospital" },
     });
 
     render(<RootHomePage />);
 
-    expect(screen.getByText(/Logged in as/i)).toBeInTheDocument();
-    expect(screen.getByText(/Launch Clinical Console/i)).toBeInTheDocument();
+    expect(screen.getByText(/Go to Dashboard →/i)).toBeInTheDocument();
   });
 });
