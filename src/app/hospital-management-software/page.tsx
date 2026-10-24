@@ -2,25 +2,25 @@
  * File: src/app/hospital-management-software/page.tsx
  *
  * Purpose:
- * Flagship product landing page for Anan HMS Hospital Management Software.
- * Modeled after leading enterprise hospital operating systems (such as Softpital),
- * showcasing end-to-end clinical and operational workflows: OPD, IPD, Operation Theatre,
- * Laboratory LIS, Radiology RIS, Pharmacy, GST Billing, ABDM compliance, and flat-rate pricing.
+ * Flagship product marketing and conversion page for Anan HMS.
+ * Implements a clean, posh, high-converting healthcare SaaS layout modeled after Softpital,
+ * featuring a signature Navy (#0E1F3E), Teal (#0D7377), Mint (#E6F7F7), and Orange (#F39C12)
+ * design system with interactive floor plan telemetry, ROI calculations, and AWS SES demo scheduling.
  *
  * Why this file exists:
- * Hospitals with 10–150+ beds require an authoritative, transparent overview of software
- * capabilities, pricing models without punitive per-user fees, real-time ROI estimations,
- * and direct live demo scheduling with instant confirmation emails.
+ * Indian hospitals (10–150+ beds) evaluating clinical software require a trustworthy,
+ * polished, transparent interface highlighting zero per-user fees, NABH compliance,
+ * instant live demonstration bookings, and comprehensive department coverage.
  *
  * Important:
- * - Includes an interactive SVG Hospital Floor Plan visualization with hover state telemetry.
- * - Features an interactive ROI calculator dynamically projecting monthly and annual savings.
- * - Submits demo scheduling requests to `/api/book-demo` which dispatches emails via AWS SES.
- * - Responsive layout utilizing the navy, teal, orange, and slate design aesthetic.
+ * - Alternates between rich deep navy (#0E1F3E) and ultra-clean crisp off-white (#F8FAFC/white) sections.
+ * - Interactive floor plan with active department inspection.
+ * - Interactive ROI slider calculating real-time savings in ₹ INR.
+ * - Submits live demo requests to `/api/book-demo` with immediate AWS SES transactional emails.
  *
  * Related features:
  * - Demo booking API route (/api/book-demo)
- * - Navigation links to Portal, Login, and Dashboard routes.
+ * - Root home page (/page.tsx) and clinical console routes (/dashboard, /login, /portal).
  */
 
 "use client";
@@ -31,8 +31,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
   HeartPulse,
-  Activity,
-  Bed,
   FlaskConical,
   CreditCard,
   CheckCircle2,
@@ -41,26 +39,19 @@ import {
   FileText,
   MessageCircle,
   ShieldCheck,
-  Sparkles,
   Users,
   X,
-  Zap,
   TrendingDown,
   TrendingUp,
-  Scissors,
-  Pill,
   WifiOff,
   Check,
-  Star,
-  ArrowRight,
   Layers,
   AlertCircle,
-  Mail,
 } from "lucide-react";
 
 /**
  * Interface: BookingFormState
- * Holds input state for the interactive HMS live demo booking form.
+ * Holds user inputs for the live demo booking form.
  */
 interface BookingFormState {
   fullName: string;
@@ -78,7 +69,7 @@ interface BookingFormState {
 
 /**
  * Constant: MODULE_OPTIONS
- * Comprehensive list of hospital modules available for demo selection.
+ * Available modules for prospective clients to select during demo scheduling.
  */
 const MODULE_OPTIONS = [
   "OPD & Token Queue",
@@ -93,40 +84,40 @@ const MODULE_OPTIONS = [
 
 /**
  * Constant: FAQ_ITEMS
- * Structured list of hospital executive frequently asked questions and answers.
+ * Hospital executive frequently asked questions and detailed answers.
  */
 const FAQ_ITEMS = [
   {
     q: "What size of hospital is Anan HMS built for?",
-    a: "Anan HMS is designed specifically for Indian hospitals ranging from 10 to 150+ beds, including nursing homes, single-specialty surgical centers, and multi-specialty community hospitals. Our plans scale effortlessly from Hospital Starter to multi-branch Enterprise without per-user licensing penalties.",
+    a: "Anan HMS is designed specifically for Indian hospitals from 10 to 150+ beds, including nursing homes, single-specialty surgical centers, and multi-specialty community hospitals. Plans scale from Starter to multi-branch Enterprise without per-user licensing penalties.",
   },
   {
     q: "Does Anan HMS support Operation Theatre (OT) scheduling?",
-    a: "Yes. Hospital Pro and Enterprise include complete OT scheduling, surgical case notes, anaesthesia logging, sterile supply tracking, and surgeon availability rosters.",
+    a: "Yes, the Hospital Pro and Enterprise plans include full OT booking, surgical case management, pre-anaesthesia clearance (PAC), and implant lot tracking.",
   },
   {
-    q: "Can multiple hospital departments use Anan HMS simultaneously?",
-    a: "Yes. With 168+ granular role-based permissions, receptionists, nursing supervisors, duty doctors, lab technicians, pharmacists, and billing accountants all work within dedicated, synchronized interfaces with zero data collisions.",
+    q: "Can multiple departments use Anan HMS at once?",
+    a: "Yes, with 168+ role-based permissions, each department (reception, OPD clinics, IPD nurse stations, OT, lab, radiology, and pharmacy) gets access scoped precisely to its own workflows.",
   },
   {
-    q: "Are Laboratory LIS and Radiology RIS included?",
-    a: "Yes. Unlike other systems that force you to buy third-party lab or radiology plugins, Anan HMS includes built-in barcoded sample tracking, diagnostic test catalogs, and PACS/DICOM integration out of the box in Hospital Pro and Enterprise.",
+    q: "Does Anan HMS include lab and radiology in the hospital plan?",
+    a: "Yes. Hospital Pro and Enterprise include Laboratory LIS and Radiology RIS modules built in, complete with barcode sample generation and PACS imaging links.",
   },
   {
     q: "How many appointment types does Anan HMS support?",
-    a: "Anan HMS supports 20+ appointment types across general OPD, specialty reviews, video teleconsultations, follow-ups, diagnostic bookings, and scheduled elective admissions.",
+    a: "Anan HMS supports 20+ appointment types across OPD, IPD, follow-ups, and diagnostics.",
   },
   {
-    q: "Is GST-compliant hospital billing and TPA insurance supported?",
-    a: "Yes. Every plan includes GST-compliant billing, multi-department split invoicing, advance deposit management, package surgeries, and insurance/TPA cashless claim documentation.",
+    q: "Is GST-compliant billing included?",
+    a: "Yes, every hospital plan includes GST-compliant billing, multi-department split invoicing, advance deposit management, and insurance/TPA cashless documentation.",
   },
   {
     q: "Can hospitals continue operating when the internet goes down?",
-    a: "Yes. Anan HMS features a 7-day offline JWT resilience architecture and local cache synchronization so front desk admissions and vital logging continue uninterrupted during ISP outages.",
+    a: "Yes, our resilient 7-day offline JWT fallback architecture keeps front-desk registrations and vital recordings running even during broadband outages.",
   },
   {
-    q: "What is the uptime SLA and onboarding turnaround?",
-    a: "We guarantee a 99.9% uptime SLA hosted across secure AWS Mumbai infrastructure. Standard hospital onboarding (wards, user roles, pricing catalogs, and staff walkthrough) is completed within 48 hours.",
+    q: "What is the uptime SLA for Anan HMS?",
+    a: "Anan HMS guarantees a 99.9% uptime SLA hosted on secure AWS Mumbai infrastructure.",
   },
 ];
 
@@ -134,40 +125,38 @@ const FAQ_ITEMS = [
  * Function: HospitalManagementSoftwarePage
  *
  * Why:
- * Serves as the primary conversion and informational landing page for prospective
- * hospital administrators comparing hospital management software in India.
+ * Serves as the high-converting, clean, and posh product page for Anan HMS.
  *
  * Business rule:
- * - Highlights zero per-user fee pricing.
- * - Showcases live interactive features, architecture preview, and ROI calculator.
- * - Enables frictionless scheduling of demos with real-time AWS SES email delivery.
- *
- * Important / Constraints:
- * - Must operate gracefully both with and without client authentication.
- * - Submissions call `/api/book-demo` with comprehensive fallback handling.
+ * - Emphasizes clean typography, ample whitespace, and curated hospital branding.
+ * - Flat facility rate without per-user penalties.
+ * - Seamless modal booking triggering AWS SES emails.
  */
+type DepartmentTab = "opd" | "ipd" | "ot" | "lab" | "radiology" | "billing" | "pharmacy";
+
 export default function HospitalManagementSoftwarePage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
 
   // Active module tab in the walkthrough section
-  const [activeModule, setActiveModule] = useState<
-    "opd" | "ipd" | "ot" | "lab" | "radiology" | "pharmacy" | "billing"
-  >("opd");
+  const [activeTab, setActiveTab] = useState<DepartmentTab>("opd");
 
   // Selected floor plan room in the interactive SVG floor plan
   const [activeDept, setActiveDept] = useState<string>("opd");
 
   // Interactive ROI Calculator State
-  const [roiDoctors, setRoiDoctors] = useState<number>(10);
-  const [roiStaff, setRoiStaff] = useState<number>(25);
+  const [calcDoctors, setCalcDoctors] = useState<number>(10);
+  const [calcStaff, setCalcStaff] = useState<number>(25);
 
-  // Derived ROI figures (assuming competitor charges ₹499/user/month vs Anan HMS Pro ₹7,999 flat)
-  const totalUsers = roiDoctors + roiStaff;
+  // Derived ROI calculations (competitor rate assumed: Rs.499/user/month vs flat Rs.7,999/mo)
+  const totalUsers = calcDoctors + calcStaff;
   const competitorMonthlyCost = totalUsers * 499;
   const ananMonthlyCost = 7999;
   const monthlySavings = Math.max(0, competitorMonthlyCost - ananMonthlyCost);
   const annualSavings = monthlySavings * 12;
+
+  // Feature deep dive accordion state
+  const [openFeatureIndex, setOpenFeatureIndex] = useState<number | null>(0);
 
   // FAQ Accordion Open State
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -197,7 +186,7 @@ export default function HospitalManagementSoftwarePage() {
    * Function: handleModuleToggle
    *
    * Why:
-   * Allows multi-selection of hospital modules in the demo booking form.
+   * Handles multi-select for requested modules in the booking dialog.
    */
   const handleModuleToggle = (moduleName: string) => {
     setFormData((prev) => {
@@ -216,13 +205,7 @@ export default function HospitalManagementSoftwarePage() {
    *
    * Why:
    * Submits booking payload to Next.js API route `/api/book-demo` which dispatches
-   * transactional emails using AWS SES SMTP credentials.
-   *
-   * Business rule:
-   * Validates mandatory contact information and displays immediate visual confirmation.
-   *
-   * Side effects / Dependencies:
-   * Network POST request to `/api/book-demo`.
+   * real transactional emails using AWS SES SMTP credentials.
    */
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -277,378 +260,376 @@ export default function HospitalManagementSoftwarePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A1120] text-slate-100 font-sans selection:bg-teal-500 selection:text-white">
-      {/* 1. STICKY TOP NAVIGATION BAR */}
-      <header className="sticky top-0 z-50 bg-[#0E1F3E]/90 backdrop-blur-md border-b border-slate-700/60 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <div className="min-h-screen bg-[#F8FAFC] text-gray-900 font-sans selection:bg-[#0D7377] selection:text-white">
+      {/* 1. CLEAN POSH HEADER NAVIGATION */}
+      <header
+        className="fixed inset-x-0 top-0 z-50 transition-colors"
+        style={{
+          backgroundColor: "rgba(255, 255, 255, 0.97)",
+          boxShadow: "0 2px 20px rgba(0, 0, 0, 0.06)",
+          backdropFilter: "blur(8px)",
+        }}
+      >
+        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-teal-500 via-cyan-400 to-emerald-400 p-[1.5px] shadow-lg shadow-teal-500/20 group-hover:scale-105 transition-transform duration-300">
-              <div className="w-full h-full bg-[#0E1F3E] rounded-[10px] flex items-center justify-center">
-                <HeartPulse className="w-6 h-6 text-teal-400 animate-pulse" />
-              </div>
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="w-10 h-10 rounded-xl bg-[#0E1F3E] flex items-center justify-center text-[#7DD3D5] shadow-md group-hover:scale-105 transition-transform">
+              <HeartPulse className="w-5 h-5 text-[#14b8a6]" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5">
-                Anan<span className="text-teal-400">HMS</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-400/10 text-teal-300 border border-teal-400/30 uppercase tracking-wider">
-                  Hospital OS
-                </span>
+              <span className="text-xl font-extrabold tracking-tight text-[#0E1F3E] flex items-center gap-1">
+                Anan<span className="text-[#0D7377]">HMS</span>
               </span>
-              <span className="text-[11px] text-slate-300 font-medium hidden sm:inline">
-                Complete Hospital Operating System India
+              <span className="text-[10px] text-gray-500 font-semibold tracking-wider uppercase">
+                Hospital OS
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-8 text-sm font-semibold text-slate-300">
-            <a href="#floorplan" className="hover:text-teal-400 transition-colors">
-              Floor Plan
+          {/* Desktop Nav Links */}
+          <div className="hidden lg:flex items-center gap-8">
+            <a href="#problem" className="text-sm font-medium text-gray-800 hover:text-[#0D7377] transition-colors">
+              The Problem
             </a>
-            <a href="#modules" className="hover:text-teal-400 transition-colors">
+            <a href="#modules" className="text-sm font-medium text-gray-800 hover:text-[#0D7377] transition-colors">
               Modules
             </a>
-            <a href="#why-anan" className="hover:text-teal-400 transition-colors">
-              Why Flat Pricing
+            <a href="#why-anan" className="text-sm font-medium text-gray-800 hover:text-[#0D7377] transition-colors">
+              Why Anan
             </a>
-            <a href="#pricing" className="hover:text-teal-400 transition-colors">
-              Plans
+            <a href="#pricing" className="text-sm font-medium text-gray-800 hover:text-[#0D7377] transition-colors">
+              Pricing Plans
             </a>
-            <a href="#roi-calculator" className="hover:text-teal-400 transition-colors">
+            <a href="#calculator" className="text-sm font-medium text-gray-800 hover:text-[#0D7377] transition-colors">
               ROI Calculator
             </a>
-            <a href="#compare" className="hover:text-teal-400 transition-colors">
+            <a href="#comparison" className="text-sm font-medium text-gray-800 hover:text-[#0D7377] transition-colors">
               Comparison
             </a>
-            <a href="#faqs" className="hover:text-teal-400 transition-colors">
+            <a href="#faqs" className="text-sm font-medium text-gray-800 hover:text-[#0D7377] transition-colors">
               FAQ
             </a>
-          </nav>
+          </div>
 
-          {/* Right Action CTAs */}
-          <div className="flex items-center gap-3">
+          {/* Actions */}
+          <div className="flex items-center gap-4">
             {isAuthenticated ? (
               <button
                 onClick={() => router.push("/dashboard")}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-teal-500/25 transition-all hover:scale-[1.02] cursor-pointer"
+                className="text-sm font-bold text-[#0D7377] hover:underline"
               >
-                <span>Dashboard</span>
-                <ArrowRight className="w-4 h-4" />
+                Go to Dashboard →
               </button>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="hidden sm:inline-flex px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white hover:bg-slate-800/60 rounded-xl border border-slate-700/60 transition-all"
-                >
-                  Doctor Login
-                </Link>
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition-all hover:scale-[1.02] cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4 text-slate-950" />
-                  <span>Book Free Demo</span>
-                </button>
-              </>
+              <Link
+                href="/login"
+                className="text-sm font-semibold text-gray-800 hover:text-[#0D7377] transition-colors"
+              >
+                Login
+              </Link>
             )}
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg font-bold transition-all bg-[#F39C12] text-white hover:bg-[#e67e22] px-5 py-2.5 text-sm shadow-sm cursor-pointer"
+            >
+              Book Demo
+            </button>
           </div>
-        </div>
+        </nav>
       </header>
 
-      {/* 2. HERO SECTION */}
-      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 bg-gradient-to-b from-[#0E1F3E] via-[#0B1528] to-[#0A1120]">
-        {/* Ambient background glows */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/3 right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            {/* Left Hero Column */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-bold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-orange-400 animate-ping" />
-                Hospital HMS • Next-Gen Cloud Platform
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.12]">
-                Complete Hospital OS for{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-cyan-300 to-emerald-400">
-                  Indian Hospitals
-                </span>
+      {/* 2. SIGNATURE HERO SECTION (Navy #0E1F3E with Orange Badge and Teal Accents) */}
+      <section className="bg-[#0E1F3E] pt-32 pb-20 text-white relative overflow-hidden">
+        <div className="mx-auto max-w-6xl px-6 relative z-10">
+          <div className="grid items-center gap-12 md:grid-cols-2">
+            <div>
+              <p className="mb-3 text-sm font-bold uppercase tracking-wider text-[#F39C12]">
+                Hospital HMS
+              </p>
+              <h1 className="text-4xl font-extrabold sm:text-5xl leading-tight">
+                Complete Hospital OS for Indian Hospitals
               </h1>
-
-              <p className="text-lg sm:text-xl text-slate-300 leading-relaxed font-normal max-w-2xl">
-                Anan HMS is the complete cloud-based hospital management software for Indian
-                hospitals with <strong>10–150+ beds</strong>. It brings OPD, IPD, Operation Theatre,
-                Lab LIS, Radiology RIS, Pharmacy, and GST Billing into one unified platform — starting at{" "}
-                <span className="text-amber-400 font-bold">₹4,999/month</span> with{" "}
-                <strong className="text-white underline decoration-teal-400 decoration-2">
-                  zero per-user fees
+              <p className="mt-6 max-w-lg text-lg text-white/80 leading-relaxed font-normal">
+                Anan HMS is cloud-based hospital management software for Indian hospitals with 10–150+ beds.
+                It covers OPD, IPD, billing, lab, radiology, pharmacy, and EMR in one platform, starting at{" "}
+                <span className="text-[#F39C12] font-bold">Rs.4,999/month</span> with{" "}
+                <strong className="text-white underline decoration-[#0D7377] decoration-2">
+                  no per-user fees
                 </strong>
                 .
               </p>
 
-              {/* CTAs */}
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              {/* Primary Hero CTA */}
+              <div className="mt-8">
                 <button
                   onClick={() => setIsModalOpen(true)}
-                  className="px-8 py-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-base shadow-xl shadow-orange-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg font-bold transition-colors bg-[#F39C12] text-white hover:bg-[#e67e22] px-8 py-4 text-lg shadow-lg cursor-pointer"
                 >
-                  <span>Book Free Demo</span>
-                  <ArrowRight className="w-5 h-5 text-slate-950" />
+                  Book Free Demo →
                 </button>
+                <p className="mt-3 text-xs text-white/50">
+                  30-day free trial · No credit card required · 48h onboarding
+                </p>
+              </div>
 
-                <a
-                  href="https://wa.me/917383543849?text=Hi%2C%20I'd%20like%20to%20know%20more%20about%20Anan%20HMS%20for%20my%20hospital."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-6 py-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-white font-bold text-base transition-all flex items-center justify-center gap-2.5 hover:border-emerald-500/50"
+              {/* Metrics Counter Bar */}
+              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-8">
+                <div>
+                  <p className="text-2xl font-bold text-[#7DD3D5] sm:text-3xl">20+</p>
+                  <p className="mt-1 text-xs text-white/60 sm:text-sm">Appointment Types</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#7DD3D5] sm:text-3xl">OT</p>
+                  <p className="mt-1 text-xs text-white/60 sm:text-sm">OT Scheduling</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-[#7DD3D5] sm:text-3xl">7+</p>
+                  <p className="mt-1 text-xs text-white/60 sm:text-sm">Depts Supported</p>
+                </div>
+              </div>
+
+              <p className="mt-4 text-xs text-white/30">Last updated: October 2026</p>
+            </div>
+
+            {/* Right Column: Exact Clean Architectural Floor Plan */}
+            <div className="flex items-center justify-center">
+              <div className="w-full max-w-sm lg:max-w-md bg-[#0A162D] p-4 rounded-2xl border border-white/10 shadow-2xl">
+                <svg
+                  viewBox="0 0 400 278"
+                  className="w-full h-auto drop-shadow-2xl select-none"
+                  aria-hidden="true"
+                  role="presentation"
                 >
-                  <MessageCircle className="w-5 h-5 text-emerald-400" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-              </div>
+                  <rect x="0" y="0" width="400" height="278" rx="14" fill="#0E1F3E"></rect>
+                  {/* Grid Lines */}
+                  <line x1="130" y1="72" x2="130" y2="162" stroke="rgba(255,255,255,0.06)" strokeWidth="8"></line>
+                  <line x1="248" y1="72" x2="248" y2="162" stroke="rgba(255,255,255,0.06)" strokeWidth="8"></line>
+                  <line x1="130" y1="174" x2="130" y2="262" stroke="rgba(255,255,255,0.06)" strokeWidth="8"></line>
+                  <line x1="248" y1="174" x2="248" y2="262" stroke="rgba(255,255,255,0.06)" strokeWidth="8"></line>
+                  <line x1="16" y1="166" x2="384" y2="166" stroke="rgba(255,255,255,0.06)" strokeWidth="8"></line>
 
-              <p className="text-xs text-slate-400 flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-400" /> 30-day free trial
-                <span className="text-slate-600">•</span>
-                <Check className="w-4 h-4 text-emerald-400" /> No credit card required
-                <span className="text-slate-600">•</span>
-                <Check className="w-4 h-4 text-emerald-400" /> 48-hour onboarding
-              </p>
+                  {/* Room: Reception */}
+                  <g className="cursor-pointer" onClick={() => setActiveDept("reception")}>
+                    <rect
+                      x="16"
+                      y="14"
+                      width="368"
+                      height="44"
+                      rx="7"
+                      fill={activeDept === "reception" ? "rgba(13,115,119,0.35)" : "rgba(255,255,255,0.055)"}
+                      stroke={activeDept === "reception" ? "#0D7377" : "rgba(255,255,255,0.12)"}
+                      strokeWidth="1.5"
+                    ></rect>
+                    <text
+                      x="200"
+                      y="40"
+                      textAnchor="middle"
+                      fill={activeDept === "reception" ? "#7DD3D5" : "rgba(255,255,255,0.85)"}
+                      fontSize="11"
+                      fontWeight="600"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      Reception & Front Desk Token
+                    </text>
+                  </g>
 
-              {/* Key Highlights Metrics Row */}
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800">
-                <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                  <p className="text-2xl sm:text-3xl font-black text-teal-400">20+</p>
-                  <p className="text-xs text-slate-300 font-medium mt-1">Appointment Types</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                  <p className="text-2xl sm:text-3xl font-black text-teal-400">OT</p>
-                  <p className="text-xs text-slate-300 font-medium mt-1">Surgical Scheduling</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                  <p className="text-2xl sm:text-3xl font-black text-teal-400">7+ Depts</p>
-                  <p className="text-xs text-slate-300 font-medium mt-1">Unified Integration</p>
-                </div>
-              </div>
-            </div>
+                  {/* Room: OPD */}
+                  <g className="cursor-pointer" onClick={() => setActiveDept("opd")}>
+                    <rect
+                      x="16"
+                      y="72"
+                      width="108"
+                      height="88"
+                      rx="7"
+                      fill={activeDept === "opd" ? "rgba(13,115,119,0.4)" : "rgba(13,115,119,0.18)"}
+                      stroke="#0D7377"
+                      strokeWidth={activeDept === "opd" ? "2" : "1.5"}
+                    ></rect>
+                    <text
+                      x="70"
+                      y="120"
+                      textAnchor="middle"
+                      fill="#7DD3D5"
+                      fontSize="11"
+                      fontWeight="700"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      OPD
+                    </text>
+                  </g>
 
-            {/* Right Hero Column: Interactive Floor Plan Architecture Preview */}
-            <div id="floorplan" className="lg:col-span-5">
-              <div className="p-6 rounded-3xl bg-slate-900/80 border border-slate-700/80 shadow-2xl backdrop-blur-xl relative">
-                <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                      Interactive Hospital Floor Plan
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-teal-400 font-semibold">Live Architecture</span>
-                </div>
+                  {/* Room: IPD Wards */}
+                  <g className="cursor-pointer" onClick={() => setActiveDept("ipd")}>
+                    <rect
+                      x="136"
+                      y="72"
+                      width="104"
+                      height="88"
+                      rx="7"
+                      fill={activeDept === "ipd" ? "rgba(13,115,119,0.4)" : "rgba(255,255,255,0.055)"}
+                      stroke={activeDept === "ipd" ? "#0D7377" : "rgba(255,255,255,0.12)"}
+                      strokeWidth={activeDept === "ipd" ? "2" : "1"}
+                    ></rect>
+                    <text
+                      x="188"
+                      y="113"
+                      textAnchor="middle"
+                      fill={activeDept === "ipd" ? "#7DD3D5" : "rgba(255,255,255,0.8)"}
+                      fontSize="10.5"
+                      fontWeight="600"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      IPD
+                    </text>
+                    <text
+                      x="188"
+                      y="127"
+                      textAnchor="middle"
+                      fill={activeDept === "ipd" ? "#7DD3D5" : "rgba(255,255,255,0.8)"}
+                      fontSize="10.5"
+                      fontWeight="600"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      Wards
+                    </text>
+                  </g>
 
-                {/* SVG Visual Hospital Layout */}
-                <div className="mt-5 relative">
-                  <svg
-                    viewBox="0 0 400 280"
-                    className="w-full h-auto drop-shadow-lg select-none"
-                    role="img"
-                    aria-label="Anan HMS Hospital Floor Plan Layout"
+                  {/* Room: Radiology */}
+                  <g className="cursor-pointer" onClick={() => setActiveDept("radiology")}>
+                    <rect
+                      x="252"
+                      y="72"
+                      width="132"
+                      height="88"
+                      rx="7"
+                      fill={activeDept === "radiology" ? "rgba(13,115,119,0.4)" : "rgba(255,255,255,0.055)"}
+                      stroke={activeDept === "radiology" ? "#0D7377" : "rgba(255,255,255,0.12)"}
+                      strokeWidth={activeDept === "radiology" ? "2" : "1"}
+                    ></rect>
+                    <text
+                      x="318"
+                      y="120"
+                      textAnchor="middle"
+                      fill={activeDept === "radiology" ? "#7DD3D5" : "rgba(255,255,255,0.8)"}
+                      fontSize="10.5"
+                      fontWeight="600"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      Radiology
+                    </text>
+                  </g>
+
+                  {/* Room: Lab */}
+                  <g className="cursor-pointer" onClick={() => setActiveDept("lab")}>
+                    <rect
+                      x="16"
+                      y="174"
+                      width="108"
+                      height="88"
+                      rx="7"
+                      fill={activeDept === "lab" ? "rgba(13,115,119,0.4)" : "rgba(255,255,255,0.055)"}
+                      stroke={activeDept === "lab" ? "#0D7377" : "rgba(255,255,255,0.12)"}
+                      strokeWidth={activeDept === "lab" ? "2" : "1"}
+                    ></rect>
+                    <text
+                      x="70"
+                      y="222"
+                      textAnchor="middle"
+                      fill={activeDept === "lab" ? "#7DD3D5" : "rgba(255,255,255,0.8)"}
+                      fontSize="10.5"
+                      fontWeight="600"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      Lab
+                    </text>
+                  </g>
+
+                  {/* Room: Operation Theatre */}
+                  <g className="cursor-pointer" onClick={() => setActiveDept("ot")}>
+                    <rect
+                      x="136"
+                      y="174"
+                      width="104"
+                      height="88"
+                      rx="7"
+                      fill={activeDept === "ot" ? "rgba(13,115,119,0.4)" : "rgba(13,115,119,0.22)"}
+                      stroke="#0D7377"
+                      strokeWidth={activeDept === "ot" ? "2" : "1.5"}
+                    ></rect>
+                    <text
+                      x="188"
+                      y="215"
+                      textAnchor="middle"
+                      fill="#7DD3D5"
+                      fontSize="10.5"
+                      fontWeight="700"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      Operation
+                    </text>
+                    <text
+                      x="188"
+                      y="229"
+                      textAnchor="middle"
+                      fill="#7DD3D5"
+                      fontSize="10.5"
+                      fontWeight="700"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      Theatre
+                    </text>
+                  </g>
+
+                  {/* Room: Pharmacy */}
+                  <g className="cursor-pointer" onClick={() => setActiveDept("pharmacy")}>
+                    <rect
+                      x="252"
+                      y="174"
+                      width="132"
+                      height="88"
+                      rx="7"
+                      fill={activeDept === "pharmacy" ? "rgba(13,115,119,0.4)" : "rgba(255,255,255,0.055)"}
+                      stroke={activeDept === "pharmacy" ? "#0D7377" : "rgba(255,255,255,0.12)"}
+                      strokeWidth={activeDept === "pharmacy" ? "2" : "1"}
+                    ></rect>
+                    <text
+                      x="318"
+                      y="222"
+                      textAnchor="middle"
+                      fill={activeDept === "pharmacy" ? "#7DD3D5" : "rgba(255,255,255,0.8)"}
+                      fontSize="10.5"
+                      fontWeight="600"
+                      fontFamily="system-ui, -apple-system, sans-serif"
+                      letterSpacing="0.3"
+                    >
+                      Pharmacy
+                    </text>
+                  </g>
+
+                  <circle r="5" fill="#F39C12" cx="200" cy="36"></circle>
+                  <text
+                    x="200"
+                    y="268"
+                    textAnchor="middle"
+                    fill="rgba(255,255,255,0.35)"
+                    fontSize="8.5"
+                    fontFamily="system-ui, sans-serif"
+                    letterSpacing="1.5"
                   >
-                    <rect x="0" y="0" width="400" height="280" rx="14" fill="#0A1428" />
+                    HOSPITAL FLOOR PLAN
+                  </text>
+                </svg>
 
-                    {/* Architectural Grid Lines */}
-                    <line x1="130" y1="70" x2="130" y2="160" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-                    <line x1="250" y1="70" x2="250" y2="160" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-                    <line x1="130" y1="170" x2="130" y2="260" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-                    <line x1="250" y1="170" x2="250" y2="260" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-                    <line x1="16" y1="165" x2="384" y2="165" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-
-                    {/* Department: Reception */}
-                    <g
-                      className="cursor-pointer transition-transform hover:scale-[1.01]"
-                      onClick={() => setActiveDept("reception")}
-                    >
-                      <rect
-                        x="16"
-                        y="14"
-                        width="368"
-                        height="44"
-                        rx="8"
-                        fill={activeDept === "reception" ? "rgba(13,115,119,0.4)" : "rgba(255,255,255,0.05)"}
-                        stroke={activeDept === "reception" ? "#14b8a6" : "rgba(255,255,255,0.15)"}
-                        strokeWidth={activeDept === "reception" ? "2" : "1"}
-                      />
-                      <circle cx="34" cy="36" r="5" fill="#f59e0b" />
-                      <text x="200" y="40" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="700">
-                        Central Reception & Patient Token Desk
-                      </text>
-                    </g>
-
-                    {/* Department: OPD */}
-                    <g
-                      className="cursor-pointer transition-transform hover:scale-[1.01]"
-                      onClick={() => setActiveDept("opd")}
-                    >
-                      <rect
-                        x="16"
-                        y="70"
-                        width="106"
-                        height="86"
-                        rx="8"
-                        fill={activeDept === "opd" ? "rgba(20,184,166,0.25)" : "rgba(255,255,255,0.05)"}
-                        stroke={activeDept === "opd" ? "#14b8a6" : "rgba(255,255,255,0.15)"}
-                        strokeWidth={activeDept === "opd" ? "2" : "1"}
-                      />
-                      <text x="69" y="112" textAnchor="middle" fill={activeDept === "opd" ? "#5eead4" : "#ffffff"} fontSize="12" fontWeight="800">
-                        OPD
-                      </text>
-                      <text x="69" y="128" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
-                        Consultation
-                      </text>
-                    </g>
-
-                    {/* Department: IPD Wards */}
-                    <g
-                      className="cursor-pointer transition-transform hover:scale-[1.01]"
-                      onClick={() => setActiveDept("ipd")}
-                    >
-                      <rect
-                        x="134"
-                        y="70"
-                        width="104"
-                        height="86"
-                        rx="8"
-                        fill={activeDept === "ipd" ? "rgba(20,184,166,0.25)" : "rgba(255,255,255,0.05)"}
-                        stroke={activeDept === "ipd" ? "#14b8a6" : "rgba(255,255,255,0.15)"}
-                        strokeWidth={activeDept === "ipd" ? "2" : "1"}
-                      />
-                      <text x="186" y="110" textAnchor="middle" fill={activeDept === "ipd" ? "#5eead4" : "#ffffff"} fontSize="12" fontWeight="800">
-                        IPD
-                      </text>
-                      <text x="186" y="126" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
-                        Wards & ICU
-                      </text>
-                    </g>
-
-                    {/* Department: Radiology */}
-                    <g
-                      className="cursor-pointer transition-transform hover:scale-[1.01]"
-                      onClick={() => setActiveDept("radiology")}
-                    >
-                      <rect
-                        x="250"
-                        y="70"
-                        width="134"
-                        height="86"
-                        rx="8"
-                        fill={activeDept === "radiology" ? "rgba(20,184,166,0.25)" : "rgba(255,255,255,0.05)"}
-                        stroke={activeDept === "radiology" ? "#14b8a6" : "rgba(255,255,255,0.15)"}
-                        strokeWidth={activeDept === "radiology" ? "2" : "1"}
-                      />
-                      <text x="317" y="112" textAnchor="middle" fill={activeDept === "radiology" ? "#5eead4" : "#ffffff"} fontSize="12" fontWeight="800">
-                        Radiology
-                      </text>
-                      <text x="317" y="128" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
-                        RIS & PACS
-                      </text>
-                    </g>
-
-                    {/* Department: Lab */}
-                    <g
-                      className="cursor-pointer transition-transform hover:scale-[1.01]"
-                      onClick={() => setActiveDept("lab")}
-                    >
-                      <rect
-                        x="16"
-                        y="172"
-                        width="106"
-                        height="86"
-                        rx="8"
-                        fill={activeDept === "lab" ? "rgba(20,184,166,0.25)" : "rgba(255,255,255,0.05)"}
-                        stroke={activeDept === "lab" ? "#14b8a6" : "rgba(255,255,255,0.15)"}
-                        strokeWidth={activeDept === "lab" ? "2" : "1"}
-                      />
-                      <text x="69" y="214" textAnchor="middle" fill={activeDept === "lab" ? "#5eead4" : "#ffffff"} fontSize="12" fontWeight="800">
-                        Laboratory
-                      </text>
-                      <text x="69" y="230" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
-                        LIS & Barcodes
-                      </text>
-                    </g>
-
-                    {/* Department: OT */}
-                    <g
-                      className="cursor-pointer transition-transform hover:scale-[1.01]"
-                      onClick={() => setActiveDept("ot")}
-                    >
-                      <rect
-                        x="134"
-                        y="172"
-                        width="104"
-                        height="86"
-                        rx="8"
-                        fill={activeDept === "ot" ? "rgba(20,184,166,0.25)" : "rgba(255,255,255,0.05)"}
-                        stroke={activeDept === "ot" ? "#14b8a6" : "rgba(255,255,255,0.15)"}
-                        strokeWidth={activeDept === "ot" ? "2" : "1"}
-                      />
-                      <text x="186" y="210" textAnchor="middle" fill={activeDept === "ot" ? "#5eead4" : "#ffffff"} fontSize="11" fontWeight="800">
-                        Operation
-                      </text>
-                      <text x="186" y="226" textAnchor="middle" fill={activeDept === "ot" ? "#5eead4" : "#ffffff"} fontSize="11" fontWeight="800">
-                        Theatre
-                      </text>
-                    </g>
-
-                    {/* Department: Pharmacy */}
-                    <g
-                      className="cursor-pointer transition-transform hover:scale-[1.01]"
-                      onClick={() => setActiveDept("pharmacy")}
-                    >
-                      <rect
-                        x="250"
-                        y="172"
-                        width="134"
-                        height="86"
-                        rx="8"
-                        fill={activeDept === "pharmacy" ? "rgba(20,184,166,0.25)" : "rgba(255,255,255,0.05)"}
-                        stroke={activeDept === "pharmacy" ? "#14b8a6" : "rgba(255,255,255,0.15)"}
-                        strokeWidth={activeDept === "pharmacy" ? "2" : "1"}
-                      />
-                      <text x="317" y="214" textAnchor="middle" fill={activeDept === "pharmacy" ? "#5eead4" : "#ffffff"} fontSize="12" fontWeight="800">
-                        Pharmacy
-                      </text>
-                      <text x="317" y="230" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
-                        Stock & Dispensing
-                      </text>
-                    </g>
-                  </svg>
-                </div>
-
-                {/* Selected Department Live Card */}
-                <div className="mt-4 p-4 rounded-xl bg-slate-800/80 border border-teal-500/30 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-semibold text-teal-400 uppercase tracking-wider">
-                      Selected Module:
-                    </p>
-                    <p className="text-sm font-bold text-white capitalize">
-                      {activeDept === "reception" && "Reception & Central Registration"}
-                      {activeDept === "opd" && "Outpatient Consultation (OPD)"}
-                      {activeDept === "ipd" && "Inpatient Wards, Beds & ICU"}
-                      {activeDept === "ot" && "Operation Theatre (OT) Scheduling"}
-                      {activeDept === "lab" && "Pathology & Laboratory (LIS)"}
-                      {activeDept === "radiology" && "Radiology & Imaging (RIS/PACS)"}
-                      {activeDept === "pharmacy" && "In-house Pharmacy & Inventory"}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="px-3 py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 text-teal-300 font-bold text-xs border border-teal-500/40 transition cursor-pointer"
-                  >
-                    Explore Flow →
-                  </button>
+                <div className="mt-3 text-center text-xs text-white/70">
+                  Click any department to preview workflows
                 </div>
               </div>
             </div>
@@ -656,1186 +637,588 @@ export default function HospitalManagementSoftwarePage() {
         </div>
       </section>
 
-      {/* 3. THE PROBLEM SECTION ("What Slows Indian Hospitals Down") */}
-      <section className="py-20 bg-[#080E1A] border-t border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">The Problem</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              What Slows Indian Hospitals Down
-            </h2>
-            <p className="text-base text-slate-400 mt-3">
-              Three critical bottlenecks we see in almost every hospital before they transition to Anan HMS.
-            </p>
-          </div>
+      {/* 3. THE PROBLEM SECTION (Light Gray #F9FAFB with Clean White Cards) */}
+      <section id="problem" className="bg-gray-50 py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            The Problem
+          </p>
+          <h2 className="mb-4 text-center text-3xl font-bold text-[#0E1F3E]">
+            What Slows Indian Hospitals Down
+          </h2>
+          <p className="mb-12 text-center text-gray-500">
+            Three patterns we see in almost every hospital before they switch to Anan HMS.
+          </p>
 
-          <div className="grid sm:grid-cols-3 gap-6 mt-12">
-            {/* Bottleneck 1 */}
-            <div className="p-7 rounded-2xl bg-slate-900/90 border border-rose-500/20 shadow-lg relative group hover:border-rose-500/40 transition-colors">
-              <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-5">
-                <FileText className="w-6 h-6 text-rose-400" />
+          <div className="grid gap-6 sm:grid-cols-3">
+            {/* Card 1 */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-red-50">
+                <FileText className="h-5 w-5 text-red-500" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Paper-First OPD & Billing</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Patient records misplaced between departments, billing delays at discharge taking hours,
-                and manual monthly GST reconciliation prone to tax audit errors.
+              <h3 className="mb-2 text-base font-semibold text-[#0E1F3E]">
+                Paper-first OPD & billing
+              </h3>
+              <p className="text-sm leading-relaxed text-gray-600">
+                Patient files lost between departments, billing delayed by hours, and GST reconciliation
+                done manually every month.
               </p>
             </div>
 
-            {/* Bottleneck 2 */}
-            <div className="p-7 rounded-2xl bg-slate-900/90 border border-rose-500/20 shadow-lg relative group hover:border-rose-500/40 transition-colors">
-              <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-5">
-                <TrendingUp className="w-6 h-6 text-rose-400" />
+            {/* Card 2 */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-red-50">
+                <TrendingUp className="h-5 w-5 text-red-500" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Per-User Fees That Punish Growth</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Legacy software charges ₹499–₹999 for every doctor, nurse, or billing assistant. Hiring
-                staff becomes a software tax instead of an operational asset.
+              <h3 className="mb-2 text-base font-semibold text-[#0E1F3E]">
+                Per-user fees that grow with you
+              </h3>
+              <p className="text-sm leading-relaxed text-gray-600">
+                Every new doctor, nurse, or receptionist adds to your software bill. Hiring becomes a cost
+                centre instead of an investment.
               </p>
             </div>
 
-            {/* Bottleneck 3 */}
-            <div className="p-7 rounded-2xl bg-slate-900/90 border border-rose-500/20 shadow-lg relative group hover:border-rose-500/40 transition-colors">
-              <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-5">
-                <Layers className="w-6 h-6 text-rose-400" />
+            {/* Card 3 */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-red-50">
+                <Layers className="h-5 w-5 text-red-500" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Disconnected Department Silos</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Laboratory, billing, pharmacy, and nursing run on separate software tools that cannot share
-                patient diagnostics — leading to duplicate entry and diagnostic delays.
+              <h3 className="mb-2 text-base font-semibold text-[#0E1F3E]">
+                Disconnected systems across departments
+              </h3>
+              <p className="text-sm leading-relaxed text-gray-600">
+                Lab, billing, OPD, and pharmacy run on separate software that cannot share patient data —
+                causing duplicate entry and errors.
               </p>
             </div>
           </div>
 
-          <div className="mt-12 text-center">
-            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 font-bold text-sm sm:text-base">
-              <Sparkles className="w-5 h-5 text-teal-400" />
-              <span>Anan HMS solves all three challenges — from day one.</span>
-            </div>
-          </div>
+          <p className="mt-10 text-center text-base font-semibold text-[#0D7377]">
+            Anan HMS solves all three — from day one.
+          </p>
         </div>
       </section>
 
-      {/* 4. MODULE WALKTHROUGH SECTION (Interactive Tab Switcher) */}
-      <section id="modules" className="py-20 bg-[#0E1F3E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">Module Walkthrough</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              Every Hospital Workflow, Built In
-            </h2>
-            <p className="text-base text-slate-300 mt-3">
-              Explore specialized modules engineered for Indian clinical and operational compliance.
+      {/* 4. MODULE WALKTHROUGH SECTION (Pure White with Pill Tabs & Gray Box) */}
+      <section id="modules" className="bg-white py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="mb-12 text-center">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+              Module Walkthrough
             </p>
+            <h2 className="text-3xl font-bold sm:text-4xl text-[#0E1F3E]">
+              Every Workflow, Built In
+            </h2>
           </div>
 
-          {/* Module Tab Buttons */}
-          <div className="flex items-center justify-center gap-2 overflow-x-auto pb-4 mt-10">
-            {[
-              { id: "opd", label: "OPD Suite", icon: Users },
-              { id: "ipd", label: "IPD & Wards", icon: Bed },
-              { id: "ot", label: "Operation Theatre", icon: Scissors },
-              { id: "lab", label: "Laboratory LIS", icon: FlaskConical },
-              { id: "radiology", label: "Radiology RIS", icon: Activity },
-              { id: "pharmacy", label: "Pharmacy ERP", icon: Pill },
-              { id: "billing", label: "Billing & GST", icon: CreditCard },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeModule === tab.id;
+          {/* Tab Selector Pills */}
+          <div className="flex gap-2 overflow-x-auto pb-2 justify-start sm:justify-center">
+            {(
+              [
+                { id: "opd", label: "OPD" },
+                { id: "ipd", label: "IPD" },
+                { id: "ot", label: "OT" },
+                { id: "lab", label: "Lab" },
+                { id: "radiology", label: "Radiology" },
+                { id: "billing", label: "Billing" },
+                { id: "pharmacy", label: "Pharmacy" },
+              ] as { id: DepartmentTab; label: string }[]
+            ).map((tab) => {
+              const isActive = activeTab === tab.id;
               return (
                 <button
                   key={tab.id}
-                  onClick={() =>
-                    setActiveModule(
-                      tab.id as "opd" | "ipd" | "ot" | "lab" | "radiology" | "pharmacy" | "billing"
-                    )
-                  }
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`shrink-0 rounded-full border px-5 py-2 text-sm font-medium transition cursor-pointer ${
                     isActive
-                      ? "bg-teal-500 text-slate-950 shadow-lg shadow-teal-500/30 ring-2 ring-teal-300"
-                      : "bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/60"
+                      ? "border-[#0D7377] bg-[#E6F7F7] text-[#0D7377] font-bold"
+                      : "border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-900 bg-white"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
           </div>
 
-          {/* Active Module Content Display */}
-          <div className="mt-8 rounded-3xl bg-slate-900/90 border border-slate-700/80 p-8 sm:p-10 shadow-2xl">
-            {activeModule === "opd" && (
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="space-y-5">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-400/10 text-teal-300 border border-teal-400/20">
-                    High-Volume Outpatient Care
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                    OPD Management & Token Queuing
-                  </h3>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    Designed for fast patient registration, digital queue tokens, and instantaneous
-                    EMR prescriptions. Eliminate waiting room chaos with synchronized doctor cabin screens.
-                  </p>
-                  <ul className="grid sm:grid-cols-2 gap-3 pt-2">
-                    {[
-                      "Token-based live queue screens",
-                      "20+ clinical appointment types",
-                      "Digital EMR clinical notes & vitals",
-                      "Multi-specialty doctor routing",
-                      "Instant WhatsApp appointment alerts",
-                      "ABHA ID creation at registration",
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-                        <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>Book OPD Walkthrough</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-[#0A1428] border border-slate-800 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-teal-400 uppercase">Live Cabin View</span>
-                    <span className="text-xs text-slate-400">Dr. Sharma (Cardiology)</span>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="p-3 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-bold text-white">Token #14: Ramesh Gupta (48M)</p>
-                        <p className="text-[11px] text-teal-300">In Cabin • Vitals: BP 124/82 • SpO2 99%</p>
-                      </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-400 text-slate-950">Active</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-800 flex items-center justify-between opacity-80">
-                      <div>
-                        <p className="text-xs font-bold text-white">Token #15: Sunita Patel (36F)</p>
-                        <p className="text-[11px] text-slate-400">Waiting in Lounge • Routine Follow-up</p>
-                      </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-300">Next</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-800 flex items-center justify-between opacity-60">
-                      <div>
-                        <p className="text-xs font-bold text-white">Token #16: Mohammad Ali (62M)</p>
-                        <p className="text-[11px] text-slate-400">Checked In • ECG Requested</p>
-                      </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400">Queued</span>
-                    </div>
-                  </div>
-                </div>
+          {/* Active Tab Panel */}
+          <div className="mt-8 rounded-2xl bg-gray-50 p-8 border border-gray-100 shadow-sm">
+            {activeTab === "opd" && (
+              <div>
+                <h3 className="text-xl font-bold text-[#0E1F3E]">OPD Management</h3>
+                <p className="mt-2 text-gray-600">
+                  Fast patient registration, queueing, and clinical notes for high-volume outpatient departments.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Token-based queue management & live cabin screens
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    20+ clinical appointment types
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Clinical notes, vitals & electronic prescription per visit
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Multi-department routing & instant WhatsApp confirmation
+                  </li>
+                </ul>
               </div>
             )}
 
-            {activeModule === "ipd" && (
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="space-y-5">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-cyan-400/10 text-cyan-300 border border-cyan-400/20">
-                    Inpatient Admissions & Beds
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                    IPD, Ward Management & ICU
-                  </h3>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    Visual bed matrix across General Wards, Semi-Private, Deluxe Rooms, and ICU suites.
-                    Real-time nurse shift notes, vitals recording, doctor rounds, and automated discharge billing.
-                  </p>
-                  <ul className="grid sm:grid-cols-2 gap-3 pt-2">
-                    {[
-                      "Interactive visual bed matrix",
-                      "Hourly nurse vitals & medication charts",
-                      "Doctor round order sheets",
-                      "Ward transfer tracking with tariff shift",
-                      "Automated interim bed billing",
-                      "NABH-ready digital discharge summaries",
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-                        <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>Book IPD Walkthrough</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-[#0A1428] border border-slate-800 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-cyan-400 uppercase">Live Ward Occupancy</span>
-                    <span className="text-xs text-slate-400">Floor 2 (General Ward A)</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3">
-                    {["Bed 201 (Occupied)", "Bed 202 (Occupied)", "Bed 203 (Available)", "Bed 204 (Cleaning)", "Bed 205 (Occupied)", "Bed 206 (Reserved)"].map((b, i) => (
-                      <div
-                        key={i}
-                        className={`p-3 rounded-xl border text-center ${
-                          b.includes("Available")
-                            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
-                            : b.includes("Occupied")
-                            ? "bg-rose-500/10 border-rose-500/30 text-rose-300"
-                            : "bg-amber-500/10 border-amber-500/30 text-amber-300"
-                        }`}
-                      >
-                        <Bed className="w-5 h-5 mx-auto mb-1 opacity-80" />
-                        <p className="text-[11px] font-bold">{b.split(" ")[0]} {b.split(" ")[1]}</p>
-                        <p className="text-[10px] opacity-75">{b.split("(")[1]?.replace(")", "")}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+            {activeTab === "ipd" && (
+              <div>
+                <h3 className="text-xl font-bold text-[#0E1F3E]">IPD & Ward Management</h3>
+                <p className="mt-2 text-gray-600">
+                  Comprehensive inpatient tracking, room reservations, bed matrices, and electronic nurse notes.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Interactive bed matrix (General, Semi-Private, Deluxe, ICU)
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Nurse station shift handover & hourly vitals charting
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Doctor clinical rounds & treatment order sheets
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    NABH-compliant digital discharge summary generation
+                  </li>
+                </ul>
               </div>
             )}
 
-            {activeModule === "ot" && (
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="space-y-5">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/10 text-amber-300 border border-amber-400/20">
-                    Surgical Case Scheduling
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                    Operation Theatre (OT) Module
-                  </h3>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    Coordinate multi-theatre schedules with surgeons, anaesthetists, and scrub nurses.
-                    Track PAC (Pre-Anaesthetic Checkup), sterile surgical equipment, implant lot numbers, and post-op recovery notes.
-                  </p>
-                  <ul className="grid sm:grid-cols-2 gap-3 pt-2">
-                    {[
-                      "Multi-OT interactive calendar",
-                      "Pre-anaesthesia check (PAC) forms",
-                      "Surgical team assignment roster",
-                      "Implant lot & serial number capture",
-                      "Post-op recovery room (PACU) vitals",
-                      "Surgical consumable auto-deduction",
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-                        <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>Book OT Walkthrough</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-[#0A1428] border border-slate-800 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-amber-400 uppercase">OT 1 Schedule (General Surgery)</span>
-                    <span className="text-xs text-slate-400">Today</span>
-                  </div>
-                  <div className="space-y-3">
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                      <p className="text-xs font-bold text-white">09:00 AM - Laparoscopic Cholecystectomy</p>
-                      <p className="text-[11px] text-amber-300 mt-1">Lead: Dr. V. Rao • Anaesthesia: General (Dr. Sen)</p>
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-800">
-                      <p className="text-xs font-bold text-white">11:30 AM - Inguinal Hernia Repair</p>
-                      <p className="text-[11px] text-slate-400 mt-1">Lead: Dr. K. Mehra • PAC Cleared</p>
-                    </div>
-                  </div>
-                </div>
+            {activeTab === "ot" && (
+              <div>
+                <h3 className="text-xl font-bold text-[#0E1F3E]">Operation Theatre (OT) Scheduling</h3>
+                <p className="mt-2 text-gray-600">
+                  End-to-end surgical workflow management for elective and emergency procedures.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Multi-theatre calendar scheduling with surgeon rosters
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Pre-Anaesthesia Checkup (PAC) clearance tracking
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Surgical consumable deduction & implant serial numbers
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Post-operative recovery room (PACU) vitals monitoring
+                  </li>
+                </ul>
               </div>
             )}
 
-            {activeModule === "lab" && (
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="space-y-5">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-400/10 text-emerald-300 border border-emerald-400/20">
-                    Diagnostic Pathology LIS
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                    Laboratory Information System (LIS)
-                  </h3>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    End-to-end pathology workflow from barcoded phlebotomy collection to analyzer interfacing,
-                    pathologist electronic approvals, and instant WhatsApp/SMS report delivery.
-                  </p>
-                  <ul className="grid sm:grid-cols-2 gap-3 pt-2">
-                    {[
-                      "Barcoded specimen tracking",
-                      "Automated abnormal value flagging",
-                      "Pathologist digital signature verification",
-                      "Pre-built catalog of 500+ Indian lab tests",
-                      "Direct patient WhatsApp report PDF dispatch",
-                      "Bi-directional lab analyzer connectivity",
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>Book LIS Walkthrough</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-[#0A1428] border border-slate-800 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-emerald-400 uppercase">Recent Diagnostics</span>
-                    <span className="text-xs text-slate-400">Automated LIS</span>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-bold text-white">CBC + LFT Panel (#LAB-9041)</p>
-                        <p className="text-[11px] text-emerald-300">Verified by Dr. Verma (MD Path) • Delivered</p>
-                      </div>
-                      <Check className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-800 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-bold text-white">HbA1c + Lipid Profile (#LAB-9042)</p>
-                        <p className="text-[11px] text-slate-400">Specimen In Analyzer • Processing</p>
-                      </div>
-                      <span className="text-[10px] text-amber-400 font-bold">In Progress</span>
-                    </div>
-                  </div>
-                </div>
+            {activeTab === "lab" && (
+              <div>
+                <h3 className="text-xl font-bold text-[#0E1F3E]">Laboratory Information System (LIS)</h3>
+                <p className="mt-2 text-gray-600">
+                  Barcoded phlebotomy, automated test catalogs, and pathologist digital signature verification.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Barcoded specimen collection & tracking
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Pre-configured catalog of 500+ standard Indian tests
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Pathologist electronic approvals with digital sign
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Direct patient WhatsApp report PDF dispatch
+                  </li>
+                </ul>
               </div>
             )}
 
-            {activeModule === "radiology" && (
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="space-y-5">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-purple-400/10 text-purple-300 border border-purple-400/20">
-                    Imaging & PACS Ready
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                    Radiology RIS & PACS Workflow
-                  </h3>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    Radiology Information System designed for X-Ray, Ultrasound, CT, and MRI orders.
-                    Includes Modality Worklist integration, web-based DICOM viewer links, and structured radiological reporting.
-                  </p>
-                  <ul className="grid sm:grid-cols-2 gap-3 pt-2">
-                    {[
-                      "DICOM web viewer embedding",
-                      "Modality worklist (MWL) integration",
-                      "Structured radiology templates",
-                      "Radiologist remote reporting portal",
-                      "Instant critical findings alerts to OPD",
-                      "Secure cloud archiving for 5+ years",
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-                        <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>Book RIS Walkthrough</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-[#0A1428] border border-slate-800 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-purple-400 uppercase">PACS Modality Queue</span>
-                    <span className="text-xs text-slate-400">Modality: Digital X-Ray</span>
-                  </div>
-                  <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/30 text-center">
-                    <Activity className="w-8 h-8 text-purple-400 mx-auto mb-2" />
-                    <p className="text-xs font-bold text-white">Chest X-Ray PA View (DICOM 108 MB)</p>
-                    <p className="text-[11px] text-purple-300 mt-1">Uploaded from Siemens Multix • Report Pending Approval</p>
-                  </div>
-                </div>
+            {activeTab === "radiology" && (
+              <div>
+                <h3 className="text-xl font-bold text-[#0E1F3E]">Radiology RIS & PACS Workflow</h3>
+                <p className="mt-2 text-gray-600">
+                  Seamless imaging requisitions for X-Ray, Ultrasound, CT, and MRI with DICOM web links.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Modality Worklist (MWL) integration
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    DICOM web viewer embedding
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Structured radiologist reporting templates
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Immediate critical findings alert to duty doctors
+                  </li>
+                </ul>
               </div>
             )}
 
-            {activeModule === "pharmacy" && (
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="space-y-5">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/10 text-amber-300 border border-amber-400/20">
-                    In-House Drug Store ERP
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                    Pharmacy & Central Inventory
-                  </h3>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    Direct electronic prescription dispensing. Avoid revenue leakage with automated batch number,
-                    expiry tracking, minimum stock re-order triggers, and central store purchase orders.
-                  </p>
-                  <ul className="grid sm:grid-cols-2 gap-3 pt-2">
-                    {[
-                      "1-click dispense from doctor prescription",
-                      "Automated batch & expiry date alerts",
-                      "Sub-store requisitions (ICU, OT, Wards)",
-                      "Vendor purchase orders & GRN receipt",
-                      "GST composition and standard tax rates",
-                      "Daily narcotic and schedule drug register",
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-                        <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>Book Pharmacy Walkthrough</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-[#0A1428] border border-slate-800 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-amber-400 uppercase">Live Stock Watch</span>
-                    <span className="text-xs text-slate-400">Central Medical Store</span>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-800 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-bold text-white">Inj. Pantoprazole 40mg</p>
-                        <p className="text-[11px] text-slate-400">Batch: PT-802 • Expiry: 11/2027 • Qty: 340 vials</p>
-                      </div>
-                      <span className="text-[10px] text-emerald-400 font-bold">Optimal</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs font-bold text-white">Tab. Amoxicillin 625mg</p>
-                        <p className="text-[11px] text-rose-300">Stock: 12 strips (Reorder Level: 50 strips)</p>
-                      </div>
-                      <span className="text-[10px] text-rose-400 font-bold">Reorder Alert</span>
-                    </div>
-                  </div>
-                </div>
+            {activeTab === "billing" && (
+              <div>
+                <h3 className="text-xl font-bold text-[#0E1F3E]">GST Billing & Cashless TPA</h3>
+                <p className="mt-2 text-gray-600">
+                  Consolidated multi-department hospital invoicing, cashless insurance, and day-end audits.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Unified OPD, IPD, OT, Lab, & Pharmacy invoices
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Razorpay & dynamic UPI QR codes on thermal bills
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Cashless insurance TPA pre-auth claim packaging
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    1-click monthly GST B2B & B2C reports
+                  </li>
+                </ul>
               </div>
             )}
 
-            {activeModule === "billing" && (
-              <div className="grid lg:grid-cols-2 gap-10 items-center">
-                <div className="space-y-5">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-400/10 text-teal-300 border border-teal-400/20">
-                    Compliant Revenue Management
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                    GST Billing & Cashless Insurance TPA
-                  </h3>
-                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                    Consolidated multi-department billing that eliminates billing leakage.
-                    Collect via Razorpay, UPI QR codes at counters, and generate comprehensive discharge bills with insurance pre-authorizations.
-                  </p>
-                  <ul className="grid sm:grid-cols-2 gap-3 pt-2">
-                    {[
-                      "Unified OPD, IPD, OT, Lab, & Pharmacy invoices",
-                      "Instant UPI QR generation on thermal printers",
-                      "TPA pre-authorization & cashless claims",
-                      "Multi-mode payment split (Cash + Card + UPI)",
-                      "End-of-day cashier closing & audit registers",
-                      "1-click GST B2B & B2C reconciliation reports",
-                    ].map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-xs sm:text-sm text-slate-200">
-                        <CheckCircle2 className="w-4 h-4 text-teal-400 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="pt-4">
-                    <button
-                      onClick={() => setIsModalOpen(true)}
-                      className="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>Book Billing Walkthrough</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-                <div className="rounded-2xl bg-[#0A1428] border border-slate-800 p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <span className="text-xs font-bold text-teal-400 uppercase">Live Invoice Generator</span>
-                    <span className="text-xs text-slate-400">GST Invoice #INV-2026-881</span>
-                  </div>
-                  <div className="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30 space-y-2">
-                    <div className="flex justify-between text-xs text-slate-300">
-                      <span>Bed Charges (General Ward 3 Days):</span>
-                      <span className="font-bold text-white">₹ 4,500</span>
-                    </div>
-                    <div className="flex justify-between text-xs text-slate-300">
-                      <span>OT & Surgical Procedures:</span>
-                      <span className="font-bold text-white">₹ 18,000</span>
-                    </div>
-                    <div className="flex justify-between text-xs text-slate-300">
-                      <span>Pharmacy Medicines (Discharged):</span>
-                      <span className="font-bold text-white">₹ 2,420</span>
-                    </div>
-                    <div className="flex justify-between text-xs text-slate-300">
-                      <span>Lab & Diagnostic Tests:</span>
-                      <span className="font-bold text-white">₹ 1,800</span>
-                    </div>
-                    <div className="border-t border-teal-500/30 pt-2 flex justify-between text-sm font-black text-teal-300">
-                      <span>Total Net Payable:</span>
-                      <span>₹ 26,720</span>
-                    </div>
-                  </div>
-                </div>
+            {activeTab === "pharmacy" && (
+              <div>
+                <h3 className="text-xl font-bold text-[#0E1F3E]">In-house Pharmacy ERP</h3>
+                <p className="mt-2 text-gray-600">
+                  Batch tracking, expiry management, and direct 1-click dispensing from clinical notes.
+                </p>
+                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Prescription-to-dispense automation
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Automated expiry & minimum reorder level alerts
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Sub-store requisitions (ICU, OT, General Wards)
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-gray-900">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0D7377]" />
+                    Daily narcotic & schedule H drug registers
+                  </li>
+                </ul>
               </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* 5. WHY ANAN HMS ("Built Different for Indian Hospitals") */}
-      <section id="why-anan" className="py-20 bg-[#080E1A]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">Why Anan HMS</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              Built Different for Indian Hospitals
-            </h2>
-            <p className="text-base text-slate-400 mt-3">
-              Modern architecture engineered to remove the friction, hidden fees, and internet fragility of legacy software.
-            </p>
-          </div>
+      {/* 5. WHY ANAN HMS SECTION (Deep Navy with Teal Cards) */}
+      <section id="why-anan" className="bg-[#0E1F3E] py-20 text-white">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            Why Anan HMS
+          </p>
+          <h2 className="mb-12 text-center text-3xl font-bold text-white">
+            Built Different for Indian Hospitals
+          </h2>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-            {/* Feature 1 */}
-            <div className="p-7 rounded-2xl bg-teal-500/10 border border-teal-500/40 relative">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/20 flex items-center justify-center mb-5">
-                <CreditCard className="w-6 h-6 text-teal-300" />
+          <div className="grid gap-6 sm:grid-cols-2">
+            {/* Box 1 */}
+            <div className="rounded-2xl border p-6 border-[#0D7377]/40 bg-[#0D7377]/10">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D7377]/20">
+                <CreditCard className="h-5 w-5 text-[#7DD3D5]" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">No Per-User Fees. Ever.</h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Pay one flat rate per hospital facility. Add 50 staff, 15 doctors, 8 billing operators — your monthly invoice remains unchanged.
+              <h3 className="mb-2 text-base font-semibold text-white">No Per-User Fees. Ever.</h3>
+              <p className="text-sm leading-relaxed text-white/70">
+                Pay one flat rate per hospital. Add 50 staff, 10 doctors, 5 billing operators — your price stays the same.
               </p>
             </div>
 
-            {/* Feature 2 */}
-            <div className="p-7 rounded-2xl bg-slate-900/90 border border-slate-800 relative">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/20 flex items-center justify-center mb-5">
-                <FlaskConical className="w-6 h-6 text-teal-400" />
+            {/* Box 2 */}
+            <div className="rounded-2xl border p-6 border-white/10 bg-white/5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D7377]/20">
+                <FlaskConical className="h-5 w-5 text-[#7DD3D5]" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Lab, Radiology & OT Included</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                No third-party plugins needed. Laboratory LIS, Radiology RIS, and Operation Theatre modules are built into the core hospital platform.
+              <h3 className="mb-2 text-base font-semibold text-white">
+                Lab, Radiology & OT in One Platform
+              </h3>
+              <p className="text-sm leading-relaxed text-white/70">
+                No third-party integrations needed. Lab LIS, Radiology RIS, and Operation Theatre are all built in to Hospital Pro and Enterprise.
               </p>
             </div>
 
-            {/* Feature 3 */}
-            <div className="p-7 rounded-2xl bg-slate-900/90 border border-slate-800 relative">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/20 flex items-center justify-center mb-5">
-                <WifiOff className="w-6 h-6 text-teal-400" />
+            {/* Box 3 */}
+            <div className="rounded-2xl border p-6 border-white/10 bg-white/5">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D7377]/20">
+                <WifiOff className="h-5 w-5 text-[#7DD3D5]" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Works When Internet Drops</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                A 7-day offline JWT resilience fallback and local cache keeps admissions, doctor visits, and emergency triage running during broadband outages.
+              <h3 className="mb-2 text-base font-semibold text-white">
+                Works When the Internet Goes Down
+              </h3>
+              <p className="text-sm leading-relaxed text-white/70">
+                A 7-day offline JWT fallback keeps your hospital running even during internet outages. Self-hosted option available.
               </p>
             </div>
 
-            {/* Feature 4 */}
-            <div className="p-7 rounded-2xl bg-teal-500/10 border border-teal-500/40 relative">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/20 flex items-center justify-center mb-5">
-                <Zap className="w-6 h-6 text-teal-300" />
+            {/* Box 4 */}
+            <div className="rounded-2xl border p-6 border-[#0D7377]/40 bg-[#0D7377]/10">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D7377]/20">
+                <ShieldCheck className="h-5 w-5 text-[#7DD3D5]" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Razorpay & Bharat UPI Built In</h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Dynamic counter UPI QR codes, debit/credit cards, and automated patient payment links work out of the box with zero complex setup.
+              <h3 className="mb-2 text-base font-semibold text-white">
+                Razorpay Built In — No Extra Setup
+              </h3>
+              <p className="text-sm leading-relaxed text-white/70">
+                UPI, cards, net banking, and auto-debit subscriptions work out of the box. No third-party payment gateway to configure.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. A PLAN FOR EVERY HOSPITAL SIZE (Pricing Cards) */}
-      <section id="pricing" className="py-20 bg-[#0E1F3E]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">Pricing & Plans</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              A Plan for Every Hospital Size
-            </h2>
-            <p className="text-base text-slate-300 mt-3">
-              From 10-bed nursing homes to 200-bed multispecialty hospitals. Pick the plan that fits today, upgrade seamlessly as you expand.
-            </p>
-          </div>
+      {/* 6. WHO IT'S FOR: 4-COLUMN TIERS */}
+      <section id="pricing" className="bg-white py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            Who It&#39;s For
+          </p>
+          <h2 className="mb-4 text-center text-3xl font-bold text-[#0E1F3E]">
+            A Plan for Every Hospital Size
+          </h2>
+          <p className="mb-12 text-center text-gray-500">
+            From 10-bed nursing homes to 200-bed multispecialty hospitals — pick the plan that fits today, upgrade as you grow.
+          </p>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
-            {/* Plan 1: Small Hospital */}
-            <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">10–50 Beds</span>
-                <h3 className="text-xl font-bold text-white mt-1">Small Hospital</h3>
-                <p className="text-xs font-semibold text-teal-400 mt-0.5">Hospital Starter</p>
-                <div className="mt-4 pb-4 border-b border-slate-800">
-                  <p className="text-3xl font-black text-white">₹ 4,999<span className="text-xs text-slate-400 font-normal">/mo</span></p>
-                  <p className="text-xs text-slate-400 mt-0.5">$99/mo USD • Flat facility fee</p>
-                </div>
-                <ul className="space-y-2.5 mt-5 text-xs text-slate-300">
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> OPD, IPD & Billing from day one</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> EMR & Clinical Prescriptions</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> 168+ Role-based permissions</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Unlimited staff logins</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> WhatsApp appointment reminders</li>
-                </ul>
-              </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Small Hospital */}
+            <div className="flex flex-col rounded-2xl border p-6 border-gray-200 bg-gray-50">
+              <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">10–50 beds</span>
+              <h3 className="mb-1 text-lg font-bold text-[#0E1F3E]">Small Hospital</h3>
+              <p className="mb-1 text-sm font-medium text-[#0D7377]">Hospital Starter</p>
+              <p className="mb-4 text-xs text-gray-500">from Rs.4,999/mo</p>
+              <ul className="flex-1 space-y-2">
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  OPD, IPD & Billing from day one
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  EMR & Prescriptions
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  168+ role permissions
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Unlimited staff logins
+                </li>
+              </ul>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="mt-6 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition border border-slate-700 cursor-pointer"
+                className="mt-6 rounded-lg px-4 py-2 text-center text-sm font-semibold transition border border-gray-300 bg-white text-[#0E1F3E] hover:border-[#0D7377] hover:text-[#0D7377] cursor-pointer"
               >
-                Book Free Trial →
+                Book Demo →
               </button>
             </div>
 
-            {/* Plan 2: Mid-size Hospital (Most Popular) */}
-            <div className="p-6 rounded-2xl bg-teal-950/40 border-2 border-teal-500 shadow-xl shadow-teal-500/10 flex flex-col justify-between relative">
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-teal-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">
-                Most Popular
-              </span>
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-teal-400">50–150 Beds</span>
-                <h3 className="text-xl font-bold text-white mt-1">Mid-Size Hospital</h3>
-                <p className="text-xs font-semibold text-teal-300 mt-0.5">Hospital Pro</p>
-                <div className="mt-4 pb-4 border-b border-teal-500/30">
-                  <p className="text-3xl font-black text-white">₹ 7,999<span className="text-xs text-slate-400 font-normal">/mo</span></p>
-                  <p className="text-xs text-teal-300 mt-0.5">$199/mo USD • Flat facility fee</p>
-                </div>
-                <ul className="space-y-2.5 mt-5 text-xs text-slate-200">
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-400 shrink-0" /> <strong>Everything in Starter</strong></li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-400 shrink-0" /> Laboratory LIS + Radiology RIS</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-400 shrink-0" /> Operation Theatre (OT) module</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-400 shrink-0" /> In-house Pharmacy & Inventory</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-400 shrink-0" /> ABDM M1/M2/M3 & ABHA ID linking</li>
-                </ul>
-              </div>
+            {/* Mid-size Hospital (Highlighted in Teal) */}
+            <div className="flex flex-col rounded-2xl border p-6 border-[#0D7377] bg-[#E6F7F7] ring-2 ring-[#0D7377]">
+              <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#0D7377]">50–150 beds</span>
+              <h3 className="mb-1 text-lg font-bold text-[#0E1F3E]">Mid-size Hospital</h3>
+              <p className="mb-1 text-sm font-medium text-[#0D7377]">Hospital Pro</p>
+              <p className="mb-4 text-xs text-gray-500">from Rs.7,999/mo</p>
+              <ul className="flex-1 space-y-2">
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Everything in Starter
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Lab LIS + Radiology RIS
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Operation Theatre module
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Pharmacy & Inventory
+                </li>
+              </ul>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="mt-6 w-full py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-black text-xs transition shadow-lg shadow-teal-500/20 cursor-pointer"
+                className="mt-6 rounded-lg px-4 py-2 text-center text-sm font-semibold transition bg-[#0D7377] text-white hover:bg-[#095255] cursor-pointer"
               >
-                Book Free Trial →
+                Book Demo →
               </button>
             </div>
 
-            {/* Plan 3: Large / Multispecialty */}
-            <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">150+ Beds</span>
-                <h3 className="text-xl font-bold text-white mt-1">Large Multispecialty</h3>
-                <p className="text-xs font-semibold text-teal-400 mt-0.5">Hospital Enterprise</p>
-                <div className="mt-4 pb-4 border-b border-slate-800">
-                  <p className="text-3xl font-black text-white">₹ 12,999<span className="text-xs text-slate-400 font-normal">/mo</span></p>
-                  <p className="text-xs text-slate-400 mt-0.5">$349/mo USD • Flat facility fee</p>
-                </div>
-                <ul className="space-y-2.5 mt-5 text-xs text-slate-300">
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> <strong>Everything in Pro</strong></li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Patient iOS & Android Mobile App</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Custom Domain White-Labeling</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> REST API + PACS DICOM bridge</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Dedicated 24/7 Account Manager</li>
-                </ul>
-              </div>
+            {/* Large / Multispecialty */}
+            <div className="flex flex-col rounded-2xl border p-6 border-gray-200 bg-gray-50">
+              <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">150+ beds</span>
+              <h3 className="mb-1 text-lg font-bold text-[#0E1F3E]">Large / Multispecialty</h3>
+              <p className="mb-1 text-sm font-medium text-[#0D7377]">Hospital Enterprise</p>
+              <p className="mb-4 text-xs text-gray-500">from Rs.12,999/mo</p>
+              <ul className="flex-1 space-y-2">
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Everything in Pro
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Patient Mobile App included
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  White Label (Basic + Premium)
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  REST API + Priority Support
+                </li>
+              </ul>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="mt-6 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition border border-slate-700 cursor-pointer"
+                className="mt-6 rounded-lg px-4 py-2 text-center text-sm font-semibold transition border border-gray-300 bg-white text-[#0E1F3E] hover:border-[#0D7377] hover:text-[#0D7377] cursor-pointer"
               >
-                Book Free Trial →
+                Book Demo →
               </button>
             </div>
 
-            {/* Plan 4: Hospital Chain */}
-            <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Multi-Location</span>
-                <h3 className="text-xl font-bold text-white mt-1">Hospital Chain</h3>
-                <p className="text-xs font-semibold text-teal-400 mt-0.5">Custom Enterprise</p>
-                <div className="mt-4 pb-4 border-b border-slate-800">
-                  <p className="text-3xl font-black text-white">Custom</p>
-                  <p className="text-xs text-slate-400 mt-0.5">Contact us for chain pricing</p>
-                </div>
-                <ul className="space-y-2.5 mt-5 text-xs text-slate-300">
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Multi-branch consolidated dashboard</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Centralized financial ledger & GST</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Cross-facility patient EMR access</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> On-premise self-hosting option</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-400 shrink-0" /> Custom integrations with SAP / Tally</li>
-                </ul>
-              </div>
+            {/* Chain / Group */}
+            <div className="flex flex-col rounded-2xl border p-6 border-gray-200 bg-gray-50">
+              <span className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Chain / Group</span>
+              <h3 className="mb-1 text-lg font-bold text-[#0E1F3E]">Multi-facility</h3>
+              <p className="mb-1 text-sm font-medium text-[#0D7377]">Custom Enterprise</p>
+              <p className="mb-4 text-xs text-gray-500">Contact us</p>
+              <ul className="flex-1 space-y-2">
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Multi-branch dashboard
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Centralised billing & reporting
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Custom domain white label
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Dedicated account manager
+                </li>
+              </ul>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="mt-6 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition border border-slate-700 cursor-pointer"
+                className="mt-6 rounded-lg px-4 py-2 text-center text-sm font-semibold transition border border-gray-300 bg-white text-[#0E1F3E] hover:border-[#0D7377] hover:text-[#0D7377] cursor-pointer"
               >
-                Contact Sales →
+                Contact us
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. INTERACTIVE ROI CALCULATOR */}
-      <section id="roi-calculator" className="py-20 bg-[#080E1A]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">ROI Calculator</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              How Much Could Your Hospital Save?
-            </h2>
-            <p className="text-base text-slate-400 mt-3">
-              Most HMS providers charge ₹499–₹999 per staff user per month. See how Anan HMS flat pricing saves lakhs.
-            </p>
-          </div>
+      {/* 7. FEATURE DEEP DIVES ACCORDION SECTION */}
+      <section className="bg-gray-50 py-20">
+        <div className="mx-auto max-w-4xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            All Modules
+          </p>
+          <h2 className="mb-4 text-center text-3xl font-bold text-[#0E1F3E]">
+            Feature Deep Dives
+          </h2>
+          <p className="mb-10 text-center text-gray-500">
+            Every module included in Hospital Pro and Enterprise — expand any to see what&#39;s inside.
+          </p>
 
-          <div className="mt-12 rounded-3xl bg-slate-900/90 border border-teal-500/30 p-8 sm:p-10 shadow-2xl">
-            <div className="grid md:grid-cols-12 gap-8 items-center">
-              {/* Sliders */}
-              <div className="md:col-span-7 space-y-7">
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm font-bold text-white">Number of Doctors</label>
-                    <span className="text-base font-extrabold text-teal-400">{roiDoctors} Doctors</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="100"
-                    value={roiDoctors}
-                    onChange={(e) => setRoiDoctors(Number(e.target.value))}
-                    className="w-full accent-teal-400 h-2 bg-slate-800 rounded-lg cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[11px] text-slate-500 mt-1">
-                    <span>1 Doctor</span>
-                    <span>100 Doctors</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm font-bold text-white">
-                      Support Staff (Nurses, Billing, Lab, Pharmacy)
-                    </label>
-                    <span className="text-base font-extrabold text-teal-400">{roiStaff} Staff</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="200"
-                    value={roiStaff}
-                    onChange={(e) => setRoiStaff(Number(e.target.value))}
-                    className="w-full accent-teal-400 h-2 bg-slate-800 rounded-lg cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[11px] text-slate-500 mt-1">
-                    <span>1 Staff</span>
-                    <span>200 Staff</span>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 text-xs text-slate-300">
-                  <p>
-                    Total Users: <strong className="text-white">{totalUsers} logins</strong> • Industry benchmark assumed:{" "}
-                    <strong>₹499/user/month</strong>.
-                  </p>
-                </div>
-              </div>
-
-              {/* Live Cost Output Comparison */}
-              <div className="md:col-span-5 space-y-4">
-                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20">
-                  <p className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">Per-User HMS Competitor</p>
-                  <p className="text-2xl font-black text-rose-400 mt-1">
-                    ₹ {competitorMonthlyCost.toLocaleString("en-IN")}
-                    <span className="text-xs font-normal text-rose-300/80">/mo</span>
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30 ring-2 ring-teal-500/30">
-                  <p className="text-[11px] font-bold text-teal-300 uppercase tracking-wider">Anan HMS Hospital Pro</p>
-                  <p className="text-2xl font-black text-teal-400 mt-1">
-                    ₹ 7,999<span className="text-xs font-normal text-teal-300/80">/mo flat</span>
-                  </p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Unlimited staff logins & all modules</p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                  <p className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Your Hospital Saves</p>
-                  <p className="text-2xl font-black text-emerald-400 mt-1">
-                    ₹ {monthlySavings.toLocaleString("en-IN")}
-                    <span className="text-xs font-normal text-emerald-300/80">/mo</span>
-                  </p>
-                  <p className="text-xs font-extrabold text-emerald-300 mt-1">
-                    ₹ {annualSavings.toLocaleString("en-IN")} per year
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. HOW IT WORKS (3 Simple Steps) */}
-      <section className="py-20 bg-[#0E1F3E]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">Implementation</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">Live in Three Steps</h2>
-            <p className="text-base text-slate-300 mt-3">
-              We eliminate traditional software implementation headaches.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-3 gap-8 mt-12">
-            <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 text-center relative">
-              <div className="w-12 h-12 rounded-full bg-teal-500 text-slate-950 font-black text-lg mx-auto flex items-center justify-center mb-4">
-                1
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Register & Scope</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Provide your hospital bed count, clinical specialties, and department list.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 text-center relative">
-              <div className="w-12 h-12 rounded-full bg-teal-500 text-slate-950 font-black text-lg mx-auto flex items-center justify-center mb-4">
-                2
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Configure & Train</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Our team sets up wards, user roles, pricing catalogs, and trains your staff in 48 hours.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 text-center relative">
-              <div className="w-12 h-12 rounded-full bg-teal-500 text-slate-950 font-black text-lg mx-auto flex items-center justify-center mb-4">
-                3
-              </div>
-              <h3 className="text-lg font-bold text-white mb-2">Go Live with 24/7 SLA</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Your entire team goes paperless with dedicated WhatsApp and phone support on standby.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 9. CASE STUDY SECTION */}
-      <section className="py-20 bg-[#080E1A]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-slate-900 border border-slate-800 overflow-hidden shadow-2xl">
-            <div className="grid lg:grid-cols-12">
-              <div className="lg:col-span-6 p-8 sm:p-12 bg-gradient-to-br from-[#0E1F3E] to-[#0A1428] text-white space-y-5">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-                  Multispecialty Hospital • Gujarat
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black">
-                  How a 120-Bed Hospital in Gujarat Went Paperless in 2 Days
-                </h3>
-                <div className="space-y-3 text-sm text-slate-300 leading-relaxed">
-                  <p>
-                    <strong>The Situation:</strong> A 120-bed hospital was struggling with lost paper files between OPD
-                    and nursing stations. Billing reconciliation required 3 to 4 hours every evening.
-                  </p>
-                  <p>
-                    <strong>The Switch:</strong> They transitioned to Anan HMS Hospital Pro. OPD, IPD, Operation Theatre,
-                    laboratory, and billing went live in 48 hours. 48 staff members were onboarded smoothly without IT staff.
-                  </p>
-                </div>
-              </div>
-
-              <div className="lg:col-span-6 p-8 sm:p-12 bg-slate-900/90 flex flex-col justify-between space-y-6">
-                <div>
-                  <h4 className="text-lg font-bold text-white mb-6">Quantifiable Results:</h4>
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0">
-                        <TrendingDown className="w-6 h-6 text-teal-400" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-black text-white">60%</p>
-                        <p className="text-xs text-slate-400">Reduction in billing errors & reconciliation time</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0">
-                        <Clock className="w-6 h-6 text-teal-400" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-black text-white">2 Days</p>
-                        <p className="text-xs text-slate-400">Total time to complete paperless go-live</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0">
-                        <Users className="w-6 h-6 text-teal-400" />
-                      </div>
-                      <div>
-                        <p className="text-2xl font-black text-white">48 Staff</p>
-                        <p className="text-xs text-slate-400">Onboarded seamlessly on day one</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <blockquote className="p-4 rounded-xl bg-slate-800/60 border-l-4 border-teal-400 text-xs sm:text-sm italic text-slate-300">
-                  “We were worried about the transition disrupting patient care. It took two days.
-                  Every department was operating in sync before the weekend.”
-                  <footer className="text-teal-400 font-bold not-italic mt-2">
-                    — Medical Director, 120-Bed Hospital, Gujarat
-                  </footer>
-                </blockquote>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 10. TESTIMONIALS */}
-      <section className="py-20 bg-[#0E1F3E]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-xs font-bold uppercase tracking-wider text-teal-400">Testimonials</p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">What Healthcare Leaders Say</h2>
-
-          <div className="mt-10 p-8 rounded-3xl bg-slate-900/90 border border-slate-700/80 text-center shadow-xl">
-            <div className="flex justify-center gap-1 text-amber-400 mb-4">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-5 h-5 fill-amber-400 text-amber-400" />
-              ))}
-            </div>
-            <p className="text-lg sm:text-xl text-slate-200 italic leading-relaxed">
-              “Discharge billing time dropped noticeably after we moved to Anan HMS. OPD, IPD, laboratory, and pharmacy
-              finally communicate seamlessly. The flat pricing without user fees saved our hospital over ₹1.5 Lakhs in year one.”
-            </p>
-            <div className="mt-6">
-              <p className="text-base font-bold text-white">Dr. Anjali Mehta</p>
-              <p className="text-xs text-teal-400">Medical Director, City Care Multi-Specialty Hospital</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 11. COVERAGE ACROSS INDIAN CITIES */}
-      <section className="py-16 bg-[#080E1A] border-y border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">Pan-India Support</p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-2">
-              Hospital Software Across India
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-2">
-              Trusted by hospitals and clinics across major healthcare corridors.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-8">
+          <div className="space-y-3">
             {[
-              { city: "Ahmedabad", state: "Gujarat" },
-              { city: "Mumbai", state: "Maharashtra" },
-              { city: "Delhi NCR", state: "Delhi" },
-              { city: "Surat", state: "Gujarat" },
-              { city: "Bengaluru", state: "Karnataka" },
-              { city: "Chennai", state: "Tamil Nadu" },
-              { city: "Hyderabad", state: "Telangana" },
-              { city: "Pune", state: "Maharashtra" },
-              { city: "Rajkot", state: "Gujarat" },
-              { city: "Kolkata", state: "West Bengal" },
-            ].map((loc, idx) => (
-              <div
-                key={idx}
-                className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center hover:border-teal-500/40 transition"
-              >
-                <p className="text-xs font-bold text-white">{loc.city}</p>
-                <p className="text-[10px] text-slate-400">{loc.state}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 12. HEAD-TO-HEAD COMPARISON TABLE */}
-      <section id="compare" className="py-20 bg-[#0E1F3E]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">How We Compare</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              Anan HMS vs Legacy Alternatives
-            </h2>
-            <p className="text-base text-slate-300 mt-3">
-              Clear side-by-side comparison across typical Indian hospital solutions.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto rounded-2xl border border-slate-700/80 bg-slate-900/90 shadow-2xl mt-10">
-            <table className="w-full min-w-[680px] text-xs sm:text-sm">
-              <thead>
-                <tr className="border-b border-slate-800">
-                  <th className="py-4 pl-6 pr-4 text-left font-bold text-slate-400 uppercase tracking-wider">
-                    Feature / Capability
-                  </th>
-                  <th className="py-4 px-4 text-center font-black bg-teal-500/20 text-teal-300 border-x border-teal-500/30">
-                    Anan HMS
-                    <span className="block text-[10px] font-normal text-teal-400">from ₹4,999/mo flat</span>
-                  </th>
-                  <th className="py-4 px-4 text-center font-bold text-slate-400">
-                    Adrine
-                    <span className="block text-[10px] font-normal text-slate-500">Legacy Server</span>
-                  </th>
-                  <th className="py-4 px-4 text-center font-bold text-slate-400">
-                    OneCare
-                    <span className="block text-[10px] font-normal text-slate-500">Per User Pricing</span>
-                  </th>
-                  <th className="py-4 px-4 text-center font-bold text-slate-400">
-                    Insta HMS
-                    <span className="block text-[10px] font-normal text-slate-500">Enterprise Add-ons</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800">
-                <tr>
-                  <td className="py-3 pl-6 pr-4 font-semibold text-white">Pricing Structure</td>
-                  <td className="py-3 px-4 text-center font-bold text-teal-300 bg-teal-500/10 border-x border-teal-500/30">
-                    Flat per facility
-                  </td>
-                  <td className="py-3 px-4 text-center text-slate-400">High license fee</td>
-                  <td className="py-3 px-4 text-center text-slate-400">Per user charges</td>
-                  <td className="py-3 px-4 text-center text-slate-400">Per user charges</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pl-6 pr-4 font-semibold text-white">Standalone Lab LIS Included</td>
-                  <td className="py-3 px-4 text-center bg-teal-500/10 border-x border-teal-500/30">
-                    <Check className="w-5 h-5 text-emerald-400 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 pl-6 pr-4 font-semibold text-white">Radiology RIS & PACS Ready</td>
-                  <td className="py-3 px-4 text-center bg-teal-500/10 border-x border-teal-500/30">
-                    <Check className="w-5 h-5 text-emerald-400 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <Check className="w-5 h-5 text-emerald-400 mx-auto" />
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 pl-6 pr-4 font-semibold text-white">Per-User Extra Fees</td>
-                  <td className="py-3 px-4 text-center font-bold text-emerald-400 bg-teal-500/10 border-x border-teal-500/30">
-                    NONE (Unlimited)
-                  </td>
-                  <td className="py-3 px-4 text-center text-rose-400">Extra per PC</td>
-                  <td className="py-3 px-4 text-center text-rose-400">₹499/user</td>
-                  <td className="py-3 px-4 text-center text-rose-400">₹699/user</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pl-6 pr-4 font-semibold text-white">Razorpay & UPI Built In</td>
-                  <td className="py-3 px-4 text-center font-bold text-teal-300 bg-teal-500/10 border-x border-teal-500/30">
-                    Native (No setup)
-                  </td>
-                  <td className="py-3 px-4 text-center text-slate-400">Third-party EDC</td>
-                  <td className="py-3 px-4 text-center text-slate-400">Plugin required</td>
-                  <td className="py-3 px-4 text-center text-slate-400">Yes</td>
-                </tr>
-                <tr>
-                  <td className="py-3 pl-6 pr-4 font-semibold text-white">Offline Resilience</td>
-                  <td className="py-3 px-4 text-center font-bold text-teal-300 bg-teal-500/10 border-x border-teal-500/30">
-                    7-Day JWT Cache
-                  </td>
-                  <td className="py-3 px-4 text-center text-slate-400">Local DB only</td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-3 pl-6 pr-4 font-semibold text-white">ABDM M1, M2, M3 Certified</td>
-                  <td className="py-3 px-4 text-center bg-teal-500/10 border-x border-teal-500/30">
-                    <Check className="w-5 h-5 text-emerald-400 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <X className="w-5 h-5 text-rose-500 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <Check className="w-5 h-5 text-emerald-400 mx-auto" />
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <Check className="w-5 h-5 text-emerald-400 mx-auto" />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* 13. FREQUENTLY ASKED QUESTIONS (FAQ) */}
-      <section id="faqs" className="py-20 bg-[#080E1A]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-400">Clear Answers</p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-2">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-base text-slate-400 mt-3">
-              Everything you need to know about switching your hospital to Anan HMS.
-            </p>
-          </div>
-
-          <div className="mt-10 space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openFaqIndex === idx;
+              {
+                title: "EMR & Prescriptions",
+                sub: "Digital patient records, clinical notes, and prescriptions linked to OPD visits.",
+                body: "Includes diagnosis codes, drug interactions, vital trends, patient history timelines, and automated SMS/WhatsApp digital prescription dispatch.",
+              },
+              {
+                title: "Operation Theatre",
+                sub: "OT scheduling, surgical case management, and anaesthesia records.",
+                body: "Manage operating room allocation, anaesthetist clearances (PAC), sterile pack tracking, implant lot tracing, and post-operative vitals.",
+              },
+              {
+                title: "Pharmacy",
+                sub: "Dispensing, stock control, and batch/expiry management.",
+                body: "Real-time stock deduction directly from doctor orders, purchase order processing, supplier master records, and narcotic register tracking.",
+              },
+              {
+                title: "Inventory Management",
+                sub: "Central store, department sub-stores, and purchase order workflow.",
+                body: "Requisition workflows from wards, ICU, and emergency departments with minimum reorder level warnings and supplier invoice validation.",
+              },
+              {
+                title: "Patient Mobile App",
+                sub: "Flutter iOS & Android app under your hospital's brand.",
+                body: "Self-booking appointments, viewing diagnostic lab results, downloading prescriptions, payment receipts, and ABHA digital card linking.",
+              },
+              {
+                title: "Reports & Analytics",
+                sub: "Revenue, OPD/IPD statistics, department performance, and daily collections.",
+                body: "Comprehensive visual reports on bed turnover rates, doctor revenue generation, average length of stay (ALOS), and cashier closing registers.",
+              },
+              {
+                title: "White Label",
+                sub: "Run Anan HMS under your hospital's own brand name and domain.",
+                body: "Custom domain mapping, branded invoice letterheads, customized staff login screens, and branded patient communications.",
+              },
+            ].map((feature, idx) => {
+              const isOpen = openFeatureIndex === idx;
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden transition-colors"
+                  className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
                 >
                   <button
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-white hover:text-teal-300 transition cursor-pointer"
+                    onClick={() => setOpenFeatureIndex(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between px-6 py-4 text-left cursor-pointer"
                   >
-                    <span>{item.q}</span>
+                    <div>
+                      <span className="font-semibold text-[#0E1F3E]">{feature.title}</span>
+                      <span className="ml-3 text-sm text-gray-500 hidden sm:inline">{feature.sub}</span>
+                    </div>
                     <ChevronDown
-                      className={`w-5 h-5 text-teal-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
+                      className={`h-5 w-5 shrink-0 text-gray-400 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-[#0D7377]" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60">
-                      {item.a}
+                    <div className="px-6 pb-4 pt-1 text-sm text-gray-600 border-t border-gray-100 leading-relaxed bg-gray-50/50">
+                      {feature.body}
                     </div>
                   )}
                 </div>
@@ -1845,84 +1228,797 @@ export default function HospitalManagementSoftwarePage() {
         </div>
       </section>
 
-      {/* 14. BOTTOM CALL TO ACTION (CTA) BANNER */}
-      <section className="py-20 bg-gradient-to-r from-teal-900 via-[#0E1F3E] to-[#0A1428] text-center border-t border-teal-500/30 relative">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-teal-400/20 text-teal-300 border border-teal-400/30 uppercase tracking-wider">
-            Ready to Modernize Your Hospital?
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-            Switch to Anan HMS in 48 Hours
+      {/* 8. INTEGRATIONS BADGES SECTION */}
+      <section className="bg-white py-16">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            Integrations
+          </p>
+          <h2 className="mb-3 text-center text-2xl font-bold text-[#0E1F3E]">
+            Connects With What You Already Use
           </h2>
-          <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto">
-            Experience why hospitals across India trust our flat pricing, zero per-user fees, and complete clinical integration.
+          <p className="mb-10 text-center text-sm text-gray-500">
+            No third-party middleware. Payments, imaging, accounting, and patient comms are built in or API-ready.
           </p>
 
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="px-8 py-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-base shadow-xl shadow-orange-500/25 transition-all transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer"
-            >
-              <span>Book Free Live Demo</span>
-              <ArrowRight className="w-5 h-5" />
-            </button>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="flex flex-col items-center rounded-xl border px-4 py-5 text-center bg-blue-50 text-blue-700 border-blue-200">
+              <span className="text-sm font-bold">Razorpay</span>
+              <span className="mt-1 text-xs opacity-80">Payments built in</span>
+            </div>
+            <div className="flex flex-col items-center rounded-xl border px-4 py-5 text-center bg-emerald-50 text-emerald-700 border-emerald-200">
+              <span className="text-sm font-bold">ABDM</span>
+              <span className="mt-1 text-xs opacity-80">ABDM ready</span>
+            </div>
+            <div className="flex flex-col items-center rounded-xl border px-4 py-5 text-center bg-green-50 text-green-700 border-green-200">
+              <span className="text-sm font-bold">WhatsApp</span>
+              <span className="mt-1 text-xs opacity-80">Patient notifications</span>
+            </div>
+            <div className="flex flex-col items-center rounded-xl border px-4 py-5 text-center bg-purple-50 text-purple-700 border-purple-200">
+              <span className="text-sm font-bold">PACS</span>
+              <span className="mt-1 text-xs opacity-80">Radiology imaging</span>
+            </div>
+            <div className="flex flex-col items-center rounded-xl border px-4 py-5 text-center bg-orange-50 text-orange-700 border-orange-200">
+              <span className="text-sm font-bold">Tally / SAP</span>
+              <span className="mt-1 text-xs opacity-80">Accounting via API</span>
+            </div>
+            <div className="flex flex-col items-center rounded-xl border px-4 py-5 text-center bg-gray-50 text-gray-700 border-gray-200">
+              <span className="text-sm font-bold">iOS & Android</span>
+              <span className="mt-1 text-xs opacity-80">Flutter patient app</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <a
-              href="https://wa.me/917383543849?text=Hi%2C%20I'd%20like%20to%20know%20more%20about%20Anan%20HMS%20for%20my%20hospital."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-8 py-4 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-white font-bold text-base transition flex items-center gap-2"
-            >
-              <MessageCircle className="w-5 h-5 text-emerald-400" />
-              <span>Chat on WhatsApp</span>
-            </a>
+      {/* 9. CHOOSE THE PLAN THAT FITS (Detailed 3-Card Table with Orange CTAs) */}
+      <section className="bg-gray-50 py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-12 text-center">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+              Plans
+            </p>
+            <h2 className="text-3xl font-bold sm:text-4xl text-[#0E1F3E]">
+              Choose the Plan That Fits
+            </h2>
           </div>
 
-          <p className="text-xs text-slate-400 pt-2">
-            Instant email confirmation delivered securely via AWS SES • 30-day trial without obligation
+          <div className="grid gap-6 sm:grid-cols-3">
+            {/* Starter */}
+            <div className="flex flex-col rounded-2xl border p-6 shadow-sm border-gray-200 bg-white">
+              <h3 className="text-lg font-semibold text-[#0E1F3E]">Hospital Starter</h3>
+              <p className="mt-2">
+                <span className="text-3xl font-bold text-gray-900">Rs.4,999</span>
+                <span className="text-sm text-gray-500">/mo</span>
+              </p>
+              <p className="text-sm text-purple-600 font-medium">$99/mo in USD</p>
+              <ul className="mt-6 flex-1 space-y-3">
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  OPD, Appointments & Patient Records
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  IPD — Beds, Wards, Rooms, Admissions
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  EMR & Billing & GST Invoicing
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  168+ Role-Based Permissions
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Unlimited Staff Users
+                </li>
+              </ul>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition border border-[#0D7377] text-[#0D7377] hover:bg-[#E6F7F7] px-6 py-3 text-base mt-6 w-full cursor-pointer"
+              >
+                Start Free Trial
+              </button>
+              <p className="mt-2 text-center text-xs text-gray-400">30-day free trial · No credit card</p>
+            </div>
+
+            {/* Hospital Pro (Featured) */}
+            <div className="flex flex-col rounded-2xl border p-6 shadow-sm border-[#0D7377] bg-white ring-2 ring-[#0D7377]">
+              <span className="mb-3 inline-block w-fit rounded-full bg-[#E6F7F7] px-3 py-1 text-xs font-bold text-[#0D7377]">
+                Most Popular
+              </span>
+              <h3 className="text-lg font-semibold text-[#0E1F3E]">Hospital Pro</h3>
+              <p className="mt-2">
+                <span className="text-3xl font-bold text-gray-900">Rs.7,999</span>
+                <span className="text-sm text-gray-500">/mo</span>
+              </p>
+              <p className="text-sm text-purple-600 font-medium">$199/mo in USD</p>
+              <ul className="mt-6 flex-1 space-y-3">
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Everything in Starter
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Laboratory LIS (Orders, Specimens, Reports)
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Radiology RIS (PACS-ready)
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Operation Theatre & Pharmacy Module
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Inventory Management
+                </li>
+              </ul>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-lg font-bold transition bg-[#F39C12] text-white hover:bg-[#e67e22] px-6 py-3 text-base mt-6 w-full cursor-pointer shadow-sm"
+              >
+                Start Free Trial
+              </button>
+              <p className="mt-2 text-center text-xs text-gray-400">30-day free trial · No credit card</p>
+            </div>
+
+            {/* Enterprise */}
+            <div className="flex flex-col rounded-2xl border p-6 shadow-sm border-gray-200 bg-white">
+              <h3 className="text-lg font-semibold text-[#0E1F3E]">Hospital Enterprise</h3>
+              <p className="mt-2">
+                <span className="text-3xl font-bold text-gray-900">Rs.12,999</span>
+                <span className="text-sm text-gray-500">/mo</span>
+              </p>
+              <p className="text-sm text-purple-600 font-medium">$349/mo in USD</p>
+              <ul className="mt-6 flex-1 space-y-3">
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Everything in Pro
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Patient Mobile App — Included
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  White Label Basic + Premium
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  REST API Access
+                </li>
+                <li className="flex items-start gap-2 text-sm text-gray-900">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  Advanced Reports & Priority Support
+                </li>
+              </ul>
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition border border-[#0D7377] text-[#0D7377] hover:bg-[#E6F7F7] px-6 py-3 text-base mt-6 w-full cursor-pointer"
+              >
+                Start Free Trial
+              </button>
+              <p className="mt-2 text-center text-xs text-gray-400">30-day free trial · No credit card</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. INTERACTIVE ROI CALCULATOR (Soft Mint Background #E6F7F7) */}
+      <section id="calculator" className="bg-[#E6F7F7] py-20">
+        <div className="mx-auto max-w-4xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            ROI Calculator
+          </p>
+          <h2 className="mb-3 text-center text-3xl font-bold text-[#0E1F3E]">
+            How Much Could You Save?
+          </h2>
+          <p className="mb-10 text-center text-gray-600">
+            Most per-user HMS charge Rs.499–999 per user per month. See how Anan HMS&#39;s flat rate compares.
+          </p>
+
+          <div className="rounded-2xl border border-[#0D7377]/20 bg-white p-8 shadow-sm">
+            <div className="grid gap-8 sm:grid-cols-2">
+              <div className="space-y-6">
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#0E1F3E]">
+                    Number of Doctors: <span className="text-[#0D7377]">{calcDoctors}</span>
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="100"
+                    value={calcDoctors}
+                    onChange={(e) => setCalcDoctors(Number(e.target.value))}
+                    className="w-full accent-[#0D7377]"
+                  />
+                  <div className="mt-1 flex justify-between text-xs text-gray-400">
+                    <span>1</span>
+                    <span>100</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#0E1F3E]">
+                    Other Staff (nurses, billing, admin):{" "}
+                    <span className="text-[#0D7377]">{calcStaff}</span>
+                  </label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="200"
+                    value={calcStaff}
+                    onChange={(e) => setCalcStaff(Number(e.target.value))}
+                    className="w-full accent-[#0D7377]"
+                  />
+                  <div className="mt-1 flex justify-between text-xs text-gray-400">
+                    <span>1</span>
+                    <span>200</span>
+                  </div>
+                </div>
+
+                <p className="text-sm text-gray-500">
+                  Total users: {totalUsers} · Competitor rate assumed: Rs.499/user/mo
+                </p>
+              </div>
+
+              <div className="flex flex-col justify-center gap-4">
+                <div className="rounded-xl bg-red-50 px-5 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-red-500">
+                    Per-user HMS (competitor)
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-red-500">
+                    Rs. {competitorMonthlyCost.toLocaleString("en-IN")}
+                    <span className="text-sm font-normal">/mo</span>
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#E6F7F7] px-5 py-4 ring-2 ring-[#0D7377]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#0D7377]">
+                    Anan HMS Hospital Pro
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-[#0D7377]">
+                    Rs. 7,999<span className="text-sm font-normal">/mo</span>
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#0D7377]/80">Unlimited users · All modules</p>
+                </div>
+
+                <div className="rounded-xl bg-emerald-50 px-5 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
+                    You save
+                  </p>
+                  <p className="mt-1 text-2xl font-bold text-emerald-600">
+                    Rs. {monthlySavings.toLocaleString("en-IN")}
+                    <span className="text-sm font-normal">/mo</span>
+                  </p>
+                  <p className="mt-0.5 text-xs text-emerald-700 font-semibold">
+                    Rs. {annualSavings.toLocaleString("en-IN")} per year
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-4 text-center text-xs text-gray-500">
+            Estimate only. Competitor pricing varies. Anan HMS Hospital Pro at Rs.7,999/mo flat — no per-user fees.
           </p>
         </div>
       </section>
 
-      {/* 15. INTERACTIVE LIVE DEMO BOOKING MODAL */}
+      {/* 11. HOW IT WORKS (3 Simple Circles) */}
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <div className="mb-12 text-center">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+              How It Works
+            </p>
+            <h2 className="text-3xl font-bold sm:text-4xl text-[#0E1F3E]">
+              Live in Three Steps
+            </h2>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-3">
+            <div className="relative text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0D7377] text-xl font-bold text-white shadow-md">
+                1
+              </div>
+              <h3 className="mt-4 text-lg font-semibold text-[#0E1F3E]">Register</h3>
+              <p className="mt-2 text-sm text-gray-500">
+                Sign up and tell us your hospital size and departments.
+              </p>
+            </div>
+
+            <div className="relative text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0D7377] text-xl font-bold text-white shadow-md">
+                2
+              </div>
+              <h3 className="mt-4 text-lg font-semibold text-[#0E1F3E]">Configure</h3>
+              <p className="mt-2 text-sm text-gray-500">
+                We set up wards, roles, and billing rules for your hospital.
+              </p>
+            </div>
+
+            <div className="relative text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0D7377] text-xl font-bold text-white shadow-md">
+                3
+              </div>
+              <h3 className="mt-4 text-lg font-semibold text-[#0E1F3E]">Go Live</h3>
+              <p className="mt-2 text-sm text-gray-500">
+                Your team starts on Anan HMS, with onboarding support included.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. CASE STUDY SECTION (Split Card: Navy Left / Mint Right) */}
+      <section className="bg-gray-50 py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            Case Study
+          </p>
+          <h2 className="mb-12 text-center text-3xl font-bold text-[#0E1F3E]">
+            How a 120-Bed Hospital in Gujarat Went Paperless in 2 Days
+          </h2>
+
+          <div className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm">
+            <div className="grid sm:grid-cols-2">
+              <div className="bg-[#0E1F3E] p-8 text-white">
+                <span className="mb-4 inline-block rounded-full bg-[#0D7377]/30 px-3 py-1 text-xs font-semibold text-[#7DD3D5]">
+                  Multispecialty Hospital · Gujarat
+                </span>
+                <h3 className="mb-4 text-xl font-bold">The Situation</h3>
+                <p className="mb-4 text-sm leading-relaxed text-white/80">
+                  A 120-bed multispecialty hospital was running OPD on paper registers, billing on a desktop
+                  accounting tool, and lab on a separate standalone system. Billing staff spent 3–4 hours daily
+                  reconciling across systems.
+                </p>
+                <h3 className="mb-4 text-xl font-bold">The Switch</h3>
+                <p className="text-sm leading-relaxed text-white/80">
+                  They moved to Anan HMS Hospital Pro. OPD, IPD, billing, lab, and pharmacy went live in 2 days. 48
+                  staff — doctors, nurses, billing operators, and front desk — were onboarded the same week with no IT team.
+                </p>
+              </div>
+
+              <div className="flex flex-col justify-between bg-[#E6F7F7] p-8">
+                <div>
+                  <h3 className="mb-6 text-xl font-bold text-[#0E1F3E]">Results</h3>
+                  <div className="space-y-5">
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm text-[#0D7377]">
+                        <TrendingDown className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-[#0E1F3E]">60%</p>
+                        <p className="text-sm text-gray-600">Reduction in billing errors</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm text-[#0D7377]">
+                        <Clock className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-[#0E1F3E]">2 days</p>
+                        <p className="text-sm text-gray-600">Time to go live</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm text-[#0D7377]">
+                        <Users className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-[#0E1F3E]">48</p>
+                        <p className="text-sm text-gray-600">Staff onboarded on day one</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <blockquote className="mt-8 border-l-4 border-[#0D7377] pl-4">
+                    <p className="text-sm italic text-gray-700">
+                      “We were worried about the switch taking weeks. It took two days. Every department was live
+                      before the weekend.”
+                    </p>
+                    <footer className="mt-2 text-xs font-semibold text-[#0D7377]">
+                      — Medical Director, 120-bed Hospital, Gujarat
+                    </footer>
+                  </blockquote>
+
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="mt-6 inline-block rounded-lg bg-[#0D7377] px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#095255] cursor-pointer"
+                  >
+                    See a Live Demo →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 13. TESTIMONIALS SECTION */}
+      <section className="bg-white py-20">
+        <div className="mx-auto max-w-3xl px-6">
+          <div className="mb-12 text-center">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+              Testimonials
+            </p>
+            <h2 className="text-3xl font-bold sm:text-4xl text-[#0E1F3E]">
+              What Our Clients Say
+            </h2>
+          </div>
+
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-8 text-center shadow-sm">
+            <p className="text-lg text-gray-900 italic">
+              “Billing time dropped noticeably after we moved to Anan HMS. OPD, IPD, and pharmacy finally talk to each other.”
+            </p>
+            <p className="mt-4 font-semibold text-[#0E1F3E]">Dr. Anjali Mehta</p>
+            <p className="text-sm text-gray-500">Medical Director, City Care Hospital</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 14. LOCATIONS SECTION */}
+      <section className="bg-gray-50 py-16">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="mb-2 text-center text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            Locations
+          </p>
+          <h2 className="mb-3 text-center text-2xl font-bold text-[#0E1F3E]">
+            Hospital Management Software Across India
+          </h2>
+          <p className="mb-8 text-center text-sm text-gray-500">
+            Anan HMS is used by hospitals and clinics in major cities across India.
+          </p>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              { city: "Ahmedabad", state: "Gujarat" },
+              { city: "Mumbai", state: "Maharashtra" },
+              { city: "Delhi", state: "Delhi NCR" },
+              { city: "Surat", state: "Gujarat" },
+              { city: "Bengaluru", state: "Karnataka" },
+              { city: "Chennai", state: "Tamil Nadu" },
+              { city: "Hyderabad", state: "Telangana" },
+              { city: "Pune", state: "Maharashtra" },
+              { city: "Rajkot", state: "Gujarat" },
+              { city: "Kolkata", state: "West Bengal" },
+            ].map((loc, i) => (
+              <div key={i} className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-center shadow-xs">
+                <p className="text-sm font-semibold text-[#0E1F3E]">{loc.city}</p>
+                <p className="text-xs text-gray-400">{loc.state}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 15. COMPARISON TABLE */}
+      <section id="comparison" className="bg-white py-20">
+        <div className="mx-auto max-w-5xl px-6">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+            How We Compare
+          </p>
+          <h2 className="mb-2 text-2xl font-bold text-[#0E1F3E] sm:text-3xl">
+            Anan HMS vs Alternatives
+          </h2>
+          <p className="mb-8 text-gray-500">
+            Key differences across the most common alternatives in India.
+          </p>
+
+          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white shadow-sm">
+            <table className="w-full min-w-[600px] text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 bg-gray-50/50">
+                  <th className="py-4 pl-6 pr-4 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Feature
+                  </th>
+                  <th className="bg-[#E6F7F7] px-4 py-4 text-center text-xs font-bold uppercase tracking-wide text-[#0D7377]">
+                    Anan HMS
+                    <span className="block text-[11px] font-normal normal-case text-[#0D7377]">
+                      from Rs.7,999/mo
+                    </span>
+                  </th>
+                  <th className="px-4 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Adrine
+                    <span className="block text-[11px] font-normal normal-case text-gray-400">
+                      Rs.999/mo
+                    </span>
+                  </th>
+                  <th className="px-4 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    OneCare
+                    <span className="block text-[11px] font-normal normal-case text-gray-400">
+                      Rs.2,500/mo
+                    </span>
+                  </th>
+                  <th className="px-4 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    InstaHMS
+                    <span className="block text-[11px] font-normal normal-case text-gray-400">
+                      Rs.1,999/mo
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-white border-b border-gray-100">
+                  <td className="py-3.5 pl-6 pr-4 font-medium text-gray-900">Pricing Model</td>
+                  <td className="bg-[#E6F7F7]/50 px-4 py-3.5 text-center text-xs font-bold text-[#0D7377]">
+                    Flat per facility
+                  </td>
+                  <td className="px-4 py-3.5 text-center text-xs text-gray-600">Flat per facility</td>
+                  <td className="px-4 py-3.5 text-center text-xs text-gray-600">Per user</td>
+                  <td className="px-4 py-3.5 text-center text-xs text-gray-600">Per user</td>
+                </tr>
+                <tr className="bg-gray-50/60 border-b border-gray-100">
+                  <td className="py-3.5 pl-6 pr-4 font-medium text-gray-900">Standalone Lab Plan</td>
+                  <td className="bg-[#E6F7F7]/50 px-4 py-3.5 text-center">
+                    <Check className="mx-auto h-4 w-4 text-emerald-600" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                </tr>
+                <tr className="bg-white border-b border-gray-100">
+                  <td className="py-3.5 pl-6 pr-4 font-medium text-gray-900">Standalone Radiology Plan</td>
+                  <td className="bg-[#E6F7F7]/50 px-4 py-3.5 text-center">
+                    <Check className="mx-auto h-4 w-4 text-emerald-600" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                </tr>
+                <tr className="bg-gray-50/60 border-b border-gray-100">
+                  <td className="py-3.5 pl-6 pr-4 font-medium text-gray-900">Patient Mobile App</td>
+                  <td className="bg-[#E6F7F7]/50 px-4 py-3.5 text-center text-xs font-bold text-[#0D7377]">
+                    Flutter iOS + Android
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center text-xs text-gray-600">Web portal only</td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                </tr>
+                <tr className="bg-white border-b border-gray-100">
+                  <td className="py-3.5 pl-6 pr-4 font-medium text-gray-900">Per-User Fees</td>
+                  <td className="bg-[#E6F7F7]/50 px-4 py-3.5 text-center text-xs font-bold text-emerald-600">
+                    No extra fees
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <Check className="mx-auto h-4 w-4 text-emerald-600" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                </tr>
+                <tr className="bg-gray-50/60 border-b border-gray-100">
+                  <td className="py-3.5 pl-6 pr-4 font-medium text-gray-900">Razorpay Built In</td>
+                  <td className="bg-[#E6F7F7]/50 px-4 py-3.5 text-center text-xs font-bold text-[#0D7377]">
+                    Native — no setup
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center text-xs text-gray-600">Third-party plugin</td>
+                  <td className="px-4 py-3.5 text-center text-xs text-gray-600">Yes</td>
+                </tr>
+                <tr className="bg-white">
+                  <td className="py-3.5 pl-6 pr-4 font-medium text-gray-900">Offline / Self-Hosted</td>
+                  <td className="bg-[#E6F7F7]/50 px-4 py-3.5 text-center text-xs font-bold text-[#0D7377]">
+                    7-day JWT
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                  <td className="px-4 py-3.5 text-center">
+                    <X className="mx-auto h-4 w-4 text-red-400" />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* 16. FREQUENTLY ASKED QUESTIONS (FAQ) */}
+      <section id="faqs" className="bg-gray-50 py-20">
+        <div className="mx-auto max-w-3xl px-6">
+          <div className="mb-10 text-center">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-[#0D7377]">
+              FAQ
+            </p>
+            <h2 className="text-3xl font-bold text-[#0E1F3E]">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="divide-y divide-gray-200 rounded-2xl bg-white border border-gray-200 shadow-sm p-4">
+            {FAQ_ITEMS.map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div key={idx} className="py-3">
+                  <button
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between text-left text-base font-semibold text-gray-900 hover:text-[#0D7377] transition cursor-pointer"
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown
+                      className={`h-5 w-5 shrink-0 text-[#0D7377] transition-transform duration-200 ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="pt-3 text-sm text-gray-600 leading-relaxed">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 17. PRE-FOOTER CTA BANNER (Deep Teal #0D7377 with Orange Button) */}
+      <section className="bg-[#0D7377] py-20 text-center text-white">
+        <div className="mx-auto max-w-2xl px-6">
+          <h2 className="text-3xl font-bold sm:text-4xl">
+            Ready to Modernize Your Healthcare Facility?
+          </h2>
+          <p className="mt-4 text-lg text-white/80">
+            Join hospitals and clinics across India who run on Anan HMS.
+          </p>
+
+          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-lg font-bold transition-colors bg-[#F39C12] text-white hover:bg-[#e67e22] px-8 py-4 text-lg shadow-lg cursor-pointer"
+            >
+              Book Free Demo →
+            </button>
+            <a
+              href="https://wa.me/917383543849?text=Hi%2C%20I'd%20like%20to%20know%20more%20about%20Anan%20HMS%20for%20my%20hospital."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors border border-white/40 text-white hover:bg-white/10 px-8 py-4 text-lg"
+            >
+              <MessageCircle className="h-5 w-5" />
+              Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 18. CLEAN POSH FOOTER (Navy #0E1F3E) */}
+      <footer className="bg-[#0E1F3E] text-white">
+        <div className="mx-auto max-w-7xl px-6 py-16">
+          <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
+            <div>
+              <div className="flex items-center gap-2">
+                <HeartPulse className="h-6 w-6 text-[#7DD3D5]" />
+                <span className="text-xl font-bold">Anan HMS</span>
+              </div>
+              <p className="mt-3 text-sm text-white/70">
+                Cloud-based hospital management software for Indian healthcare.
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-white/50">Solutions</p>
+              <ul className="mt-4 space-y-2">
+                <li><Link href="/hospital-management-software" className="text-sm text-white/80 hover:text-[#F39C12]">Hospital HMS</Link></li>
+                <li><Link href="/" className="text-sm text-white/80 hover:text-[#F39C12]">Clinic Software</Link></li>
+                <li><Link href="/lab" className="text-sm text-white/80 hover:text-[#F39C12]">Lab Management</Link></li>
+                <li><Link href="/ipd" className="text-sm text-white/80 hover:text-[#F39C12]">IPD & Wards</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-white/50">Features</p>
+              <ul className="mt-4 space-y-2">
+                <li><a href="#modules" className="text-sm text-white/80 hover:text-[#F39C12]">OPD Management</a></li>
+                <li><a href="#modules" className="text-sm text-white/80 hover:text-[#F39C12]">IPD & Wards</a></li>
+                <li><a href="#modules" className="text-sm text-white/80 hover:text-[#F39C12]">Billing & GST</a></li>
+                <li><a href="#modules" className="text-sm text-white/80 hover:text-[#F39C12]">OT Scheduling</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-white/50">Company</p>
+              <ul className="mt-4 space-y-2">
+                <li><Link href="/about" className="text-sm text-white/80 hover:text-[#F39C12]">About Us</Link></li>
+                <li><a href="#pricing" className="text-sm text-white/80 hover:text-[#F39C12]">Pricing</a></li>
+                <li><a href="mailto:raunakagrahari15@gmail.com" className="text-sm text-white/80 hover:text-[#F39C12]">Contact</a></li>
+                <li><Link href="/portal" className="text-sm text-white/80 hover:text-[#F39C12]">Patient Portal</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wide text-white/50">Security</p>
+              <ul className="mt-4 space-y-2 text-xs text-white/70">
+                <li>ABDM M1/M2/M3 Ready</li>
+                <li>NABH Audit Trail</li>
+                <li>AWS Mumbai Tier-4</li>
+                <li>256-Bit SSL Encryption</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-12 border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-white/40">
+            <p>© {new Date().getFullYear()} Anan HMS. All rights reserved.</p>
+            <div className="flex gap-4 mt-2 sm:mt-0">
+              <Link href="/login" className="hover:text-white">Doctor Login</Link>
+              <Link href="/portal" className="hover:text-white">Patient Portal</Link>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* 19. DEMO BOOKING MODAL (Connected to AWS SES SMTP) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-[#0E1F3E] border border-teal-500/40 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-white border border-gray-200 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto">
             {/* Close Button */}
             <button
               onClick={resetForm}
-              className="absolute top-5 right-5 p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition cursor-pointer"
+              className="absolute top-5 right-5 p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-900 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {bookingSuccess ? (
-              <div className="text-center py-8 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center mx-auto text-emerald-400">
+              <div className="text-center py-6 space-y-4">
+                <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="text-2xl font-black text-white">Demo Scheduled Successfully!</h3>
-                <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                  Thank you, <strong>{formData.fullName}</strong>. A dedicated healthcare solution architect has received your
-                  request for <strong>{formData.hospitalName || "your hospital"}</strong>.
+                <h3 className="text-2xl font-bold text-[#0E1F3E]">Demo Scheduled!</h3>
+                <p className="text-sm text-gray-600 max-w-sm mx-auto leading-relaxed">
+                  Thank you, <strong>{formData.fullName}</strong>. A dedicated healthcare solution architect has
+                  received your request for <strong>{formData.hospitalName || "your hospital"}</strong>.
                 </p>
 
-                <div className="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30 text-xs text-teal-300 max-w-md mx-auto text-left space-y-1">
+                <div className="p-4 rounded-xl bg-[#E6F7F7] border border-[#0D7377]/30 text-xs text-[#0D7377] max-w-sm mx-auto text-left space-y-1">
                   <p>
                     📅 <strong>Preferred Slot:</strong> {formData.preferredDate} at {formData.preferredTime}
                   </p>
                   <p>
-                    ✉️ <strong>Confirmation Sent:</strong> Dispatched to {formData.email} and our solutions desk.
+                    ✉️ <strong>Confirmation Sent:</strong> Delivered to {formData.email} and our team via AWS SES.
                   </p>
                   <p>
-                    💬 <strong>Immediate Inquiries:</strong> WhatsApp us directly at +91 91738 35438.
+                    💬 <strong>WhatsApp Inquiries:</strong> +91 91738 35438
                   </p>
                 </div>
 
-                <div className="pt-4">
+                <div className="pt-2">
                   <button
                     onClick={resetForm}
-                    className="px-6 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition cursor-pointer"
+                    className="px-6 py-2.5 rounded-lg bg-[#0D7377] hover:bg-[#095255] text-white font-bold text-sm transition cursor-pointer"
                   >
                     Done
                   </button>
@@ -1931,199 +2027,189 @@ export default function HospitalManagementSoftwarePage() {
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-4">
                 <div>
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-teal-400/20 text-teal-300 border border-teal-400/30 uppercase tracking-wider">
-                    Instant Schedule
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F7F7] text-[#0D7377] uppercase tracking-wider">
+                    Book Free Demo
                   </span>
-                  <h3 className="text-2xl font-black text-white mt-2">
-                    Schedule Your Anan HMS Live Walkthrough
+                  <h3 className="text-2xl font-bold text-[#0E1F3E] mt-1.5">
+                    Schedule Anan HMS Walkthrough
                   </h3>
-                  <p className="text-xs text-slate-300 mt-1">
+                  <p className="text-xs text-gray-500 mt-1">
                     See live OPD, IPD, Operation Theatre, Lab LIS, and GST billing customized for your hospital.
                   </p>
                 </div>
 
                 {errorMessage && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center gap-2">
+                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
 
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Your Full Name *</label>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">Your Full Name *</label>
                     <input
                       type="text"
                       required
-                      placeholder="Dr. Rajesh Patel"
+                      placeholder="Dr. Eleanor Vance"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#0D7377] focus:bg-white"
                     />
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Work Email *</label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="doctor@apexcare.com"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#0D7377] focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Mobile / WhatsApp *</label>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#0D7377] focus:bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Hospital / Clinic Name</label>
+                      <input
+                        type="text"
+                        placeholder="Apex Multispecialty Hospital"
+                        value={formData.hospitalName}
+                        onChange={(e) => setFormData({ ...formData, hospitalName: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#0D7377] focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">City</label>
+                      <input
+                        type="text"
+                        placeholder="Ahmedabad"
+                        value={formData.city}
+                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#0D7377] focus:bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Bed Capacity</label>
+                      <select
+                        value={formData.bedsCount}
+                        onChange={(e) => setFormData({ ...formData, bedsCount: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 focus:outline-none focus:border-[#0D7377] focus:bg-white"
+                      >
+                        <option value="10 - 50 beds">10 - 50 beds</option>
+                        <option value="50 - 150 beds">50 - 150 beds</option>
+                        <option value="150+ beds">150+ beds</option>
+                        <option value="Hospital Chain / Group">Hospital Chain / Group</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Doctor Count</label>
+                      <select
+                        value={formData.doctorsCount}
+                        onChange={(e) => setFormData({ ...formData, doctorsCount: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-300 text-sm text-gray-900 focus:outline-none focus:border-[#0D7377] focus:bg-white"
+                      >
+                        <option value="1 - 5 Doctors">1 - 5 Doctors</option>
+                        <option value="6 - 15 Doctors">6 - 15 Doctors</option>
+                        <option value="16 - 30 Doctors">16 - 30 Doctors</option>
+                        <option value="30+ Doctors">30+ Doctors</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Preferred Date</label>
+                      <input
+                        type="date"
+                        value={formData.preferredDate}
+                        onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-gray-50 border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-[#0D7377]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Time Slot</label>
+                      <select
+                        value={formData.preferredTime}
+                        onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-gray-50 border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-[#0D7377]"
+                      >
+                        <option value="10:00 AM IST">10:00 AM IST</option>
+                        <option value="11:30 AM IST">11:30 AM IST</option>
+                        <option value="02:30 PM IST">02:30 PM IST</option>
+                        <option value="04:00 PM IST">04:00 PM IST</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Modules of Interest Multi-Select */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Email Address *</label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="director@apexcare.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400"
-                    />
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Interested Modules
+                    </label>
+                    <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto p-1.5 bg-gray-50 border border-gray-200 rounded-lg">
+                      {MODULE_OPTIONS.map((moduleName) => {
+                        const isSelected = formData.modules.includes(moduleName);
+                        return (
+                          <button
+                            key={moduleName}
+                            type="button"
+                            onClick={() => handleModuleToggle(moduleName)}
+                            className={`flex items-center gap-1.5 text-left px-2 py-1.5 rounded text-xs transition cursor-pointer ${
+                              isSelected
+                                ? "bg-[#0D7377] text-white font-medium shadow-xs"
+                                : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
+                            }`}
+                          >
+                            <span
+                              className={`w-3.5 h-3.5 shrink-0 rounded flex items-center justify-center text-[10px] ${
+                                isSelected
+                                  ? "bg-white text-[#0D7377] font-bold"
+                                  : "border border-gray-400"
+                              }`}
+                            >
+                              {isSelected ? "✓" : ""}
+                            </span>
+                            <span className="truncate">{moduleName}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Phone / WhatsApp Number *</label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="+91 98765 43210"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Hospital / Clinic Name</label>
-                    <input
-                      type="text"
-                      placeholder="Apex Multispecialty Hospital"
-                      value={formData.hospitalName}
-                      onChange={(e) => setFormData({ ...formData, hospitalName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">City</label>
-                    <input
-                      type="text"
-                      placeholder="Ahmedabad"
-                      value={formData.city}
-                      onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Bed Capacity</label>
-                    <select
-                      value={formData.bedsCount}
-                      onChange={(e) => setFormData({ ...formData, bedsCount: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-400"
-                    >
-                      <option value="10 - 50 beds">10 - 50 beds</option>
-                      <option value="50 - 150 beds">50 - 150 beds</option>
-                      <option value="150+ beds">150+ beds</option>
-                      <option value="Hospital Chain / Group">Hospital Chain / Group</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Doctor Count</label>
-                    <select
-                      value={formData.doctorsCount}
-                      onChange={(e) => setFormData({ ...formData, doctorsCount: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-400"
-                    >
-                      <option value="1 - 5 Doctors">1 - 5 Doctors</option>
-                      <option value="6 - 15 Doctors">6 - 15 Doctors</option>
-                      <option value="16 - 30 Doctors">16 - 30 Doctors</option>
-                      <option value="30+ Doctors">30+ Doctors</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Preferred Date</label>
-                    <input
-                      type="date"
-                      value={formData.preferredDate}
-                      onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">Preferred Time Slot</label>
-                    <select
-                      value={formData.preferredTime}
-                      onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-400"
-                    >
-                      <option value="10:00 AM IST">10:00 AM IST</option>
-                      <option value="11:30 AM IST">11:30 AM IST</option>
-                      <option value="02:30 PM IST">02:30 PM IST</option>
-                      <option value="04:00 PM IST">04:00 PM IST</option>
-                      <option value="06:00 PM IST">06:00 PM IST</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Modules of Interest Checkboxes */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                    Modules of Interest (Select all that apply)
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {MODULE_OPTIONS.map((mod, i) => {
-                      const isChecked = formData.modules.includes(mod);
-                      return (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => handleModuleToggle(mod)}
-                          className={`p-2 rounded-lg text-left text-[11px] font-semibold border transition flex items-center justify-between cursor-pointer ${
-                            isChecked
-                              ? "bg-teal-500/20 border-teal-400 text-teal-300"
-                              : "bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-300"
-                          }`}
-                        >
-                          <span className="truncate">{mod}</span>
-                          {isChecked && <Check className="w-3.5 h-3.5 text-teal-300 shrink-0 ml-1" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Special Requirements or Notes (Optional)
-                  </label>
-                  <textarea
-                    rows={2}
-                    placeholder="We currently use desktop software and need assistance migrating historical patient records..."
-                    value={formData.notes}
-                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-teal-400"
-                  />
                 </div>
 
                 <div className="pt-2">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-black text-sm shadow-xl shadow-orange-500/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3 rounded-lg bg-[#F39C12] hover:bg-[#e67e22] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         <span>Sending Request via AWS SES...</span>
                       </>
                     ) : (
-                      <>
-                        <span>Confirm & Schedule Free Demo</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
+                      <span>Schedule Live Demo →</span>
                     )}
                   </button>
                 </div>
@@ -2132,70 +2218,6 @@ export default function HospitalManagementSoftwarePage() {
           </div>
         </div>
       )}
-
-      {/* 16. FOOTER */}
-      <footer className="bg-[#060B14] text-slate-400 py-16 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
-            <div className="col-span-2 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <HeartPulse className="w-6 h-6 text-teal-400" />
-                <span className="text-xl font-black text-white">Anan HMS</span>
-              </div>
-              <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
-                Cloud-based Hospital Management Software for Indian Healthcare Facilities.
-                Zero per-user fees, NABH-ready audit trails, and ABDM M1/M2/M3 compliance.
-              </p>
-              <div className="flex items-center gap-4 text-xs text-slate-400">
-                <a href="mailto:raunakagrahari15@gmail.com" className="hover:text-teal-400 flex items-center gap-1">
-                  <Mail className="w-3.5 h-3.5" /> raunakagrahari15@gmail.com
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <p className="text-xs font-bold text-white uppercase tracking-wider mb-3">Solutions</p>
-              <ul className="space-y-2 text-xs">
-                <li><Link href="/hospital-management-software" className="hover:text-teal-400">Hospital HMS</Link></li>
-                <li><Link href="/" className="hover:text-teal-400">Clinic Management</Link></li>
-                <li><Link href="/lab" className="hover:text-teal-400">Laboratory LIS</Link></li>
-                <li><Link href="/ipd" className="hover:text-teal-400">IPD & Wards</Link></li>
-                <li><Link href="/billing" className="hover:text-teal-400">Billing & GST</Link></li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-xs font-bold text-white uppercase tracking-wider mb-3">Quick Navigation</p>
-              <ul className="space-y-2 text-xs">
-                <li><a href="#floorplan" className="hover:text-teal-400">Floor Plan</a></li>
-                <li><a href="#modules" className="hover:text-teal-400">Modules</a></li>
-                <li><a href="#pricing" className="hover:text-teal-400">Pricing Plans</a></li>
-                <li><a href="#roi-calculator" className="hover:text-teal-400">ROI Calculator</a></li>
-                <li><a href="#faqs" className="hover:text-teal-400">FAQs</a></li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-xs font-bold text-white uppercase tracking-wider mb-3">Security & Compliance</p>
-              <ul className="space-y-2 text-xs">
-                <li className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> ABDM M1/M2/M3</li>
-                <li className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> NABH Audit Trail</li>
-                <li className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> AWS Mumbai Tier-4</li>
-                <li className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> 256-bit AES Encryption</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-12 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-            <p>© {new Date().getFullYear()} Anan HMS. All rights reserved.</p>
-            <div className="flex gap-6">
-              <Link href="/login" className="hover:text-teal-400">Doctor Sign In</Link>
-              <Link href="/portal" className="hover:text-teal-400">Patient Portal</Link>
-              <Link href="/register" className="hover:text-teal-400">Create Account</Link>
-            </div>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
