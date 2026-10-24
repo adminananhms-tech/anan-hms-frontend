@@ -120,18 +120,54 @@ export default function RootHomePage() {
   );
   const waitTimeReduction = Math.min(52, Math.round(28 + calcDoctors * 1.5));
 
-  // Handle demo form submission
-  const handleDemoSubmit = (e: React.FormEvent) => {
+  // Demo form submission loading state
+  const [isDemoSubmitting, setIsDemoSubmitting] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
+
+  // Handle demo form submission via AWS SES SMTP
+  const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setDemoError(null);
     if (!demoForm.fullName || !demoForm.email || !demoForm.phone) {
       return;
     }
-    setDemoSubmitted(true);
+    try {
+      setIsDemoSubmitting(true);
+      const res = await fetch("/api/book-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: demoForm.fullName,
+          email: demoForm.email,
+          phone: demoForm.phone,
+          hospitalName: demoForm.facilityType,
+          facilityType: demoForm.facilityType,
+          doctorsCount: demoForm.doctorsCount,
+          modules: [demoForm.primaryModule],
+          bedsCount: demoForm.facilityType.includes("Hospital") ? "50 - 150 beds" : "10 - 50 beds",
+          city: "India",
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || "Failed to submit demo.");
+      }
+
+      setDemoSubmitted(true);
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : "Failed to schedule demo. Please try again.";
+      console.error("Homepage demo booking error:", err);
+      setDemoError(errMsg);
+    } finally {
+      setIsDemoSubmitting(false);
+    }
   };
 
   const resetDemoModal = () => {
     setIsDemoModalOpen(false);
     setDemoSubmitted(false);
+    setDemoError(null);
     setDemoForm({
       fullName: "",
       email: "",
@@ -168,7 +204,16 @@ export default function RootHomePage() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-8 text-sm font-semibold text-slate-300">
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-300">
+            <Link
+              href="/hospital-management-software"
+              className="text-amber-400 hover:text-amber-300 font-extrabold flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 transition-all hover:bg-amber-400/20"
+            >
+              <span>Hospital OS</span>
+              <span className="text-[10px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.2 rounded-full uppercase">
+                New
+              </span>
+            </Link>
             <a href="#solutions" className="hover:text-cyan-400 transition-colors flex items-center gap-1">
               Solutions
             </a>
@@ -1556,11 +1601,25 @@ export default function RootHomePage() {
                     </select>
                   </div>
 
+                  {demoError && (
+                    <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                      {demoError}
+                    </div>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 hover:to-teal-300 text-slate-950 font-black text-sm shadow-xl shadow-cyan-500/25 transition-all cursor-pointer mt-2"
+                    disabled={isDemoSubmitting}
+                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 hover:to-teal-300 text-slate-950 font-black text-sm shadow-xl shadow-cyan-500/25 transition-all cursor-pointer mt-2 disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    Confirm Demo Booking Request
+                    {isDemoSubmitting ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                        <span>Sending Request via AWS SES...</span>
+                      </>
+                    ) : (
+                      <span>Confirm Demo Booking Request</span>
+                    )}
                   </button>
                 </form>
               </>
