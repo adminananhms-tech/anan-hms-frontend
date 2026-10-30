@@ -195,10 +195,15 @@ export async function apiClient<T = any>(
           ? "password_expired"
           : "session_expired";
 
-        if (
-          !window.location.pathname.startsWith("/login") &&
-          !window.location.pathname.startsWith("/register")
-        ) {
+        const isPublicRoute =
+          window.location.pathname === "/" ||
+          window.location.pathname.startsWith("/hospital-management-software") ||
+          window.location.pathname.startsWith("/login") ||
+          window.location.pathname.startsWith("/register");
+
+        // WHY: Only redirect unauthenticated/expired sessions if they are on protected views.
+        // Public landing visitors on '/' should never be force-routed to login.
+        if (!isPublicRoute) {
           window.location.href = `/login?notice=${noticeCode}`;
         }
       }

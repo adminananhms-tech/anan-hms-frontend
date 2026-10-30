@@ -142,10 +142,10 @@ export default function LoginPage() {
       <div className="w-full max-w-md glass-card p-5 sm:p-8 space-y-7 z-10">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center space-y-3">
-          {/* WHY: Sleek Black Box Anan brand emblem representing the core identity */}
-          <div className="w-16 h-16 bg-[#0A0C10] border border-slate-700/80 rounded-2xl flex items-center justify-center shadow-xl shadow-cyan-950/30 transition-transform duration-200 hover:scale-105">
+          {/* WHY: Classic Light Blue Anan brand emblem representing the core healthcare identity */}
+          <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-blue-600 border border-sky-400/40 rounded-2xl flex items-center justify-center shadow-xl shadow-sky-500/20 transition-transform duration-200 hover:scale-105">
             <span className="text-white font-extrabold text-xl tracking-tight flex items-center select-none font-sans">
-              Anan<span className="text-cyan-400 text-2xl leading-none ml-0.5">•</span>
+              Anan<span className="text-sky-200 text-2xl leading-none ml-0.5">•</span>
             </span>
           </div>
           <div>

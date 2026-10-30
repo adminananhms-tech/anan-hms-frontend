@@ -236,14 +236,14 @@ export function CommandPalette() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 px-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 px-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150">
       <div
-        className="w-full max-w-xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150"
+        className="w-full max-w-xl bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] animate-in zoom-in-95 duration-150 text-text-primary"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800 bg-slate-900/90">
-          <Search className="w-5 h-5 text-slate-400 shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border bg-surface/95">
+          <Search className="w-5 h-5 text-text-muted shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -251,29 +251,29 @@ export function CommandPalette() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyNavigation}
             placeholder="Search patients, actions, or jump to page... (↑↓ to navigate)"
-            className="flex-1 bg-transparent text-slate-100 placeholder-slate-400 text-sm focus:outline-none"
+            className="flex-1 bg-transparent text-text-primary placeholder:text-text-muted text-sm focus:outline-none"
           />
           {query && (
             <button
               onClick={() => setQuery("")}
-              className="text-slate-400 hover:text-slate-200 p-1"
+              className="text-text-muted hover:text-text-primary p-1 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
-          <kbd className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+          <kbd className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-text-muted bg-surface-hover px-2 py-0.5 rounded border border-border">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
-        <div className="overflow-y-auto p-2 flex-1 divide-y divide-slate-800/40">
+        <div className="overflow-y-auto p-2 flex-1 divide-y divide-border/40">
           {isLoading ? (
-            <div className="p-8 text-center text-sm text-slate-400">
+            <div className="p-8 text-center text-sm text-text-muted">
               Searching records...
             </div>
           ) : results.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-400">
+            <div className="p-8 text-center text-sm text-text-muted">
               No matching records or actions found for &ldquo;{query}&rdquo;
             </div>
           ) : (
@@ -286,35 +286,35 @@ export function CommandPalette() {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-colors ${
                     isSelected
-                      ? "bg-cyan-500/10 text-cyan-200 border border-cyan-500/20"
-                      : "hover:bg-slate-800/60 text-slate-300"
+                      ? "bg-primary/10 text-primary border border-primary/20"
+                      : "hover:bg-surface-hover text-text-secondary hover:text-text-primary"
                   }`}
                 >
                   <div
                     className={`p-2 rounded-lg shrink-0 ${
-                      isSelected ? "bg-cyan-500/20 text-cyan-300" : "bg-slate-800 text-slate-400"
+                      isSelected ? "bg-primary/20 text-primary" : "bg-surface-hover text-text-muted"
                     }`}
                   >
                     {item.icon}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold truncate text-slate-100">
+                      <span className="text-sm font-semibold truncate text-text-primary">
                         {item.title}
                       </span>
                       {item.badge && (
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700/50">
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-surface-hover text-text-muted border border-border">
                           {item.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-xs text-text-muted truncate mt-0.5">
                       {item.subtitle}
                     </p>
                   </div>
                   <ArrowRight
                     className={`w-4 h-4 shrink-0 transition-opacity ${
-                      isSelected ? "opacity-100 text-cyan-400" : "opacity-0"
+                      isSelected ? "opacity-100 text-primary" : "opacity-0"
                     }`}
                   />
                 </div>
@@ -324,17 +324,17 @@ export function CommandPalette() {
         </div>
 
         {/* Footer shortcuts helper */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950/60 border-t border-slate-800/80 text-[11px] text-slate-400">
+        <div className="flex items-center justify-between px-4 py-2.5 bg-surface-hover/60 border-t border-border text-[11px] text-text-muted">
           <div className="flex items-center gap-3">
             <span>
-              <kbd className="bg-slate-800 px-1.5 py-0.5 rounded text-slate-300 border border-slate-700">↑↓</kbd> to navigate
+              <kbd className="bg-surface px-1.5 py-0.5 rounded text-text-secondary border border-border">↑↓</kbd> to navigate
             </span>
             <span>
-              <kbd className="bg-slate-800 px-1.5 py-0.5 rounded text-slate-300 border border-slate-700">↵</kbd> to select
+              <kbd className="bg-surface px-1.5 py-0.5 rounded text-text-secondary border border-border">↵</kbd> to select
             </span>
           </div>
           <span>
-            <kbd className="bg-slate-800 px-1.5 py-0.5 rounded text-slate-300 border border-slate-700">ESC</kbd> to close
+            <kbd className="bg-surface px-1.5 py-0.5 rounded text-text-secondary border border-border">ESC</kbd> to close
           </span>
         </div>
       </div>

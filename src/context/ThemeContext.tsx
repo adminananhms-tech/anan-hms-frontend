@@ -21,7 +21,7 @@ export interface ThemeOption {
 }
 
 export const THEME_OPTIONS: ThemeOption[] = [
-  { id: "cyan", name: "Medical Azure", color: "#0ea5e9", badge: "Default" },
+  { id: "cyan", name: "Classic Light Blue", color: "#0284c7", badge: "Classic" },
   { id: "emerald", name: "Clinical Emerald", color: "#10b981", badge: "Healing" },
   { id: "indigo", name: "Royal Indigo", color: "#6366f1", badge: "Modern" },
   { id: "teal", name: "Hospital Teal", color: "#14b8a6", badge: "Surgical" },

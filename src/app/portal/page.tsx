@@ -239,7 +239,7 @@ function PatientPortalContent() {
       {isFullScreenMode && (
         <div className="glass-card p-4 flex items-center justify-between border-b border-border">
           <div className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-xl bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 border border-sky-400/40 flex items-center justify-center shadow-md shadow-sky-500/20">
               <span className="text-white font-extrabold text-xs tracking-tight">Anan</span>
             </div>
             <div>

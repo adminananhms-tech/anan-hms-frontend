@@ -37,6 +37,24 @@ import {
 } from "@clinic-management/types";
 import { useRouter } from "next/navigation";
 
+/**
+ * Helper function to determine whether a given pathname is a publicly accessible route.
+ *
+ * WHY:
+ * The root home page ('/'), marketing routes, login, and registration pages
+ * must remain fully accessible to prospective clients and unauthenticated visitors.
+ * Redirection to '/login' must only occur when unauthenticated users attempt to navigate
+ * to protected clinical workspace routes (e.g. /dashboard, /appointments, /patients).
+ */
+function isPublicRoute(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname.startsWith("/hospital-management-software") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register")
+  );
+}
+
 interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -138,14 +156,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // WHY: Check if the refresh token is expired locally. If so, immediately trigger session_expired notice.
+    // WHY: Check if the refresh token is expired locally. If so, immediately trigger session_expired notice on protected views.
     if (refreshToken && isJwtExpired(refreshToken)) {
       clearSession();
       setIsLoading(false);
-      if (
-        !window.location.pathname.startsWith("/login") &&
-        !window.location.pathname.startsWith("/register")
-      ) {
+      if (!isPublicRoute(window.location.pathname)) {
         router.push("/login?notice=session_expired");
       }
       return;
@@ -154,10 +169,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!refreshToken || !storedContext) {
       clearSession();
       setIsLoading(false);
-      if (
-        !window.location.pathname.startsWith("/login") &&
-        !window.location.pathname.startsWith("/register")
-      ) {
+      // WHY: Allow unauthenticated visitors to stay on the home page ('/') and public routes
+      // without forcing redirection to login. Only protected routes enforce authentication via ProtectedRoute.
+      if (!isPublicRoute(window.location.pathname)) {
         router.push("/login?notice=session_expired");
       }
       return;
@@ -217,7 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
     } catch {
       clearSession();
-      if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login") && !window.location.pathname.startsWith("/register")) {
+      if (typeof window !== "undefined" && !isPublicRoute(window.location.pathname)) {
         router.push("/login?notice=session_expired");
       }
     } finally {

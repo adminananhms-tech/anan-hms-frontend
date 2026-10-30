@@ -193,7 +193,7 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
 
         {/* Mobile Brand Mark */}
         <Link href="/dashboard" className="md:hidden flex items-center gap-1.5 flex-shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 border border-sky-400/40 flex items-center justify-center shadow-md shadow-sky-500/20">
             <span className="text-white font-black text-[10px]">Anan</span>
           </div>
         </Link>

@@ -348,7 +348,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           className="flex items-center space-x-3 group min-w-0"
         >
           {/* Brand Mark */}
-          <div className="w-8 h-8 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md shadow-cyan-950/20 transition-transform duration-150 group-hover:scale-105 flex-shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 border border-sky-400/40 flex items-center justify-center shadow-md shadow-sky-500/20 transition-transform duration-150 group-hover:scale-105 flex-shrink-0">
             <span className="text-white font-black text-xs tracking-tighter select-none font-sans">
               Anan
             </span>
@@ -518,7 +518,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           title="Expand sidebar"
           aria-label="Expand sidebar"
         >
-          <div className="w-8 h-8 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md shadow-cyan-950/20 group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 border border-sky-400/40 flex items-center justify-center shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
             <span className="text-white font-black text-xs">Anan</span>
           </div>
         </button>
@@ -648,7 +648,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             onClick={handleLinkClick}
             className="flex items-center space-x-3"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#0A0C10] border border-slate-700/80 flex items-center justify-center shadow-md shadow-cyan-950/20 flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 border border-sky-400/40 flex items-center justify-center shadow-md shadow-sky-500/20 flex-shrink-0">
               <span className="text-white font-black text-xs tracking-tighter select-none font-sans">
                 Anan
               </span>
