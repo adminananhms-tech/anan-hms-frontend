@@ -49,6 +49,7 @@ import {
   Zap,
   Lock,
   CheckCircle,
+  Menu,
 } from "lucide-react";
 
 /**
@@ -148,6 +149,10 @@ export default function HospitalManagementSoftwarePage() {
 
   // Active department in the interactive live clinical simulation deck
   const [activeDept, setActiveDept] = useState<DepartmentId>("opd");
+
+  // WHY: Controls mobile/tablet slide-down drawer to prevent header nav links from colliding
+  // with right-side action buttons on laptop and intermediate viewport sizes (below 1280px).
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Interactive ROI Calculator State
   const [calcDoctors, setCalcDoctors] = useState<number>(8);
@@ -272,72 +277,177 @@ export default function HospitalManagementSoftwarePage() {
           backdropFilter: "blur(12px)",
         }}
       >
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+        <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5 gap-4">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-sky-600/20 group-hover:scale-105 transition-transform">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-sky-600/20 group-hover:scale-105 transition-transform">
               <HeartPulse className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-1">
+              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-1 leading-tight">
                 Anan<span className="text-sky-600">HMS</span>
               </span>
-              <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
+              <span className="text-[9px] sm:text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
                 Clinical OS & Cloud Hospital
               </span>
             </div>
           </Link>
 
-          {/* Navigation Links */}
-          <div className="hidden lg:flex items-center gap-7">
-            <a href="#tour" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors">
-              Interactive Tour
+          {/* Navigation Links (Visible on desktop 1280px+ to ensure zero overlap) */}
+          <div className="hidden xl:flex items-center gap-6 shrink-0">
+            <a href="#tour" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
+              Tour
             </a>
-            <a href="#departments" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors">
+            <a href="#departments" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
               Departments
             </a>
-            <a href="#advantages" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors">
+            <a href="#advantages" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
               Why Anan
             </a>
-            <a href="#pricing" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors">
+            <a href="#pricing" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
               Pricing Plans
             </a>
-            <a href="#calculator" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors">
+            <a href="#calculator" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
               ROI Estimator
             </a>
-            <a href="#abdm" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors">
+            <a href="#abdm" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
               ABDM & Security
             </a>
-            <a href="#faqs" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors">
+            <a href="#faqs" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
               FAQ
             </a>
           </div>
 
           {/* Right Action Buttons */}
-          <div className="flex items-center gap-3.5">
+          <div className="hidden sm:flex items-center gap-3 shrink-0">
             {isAuthenticated ? (
               <button
                 onClick={() => router.push("/dashboard")}
-                className="text-sm font-bold text-sky-600 hover:text-sky-700 hover:underline"
+                className="text-xs sm:text-sm font-bold text-sky-600 hover:text-sky-700 hover:underline whitespace-nowrap"
               >
                 Go to Clinical Console →
               </button>
             ) : (
               <Link
                 href="/login"
-                className="text-sm font-semibold text-slate-700 hover:text-sky-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                className="text-xs sm:text-sm font-semibold text-slate-700 hover:text-sky-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap"
               >
                 Doctor / Staff Login
               </Link>
             )}
             <button
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 text-sm shadow-sm hover:shadow-md shadow-sky-600/20 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-all bg-sky-600 hover:bg-sky-700 text-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm shadow-sm hover:shadow-md shadow-sky-600/20 cursor-pointer whitespace-nowrap"
             >
               Book Live Demo
             </button>
           </div>
+
+          {/* Mobile & Tablet Hamburger Toggle */}
+          <div className="flex xl:hidden items-center gap-2">
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="sm:hidden inline-flex items-center justify-center rounded-lg font-bold bg-sky-600 text-white px-3 py-1.5 text-xs shadow-xs whitespace-nowrap"
+            >
+              Demo
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5 text-slate-700" /> : <Menu className="w-5 h-5 text-slate-700" />}
+            </button>
+          </div>
         </nav>
+
+        {/* Mobile & Tablet Slide-Down Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div className="xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="flex flex-col space-y-2.5 text-sm font-medium text-slate-700">
+              <a
+                href="#tour"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-sky-600 transition-colors"
+              >
+                Tour
+              </a>
+              <a
+                href="#departments"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-sky-600 transition-colors"
+              >
+                Departments
+              </a>
+              <a
+                href="#advantages"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-sky-600 transition-colors"
+              >
+                Why Anan
+              </a>
+              <a
+                href="#pricing"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-sky-600 transition-colors"
+              >
+                Pricing Plans
+              </a>
+              <a
+                href="#calculator"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-sky-600 transition-colors"
+              >
+                ROI Estimator
+              </a>
+              <a
+                href="#abdm"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-sky-600 transition-colors"
+              >
+                ABDM & Security
+              </a>
+              <a
+                href="#faqs"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1 hover:text-sky-600 transition-colors"
+              >
+                FAQ
+              </a>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+              {isAuthenticated ? (
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    router.push("/dashboard");
+                  }}
+                  className="w-full text-center py-2 text-sm font-bold text-sky-600 rounded-xl bg-sky-50 hover:bg-sky-100 transition"
+                >
+                  Go to Clinical Console →
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full text-center py-2 text-sm font-semibold text-slate-700 rounded-xl bg-slate-100 hover:bg-slate-200 transition"
+                >
+                  Doctor / Staff Login
+                </Link>
+              )}
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsModalOpen(true);
+                }}
+                className="w-full text-center py-2.5 text-sm font-bold text-white rounded-xl bg-sky-600 hover:bg-sky-700 shadow-sm transition"
+              >
+                Book Live Demo
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* 2. HERO SECTION: Signature White & Light Blue Theme */}
