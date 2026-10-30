@@ -25,14 +25,11 @@ import {
   ToggleLeft,
   ToggleRight,
   Palette,
-  Sun,
-  Moon,
   Sparkles,
 } from "lucide-react";
 import { Permission, AvailabilitySlot } from "@clinic-management/types";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 import { RolesPermissionsManager } from "@/components/settings/RolesPermissionsManager";
-import { useTheme } from "@/context/ThemeContext";
 
 interface TeamMember {
   id: string;
@@ -55,7 +52,6 @@ interface TeamMember {
 
 export default function SettingsPage() {
   const { clinic, role } = useAuth();
-  const { mode, toggleMode } = useTheme();
   const [activeTab, setActiveTab] = useState<
     "clinic" | "team" | "doctors" | "permissions" | "appearance"
   >("clinic");
@@ -1187,49 +1183,21 @@ export default function SettingsPage() {
           <div className="space-y-6 animate-fade-in">
             {/* Theme Hero Card */}
             <div className="glass-card p-6 border-l-4 border-primary space-y-4">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-lg font-bold text-text-primary flex items-center space-x-2">
-                    <Sparkles className="w-5 h-5 text-primary" />
-                    <span>Clinic Appearance & Interface Mode</span>
-                  </h3>
-                  <p className="text-xs text-text-secondary mt-1">
-                    Standardized on Classic Medical Light Blue & White. Switch between Light Mode and Dark Mode for optimal clinical viewing contrast.
-                  </p>
-                </div>
-
-                {/* Dark / Light Toggle */}
-                <div className="flex items-center space-x-3 bg-surface border border-border p-1.5 rounded-xl self-start md:self-auto">
-                  <button
-                    onClick={() => toggleMode()}
-                    className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      mode === "dark"
-                        ? "bg-primary text-background shadow"
-                        : "text-text-secondary hover:text-text-primary"
-                    }`}
-                  >
-                    <Moon className="w-3.5 h-3.5" />
-                    <span>Dark Theme</span>
-                  </button>
-                  <button
-                    onClick={() => toggleMode()}
-                    className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      mode === "light"
-                        ? "bg-primary text-background shadow"
-                        : "text-text-secondary hover:text-text-primary"
-                    }`}
-                  >
-                    <Sun className="w-3.5 h-3.5" />
-                    <span>Light Theme</span>
-                  </button>
-                </div>
+              <div>
+                <h3 className="text-lg font-bold text-text-primary flex items-center space-x-2">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  <span>Clinic Appearance Standard</span>
+                </h3>
+                <p className="text-xs text-text-secondary mt-1">
+                  Permanently standardized on Classic Medical White & Light Blue for maximum clinical clarity, high contrast, and compliance across all devices.
+                </p>
               </div>
             </div>
 
             {/* Standard Theme Preview */}
             <div className="glass-card p-6 space-y-4">
               <h4 className="text-sm font-bold text-text-primary uppercase tracking-wider text-text-muted">
-                Live Interface Preview (Classic Medical Light Blue)
+                Live Interface Preview (Classic Medical White & Light Blue)
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 {/* Sample Action Button */}

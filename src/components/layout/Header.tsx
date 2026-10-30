@@ -44,7 +44,6 @@ import { api } from "@/services/api-client";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
 import { NotificationDetails } from "@clinic-management/types";
-import { ThemeSelector } from "@/components/common/ThemeSelector";
 
 export interface HeaderProps {
   onToggleMobileNav?: () => void;
@@ -206,9 +205,6 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
 
       {/* Right widgets */}
       <div className="flex items-center space-x-2 sm:space-x-4 md:space-x-6 flex-shrink-0">
-        {/* Theme & Appearance Selector */}
-        <ThemeSelector />
-
         {/* Notifications Bell with Live Popover */}
         <div className="relative" ref={dropdownRef}>
           <button

@@ -40,20 +40,8 @@
   --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Dark Mode Overrides */
-[data-mode="dark"] {
-  --background: #0b0d10;
-  --surface: #12161b;
-  --surface-hover: #191f27;
-  --border: #202730;
-  --border-focus: var(--primary);
-
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-}
-
-/* Light Mode Explicit */
+/* White & Light Blue Theme System (Universal Standard) */
+[data-mode="dark"],
 [data-mode="light"] {
   --background: #f8fafc;
   --surface: #ffffff;

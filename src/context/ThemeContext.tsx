@@ -67,16 +67,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      // WHY: Standardize theme to Classic Light Blue ('cyan') to remove custom brand accent deviations.
+      // WHY: Strictly standardize theme to Classic White and Light Blue across all clients
       setThemeState("cyan");
+      setModeState("light");
       localStorage.setItem("clinic_theme", "cyan");
-
-      const savedMode = localStorage.getItem("clinic_mode") as ThemeMode;
-      if (savedMode === "light" || savedMode === "dark") {
-        setModeState(savedMode);
-      } else {
-        setModeState("light");
-      }
+      localStorage.setItem("clinic_mode", "light");
+      document.documentElement.setAttribute("data-theme", "cyan");
+      document.documentElement.setAttribute("data-mode", "light");
     } catch {
       // Ignore localStorage errors
     }
@@ -86,25 +83,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!mounted) return;
     try {
-      document.documentElement.setAttribute("data-theme", theme);
-      document.documentElement.setAttribute("data-mode", mode);
-      localStorage.setItem("clinic_theme", theme);
-      localStorage.setItem("clinic_mode", mode);
+      document.documentElement.setAttribute("data-theme", "cyan");
+      document.documentElement.setAttribute("data-mode", "light");
+      localStorage.setItem("clinic_theme", "cyan");
+      localStorage.setItem("clinic_mode", "light");
     } catch {
       // Ignore
     }
-  }, [theme, mode, mounted]);
+  }, [mounted]);
 
-  const setTheme = (newTheme: ThemeColor) => {
-    setThemeState(newTheme);
+  const setTheme = (selectedTheme: ThemeColor) => {
+    void selectedTheme; // WHY: Locked to 'cyan' (Classic Light Blue) across all users
+    setThemeState("cyan");
   };
 
-  const setMode = (newMode: ThemeMode) => {
-    setModeState(newMode);
+  const setMode = (selectedMode: ThemeMode) => {
+    void selectedMode; // WHY: Locked to 'light' (Classic White background) across all users
+    setModeState("light");
   };
 
   const toggleMode = () => {
-    setModeState((prev) => (prev === "dark" ? "light" : "dark"));
+    setModeState("light");
   };
 
   const currentOption =
