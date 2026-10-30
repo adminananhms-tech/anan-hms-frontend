@@ -81,4 +81,21 @@ describe("LoginPage", () => {
       expect(mockLogin).toHaveBeenCalledWith("admin.anan.hms@gmail.com", "R@msita123", true);
     });
   });
+
+  it("calls login with entered mobile phone number upon form submission", async () => {
+    mockLogin.mockResolvedValueOnce(undefined);
+    render(<LoginPage />);
+
+    const identifierInput = screen.getByPlaceholderText(/admin\.anan\.hms/i);
+    const passwordInput = screen.getByPlaceholderText(/••••••••/i);
+    const submitBtn = screen.getByRole("button", { name: /Sign In/i });
+
+    fireEvent.change(identifierInput, { target: { value: "+91 98765 43210" } });
+    fireEvent.change(passwordInput, { target: { value: "DoctorPass123!" } });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledWith("+91 98765 43210", "DoctorPass123!", true);
+    });
+  });
 });

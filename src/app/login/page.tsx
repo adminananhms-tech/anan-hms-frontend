@@ -5,12 +5,12 @@
  * Primary authentication portal for staff, practitioners, and administrators of Anan HMS.
  *
  * Why this file exists:
- * Authenticates users using either their full email or short identifier (e.g. admin.anan.hms),
+ * Authenticates users using their registered Email, Mobile / Phone Number, or short ID prefix (e.g. admin.anan.hms),
  * validates input strings, provides persistent "remember me" session storage, and redirects
  * authenticated sessions to the main clinical dashboard.
  *
  * Important:
- * - Must accept both full email and short identifier / ID without browser email regex blocking.
+ * - Must accept Email, Mobile Phone Number (+91 formatted, unformatted, or 10-digit), and short ID without browser email regex blocking.
  * - Trims input strings to prevent mobile keyboard trailing whitespace errors.
  *
  * Related features:
@@ -36,7 +36,7 @@ import { useRouter } from "next/navigation";
 export default function LoginPage() {
   const { login, error: authError, clearError, isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -51,12 +51,12 @@ export default function LoginPage() {
     }
   }, [authLoading, isAuthenticated, router]);
 
-  // Load remembered email and notice on mount
+  // Load remembered credentials and notice on mount
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const savedEmail = localStorage.getItem("remembered_email");
-      if (savedEmail) {
-        setEmail(savedEmail);
+      const savedCredential = localStorage.getItem("remembered_identifier") || localStorage.getItem("remembered_email");
+      if (savedCredential) {
+        setIdentifier(savedCredential);
         setRememberMe(true);
       }
 
@@ -79,35 +79,39 @@ export default function LoginPage() {
    * Function: handleSubmit
    *
    * Why:
-   * Validates form credentials, manages submission state, and executes user authentication.
+   * Validates credentials (email or mobile phone number and password), manages submission state,
+   * and executes user authentication.
    *
    * Business rule:
    * Trims whitespace and validates presence of credentials before dispatching to API.
    *
    * Important / Constraints:
    * - Must clear previous error alerts before attempting new authentication requests.
+   * - Must accept both emails and mobile phone numbers without browser blocking.
    */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     clearError();
 
-    const cleanIdentifier = email.trim();
+    const cleanIdentifier = identifier.trim();
     const cleanPassword = password.trim();
 
     if (!cleanIdentifier || !cleanPassword) {
-      setError("Please fill in both Email/ID and Password.");
+      setError("Please fill in both Email / Mobile Number and Password.");
       return;
     }
 
     setIsLoading(true);
 
     try {
-      // Save or remove remembered email
+      // Save or remove remembered credentials
       if (typeof window !== "undefined") {
         if (rememberMe) {
+          localStorage.setItem("remembered_identifier", cleanIdentifier);
           localStorage.setItem("remembered_email", cleanIdentifier);
         } else {
+          localStorage.removeItem("remembered_identifier");
           localStorage.removeItem("remembered_email");
         }
       }
@@ -125,7 +129,7 @@ export default function LoginPage() {
   };
 
   const handleFillAdmin = () => {
-    setEmail("admin.anan.hms@gmail.com");
+    setIdentifier("admin.anan.hms@gmail.com");
     setPassword("R@msita123");
     setError("");
     clearError();
@@ -176,11 +180,12 @@ export default function LoginPage() {
 
         {/* Login Form */}
         <form className="space-y-5" onSubmit={handleSubmit}>
-          {/* Email / ID field */}
+          {/* Email or Mobile Number field */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                Email / ID
+              <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                <span>Email or Mobile Number</span>
+                <span className="text-[10px] text-text-muted lowercase font-normal">(or ID)</span>
               </label>
               <button
                 type="button"
@@ -195,9 +200,9 @@ export default function LoginPage() {
               type="text"
               autoCapitalize="none"
               autoCorrect="off"
-              placeholder="admin.anan.hms@gmail.com or admin.anan.hms"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              placeholder="doctor@hospital.org, +91 98765 43210 or admin.anan.hms"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
               disabled={isLoading}
               className="w-full bg-surface border border-border focus:border-primary px-4 py-2.5 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
               required
@@ -255,7 +260,7 @@ export default function LoginPage() {
                 className="rounded bg-surface border-border text-primary focus:ring-primary h-4 w-4 cursor-pointer accent-primary"
               />
               <span className="text-xs font-medium text-text-secondary">
-                Remember my email & session
+                Remember my credentials on this device
               </span>
             </label>
           </div>
