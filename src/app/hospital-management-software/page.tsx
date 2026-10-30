@@ -1274,7 +1274,7 @@ export default function HospitalManagementSoftwarePage() {
                     <input
                       type="text"
                       required
-                      placeholder="Dr. Siddharth Rao"
+                      placeholder="Name"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0D9488] focus:bg-white"
@@ -1287,7 +1287,7 @@ export default function HospitalManagementSoftwarePage() {
                       <input
                         type="email"
                         required
-                        placeholder="doctor@hospital.org"
+                        placeholder="Email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0D9488] focus:bg-white"
@@ -1298,7 +1298,7 @@ export default function HospitalManagementSoftwarePage() {
                       <input
                         type="tel"
                         required
-                        placeholder="+91 98765 43210"
+                        placeholder="Number"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0D9488] focus:bg-white"
@@ -1311,7 +1311,7 @@ export default function HospitalManagementSoftwarePage() {
                       <label className="block text-xs font-bold text-slate-700 mb-1">Hospital / Clinic Name</label>
                       <input
                         type="text"
-                        placeholder="Apex Multispecialty Hospital"
+                        placeholder="Hospital / Clinic Name"
                         value={formData.hospitalName}
                         onChange={(e) => setFormData({ ...formData, hospitalName: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0D9488] focus:bg-white"
@@ -1321,7 +1321,7 @@ export default function HospitalManagementSoftwarePage() {
                       <label className="block text-xs font-bold text-slate-700 mb-1">City / State</label>
                       <input
                         type="text"
-                        placeholder="Pune, Maharashtra"
+                        placeholder="Address"
                         value={formData.city}
                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0D9488] focus:bg-white"
