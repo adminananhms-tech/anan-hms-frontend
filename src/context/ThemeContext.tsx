@@ -1,3 +1,22 @@
+/**
+ * File: src/context/ThemeContext.tsx
+ *
+ * Purpose:
+ * Global theme and interface mode context provider for the Anan HMS web application.
+ *
+ * Why this file exists:
+ * Manages client-side theme attributes (`data-mode`, `data-theme`) and localStorage persistence.
+ * Enforces the standardized Classic Medical Light Blue & White design while providing
+ * instant Light / Dark mode switching.
+ *
+ * Important:
+ * - Dynamic 'Primary Brand Accent' color modifications are locked to Classic Light Blue.
+ * - Manages HTML attribute synchronization on client hydration.
+ *
+ * Related features:
+ * ThemeSelector, AppLayout, RootLayout, SettingsPage.
+ */
+
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
@@ -48,12 +67,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem("clinic_theme") as ThemeColor;
-      const savedMode = localStorage.getItem("clinic_mode") as ThemeMode;
+      // WHY: Standardize theme to Classic Light Blue ('cyan') to remove custom brand accent deviations.
+      setThemeState("cyan");
+      localStorage.setItem("clinic_theme", "cyan");
 
-      if (savedTheme && THEME_OPTIONS.some((o) => o.id === savedTheme)) {
-        setThemeState(savedTheme);
-      }
+      const savedMode = localStorage.getItem("clinic_mode") as ThemeMode;
       if (savedMode === "light" || savedMode === "dark") {
         setModeState(savedMode);
       } else {

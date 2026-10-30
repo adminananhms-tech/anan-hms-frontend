@@ -28,12 +28,11 @@ import {
   Sun,
   Moon,
   Sparkles,
-  Paintbrush,
 } from "lucide-react";
 import { Permission, AvailabilitySlot } from "@clinic-management/types";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
 import { RolesPermissionsManager } from "@/components/settings/RolesPermissionsManager";
-import { useTheme, THEME_OPTIONS, ThemeColor } from "@/context/ThemeContext";
+import { useTheme } from "@/context/ThemeContext";
 
 interface TeamMember {
   id: string;
@@ -56,7 +55,7 @@ interface TeamMember {
 
 export default function SettingsPage() {
   const { clinic, role } = useAuth();
-  const { theme, mode, setTheme, toggleMode, currentOption } = useTheme();
+  const { mode, toggleMode } = useTheme();
   const [activeTab, setActiveTab] = useState<
     "clinic" | "team" | "doctors" | "permissions" | "appearance"
   >("clinic");
@@ -1192,10 +1191,10 @@ export default function SettingsPage() {
                 <div>
                   <h3 className="text-lg font-bold text-text-primary flex items-center space-x-2">
                     <Sparkles className="w-5 h-5 text-primary" />
-                    <span>Clinic Branding & Theme Customization</span>
+                    <span>Clinic Appearance & Interface Mode</span>
                   </h3>
                   <p className="text-xs text-text-secondary mt-1">
-                    Select your clinic’s signature color palette and interface mode. Changes apply immediately across all navigation, charts, and buttons.
+                    Standardized on Classic Medical Light Blue & White. Switch between Light Mode and Dark Mode for optimal clinical viewing contrast.
                   </p>
                 </div>
 
@@ -1227,69 +1226,10 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            {/* Palettes Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {THEME_OPTIONS.map((opt) => {
-                const isSelected = theme === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    onClick={() => setTheme(opt.id as ThemeColor)}
-                    className={`glass-card p-5 text-left transition-all relative space-y-3 cursor-pointer group ${
-                      isSelected
-                        ? "border-primary ring-2 ring-primary/30"
-                        : "hover:border-border-focus"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <span
-                          className="w-7 h-7 rounded-xl shadow-md flex items-center justify-center text-white"
-                          style={{ backgroundColor: opt.color }}
-                        >
-                          <Paintbrush className="w-3.5 h-3.5" />
-                        </span>
-                        <div>
-                          <h4 className="font-bold text-sm text-text-primary">
-                            {opt.name}
-                          </h4>
-                          <span className="text-xxs text-text-muted">
-                            {opt.badge}
-                          </span>
-                        </div>
-                      </div>
-
-                      {isSelected && (
-                        <div className="p-1 rounded-full bg-primary/20 text-primary">
-                          <Check className="w-4 h-4" />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Preview Swatch Bar */}
-                    <div className="flex items-center space-x-1.5 pt-2">
-                      <div
-                        className="h-2 flex-1 rounded-full"
-                        style={{ backgroundColor: opt.color }}
-                      />
-                      <div
-                        className="h-2 w-4 rounded-full opacity-60"
-                        style={{ backgroundColor: opt.color }}
-                      />
-                      <div
-                        className="h-2 w-2 rounded-full opacity-30"
-                        style={{ backgroundColor: opt.color }}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Live Interactive UI Preview */}
+            {/* Standard Theme Preview */}
             <div className="glass-card p-6 space-y-4">
               <h4 className="text-sm font-bold text-text-primary uppercase tracking-wider text-text-muted">
-                Live Theme Component Preview ({currentOption.name})
+                Live Interface Preview (Classic Medical Light Blue)
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
                 {/* Sample Action Button */}
