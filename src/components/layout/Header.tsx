@@ -3,16 +3,14 @@
  *
  * Purpose:
  * Top navigation header providing current view title, global Command Palette (Cmd+K)
- * search bar trigger, live database link health indicator, notification center popover,
- * theme appearance selector, and user profile popover.
+ * search bar trigger, notification center popover, theme mode toggle, and user profile popover.
  *
  * Why this file exists:
- * Anchors the primary interface controls at the top of all dashboard views,
- * ensuring staff members have continuous visibility over background database sync,
- * instant access to search, and unread notification alerts.
+ * Anchors the primary interface controls at the top of all clinical views,
+ * ensuring staff members have instant access to search, notification alerts, and theme preferences.
  *
  * Important:
- * - Polls health and notifications every 20 seconds.
+ * - Refreshes notifications every 20 seconds with tab visibility auto-pause.
  * - Handles dropdown outside-clicks via mousedown listeners.
  *
  * Related features:
@@ -25,7 +23,6 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Bell,
-  Activity,
   User,
   ShieldCheck,
   Check,
@@ -57,7 +54,6 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
   const pathname = usePathname();
   const { user, role, logout } = useAuth();
   const { toggleMobileNav } = useSidebar();
-  const [dbStatus, setDbStatus] = useState<"online" | "offline" | "checking">("checking");
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState<NotificationDetails[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -89,20 +85,6 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
   }, []);
 
   useEffect(() => {
-    const checkHealth = async () => {
-      try {
-        const response = await api.get("health");
-        if (response.success || response.data?.status === "ok") {
-          setDbStatus("online");
-        } else {
-          setDbStatus("offline");
-        }
-      } catch {
-        setDbStatus("offline");
-      }
-    };
-
-    checkHealth();
     fetchNotifications();
 
     // WHY: Pause polling when tab is hidden to dramatically reduce CPU and battery usage on mobile/laptops
@@ -110,13 +92,11 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
       if (typeof document !== "undefined" && document.visibilityState !== "visible") {
         return;
       }
-      checkHealth();
       fetchNotifications();
     }, 20000);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        checkHealth();
         fetchNotifications();
       }
     };
@@ -226,35 +206,6 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
 
       {/* Right widgets */}
       <div className="flex items-center space-x-2 sm:space-x-4 md:space-x-6 flex-shrink-0">
-        {/* API connection & Background sync status */}
-        <div className="flex items-center space-x-2 text-xs">
-          <div className="flex items-center space-x-1.5 bg-surface/50 border border-border px-2 sm:px-2.5 py-1 rounded-full text-[11px]">
-            <span className="hidden sm:inline text-text-muted">Live Link:</span>
-            {dbStatus === "checking" && (
-              <span className="flex items-center space-x-1 text-text-muted animate-pulse">
-                <Activity className="w-3 h-3" />
-                <span className="hidden sm:inline">Syncing</span>
-              </span>
-            )}
-            {dbStatus === "online" && (
-              <span className="flex items-center space-x-1 text-emerald-400 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                <span className="text-[10px] sm:text-xs">Live</span>
-              </span>
-            )}
-            {dbStatus === "offline" && (
-              <span className="flex items-center space-x-1 text-rose-400 font-semibold animate-pulse">
-                <Activity className="w-3 h-3" />
-                <span className="text-[10px] sm:text-xs">Offline</span>
-              </span>
-            )}
-          </div>
-          <span className="hidden xl:inline-flex items-center gap-1 text-[10px] text-text-muted font-mono bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full">
-            <Sparkles className="w-2.5 h-2.5" />
-            <span>Instant Preload Active</span>
-          </span>
-        </div>
-
         {/* Theme & Appearance Selector */}
         <ThemeSelector />
 
