@@ -7,6 +7,27 @@ export enum UserRole {
   PATIENT = "PATIENT",
 }
 
+export enum VisitType {
+  NEW_CONSULTATION = "NEW_CONSULTATION",
+  FOLLOW_UP = "FOLLOW_UP",
+  ROUTINE_CHECKUP = "ROUTINE_CHECKUP",
+  DIAGNOSTIC_REVIEW = "DIAGNOSTIC_REVIEW",
+  PROCEDURE_SERVICE = "PROCEDURE_SERVICE",
+  EMERGENCY_TRIAGE = "EMERGENCY_TRIAGE",
+}
+
+export enum VisitReasonCode {
+  CHECKUP_GENERAL = "CHECKUP_GENERAL",
+  CHECKUP_WELLNESS = "CHECKUP_WELLNESS",
+  FOLLOW_UP_POST_TX = "FOLLOW_UP_POST_TX",
+  FOLLOW_UP_CHRONIC = "FOLLOW_UP_CHRONIC",
+  LAB_REPORT_REVIEW = "LAB_REPORT_REVIEW",
+  PROCEDURE_INJECTION = "PROCEDURE_INJECTION",
+  EMERGENCY_TRIAGE = "EMERGENCY_TRIAGE",
+  SECOND_OPINION = "SECOND_OPINION",
+  OTHER = "OTHER",
+}
+
 export enum Permission {
   // Dashboard
   DASHBOARD_VIEW = "DASHBOARD_VIEW",
@@ -577,6 +598,10 @@ export interface AppointmentDetails {
   duration: number;
   status: string;
   type: string;
+  visitType?: string | null;
+  visitReason?: string | null;
+  chiefComplaint?: string | null;
+  isFreeFollowUp?: boolean;
   notes?: string | null;
   
   // Queue fields

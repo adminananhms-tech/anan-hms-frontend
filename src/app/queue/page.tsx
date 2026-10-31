@@ -40,6 +40,7 @@ export default function QueuePage() {
   const [showDrawer, setShowDrawer] = useState(false);
   const [walkInPatientId, setWalkInPatientId] = useState('');
   const [walkInDoctorId, setWalkInDoctorId] = useState('');
+  const [visitReason, setVisitReason] = useState('CHECKUP_GENERAL');
   const [notes, setNotes] = useState('');
 
   // Mobile column tab view selector ('all', 'waiting', 'called', 'in_consultation')
@@ -129,15 +130,29 @@ export default function QueuePage() {
     setIsSubmitting(true);
 
     try {
+      const visitTypeMap: Record<string, string> = {
+        CHECKUP_GENERAL: 'ROUTINE_CHECKUP',
+        CHECKUP_WELLNESS: 'ROUTINE_CHECKUP',
+        FOLLOW_UP_POST_TX: 'FOLLOW_UP',
+        FOLLOW_UP_CHRONIC: 'FOLLOW_UP',
+        LAB_REPORT_REVIEW: 'DIAGNOSTIC_REVIEW',
+        PROCEDURE_INJECTION: 'PROCEDURE_SERVICE',
+        EMERGENCY_TRIAGE: 'EMERGENCY_TRIAGE',
+      };
+
       const response = await api.post<{ tokenNumber: string }>('appointments/walk-in', {
         patientId: walkInPatientId,
         doctorId: walkInDoctorId,
+        visitType: visitTypeMap[visitReason] || 'ROUTINE_CHECKUP',
+        visitReason,
+        chiefComplaint: notes || undefined,
         notes: notes || undefined,
       });
 
       setSuccessMsg(`Walk-in registered. Token: ${response.data.tokenNumber}`);
       setShowDrawer(false);
       setWalkInPatientId('');
+      setVisitReason('CHECKUP_GENERAL');
       setNotes('');
       fetchQueue();
     } catch (err: unknown) {
@@ -160,6 +175,53 @@ export default function QueuePage() {
 
   const calledQueue = activeQueue.filter(app => app.queueStatus === 'CALLED');
   const inConsultationQueue = activeQueue.filter(app => app.queueStatus === 'IN_CONSULTATION');
+
+  const getVisitReasonBadge = (app: AppointmentDetails) => {
+    const reason = app.visitReason;
+    const isFree = app.isFreeFollowUp;
+
+    if (reason === 'FOLLOW_UP_POST_TX' || app.type === 'FOLLOW_UP') {
+      return (
+        <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 px-1.5 py-0.5 rounded flex items-center gap-1">
+          <span>🔄 Follow-Up</span>
+          {isFree && <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-extrabold">(Free)</span>}
+        </span>
+      );
+    }
+    if (reason === 'EMERGENCY_TRIAGE' || (app.priority || 0) >= 2) {
+      return (
+        <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-1.5 py-0.5 rounded animate-pulse">
+          🚨 Emergency
+        </span>
+      );
+    }
+    if (reason === 'LAB_REPORT_REVIEW') {
+      return (
+        <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 px-1.5 py-0.5 rounded">
+          🧪 Lab Review
+        </span>
+      );
+    }
+    if (reason === 'PROCEDURE_INJECTION') {
+      return (
+        <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 rounded">
+          💉 Vaccine / Proc
+        </span>
+      );
+    }
+    if (reason === 'CHECKUP_WELLNESS') {
+      return (
+        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.5 rounded">
+          ✨ Wellness
+        </span>
+      );
+    }
+    return (
+      <span className="text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 px-1.5 py-0.5 rounded">
+        🩺 Checkup
+      </span>
+    );
+  };
 
   return (
     <ProtectedRoute permission={Permission.APPOINTMENT_VIEW}>
@@ -362,7 +424,10 @@ export default function QueuePage() {
                           <h4 className="font-bold text-sm text-text-primary mt-1.5">
                             {app.patient ? `${app.patient.firstName} ${app.patient.lastName}` : 'N/A'}
                           </h4>
-                          <p className="text-xs text-text-secondary">Dr. {app.doctor?.firstName} {app.doctor?.lastName}</p>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <p className="text-xs text-text-secondary">Dr. {app.doctor?.firstName} {app.doctor?.lastName}</p>
+                            {getVisitReasonBadge(app)}
+                          </div>
                         </div>
                         {(app.priority || 0) > 0 && (
                           <span className="text-[10px] uppercase font-bold text-error bg-error/10 px-2 py-0.5 rounded border border-error/20 animate-pulse">
@@ -430,7 +495,10 @@ export default function QueuePage() {
                         <h4 className="font-bold text-sm text-text-primary mt-1.5">
                           {app.patient ? `${app.patient.firstName} ${app.patient.lastName}` : 'N/A'}
                         </h4>
-                        <p className="text-xs text-text-secondary">Dr. {app.doctor?.firstName} {app.doctor?.lastName}</p>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <p className="text-xs text-text-secondary">Dr. {app.doctor?.firstName} {app.doctor?.lastName}</p>
+                          {getVisitReasonBadge(app)}
+                        </div>
                       </div>
 
                       <div className="flex flex-col gap-2 pt-1 border-t border-border/50">
@@ -499,7 +567,10 @@ export default function QueuePage() {
                         <h4 className="font-bold text-sm text-text-primary">
                           {app.patient ? `${app.patient.firstName} ${app.patient.lastName}` : 'N/A'}
                         </h4>
-                        <p className="text-xs text-text-secondary">Dr. {app.doctor?.firstName} {app.doctor?.lastName}</p>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <p className="text-xs text-text-secondary">Dr. {app.doctor?.firstName} {app.doctor?.lastName}</p>
+                          {getVisitReasonBadge(app)}
+                        </div>
                       </div>
 
                       <div className="flex flex-col gap-2 pt-2 border-t border-border/50">
@@ -583,6 +654,37 @@ export default function QueuePage() {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                {/* Why Patient Came (Visit Purpose & Reason) */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Why Did The Patient Come? (Visit Reason)
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: 'CHECKUP_GENERAL', label: '🩺 General Checkup', desc: 'Routine consultation / illness' },
+                      { id: 'FOLLOW_UP_POST_TX', label: '🔄 Follow-Up', desc: 'Post-treatment review' },
+                      { id: 'LAB_REPORT_REVIEW', label: '🧪 Lab Report Review', desc: 'Discuss test findings' },
+                      { id: 'PROCEDURE_INJECTION', label: '💉 Vaccine / Dressing', desc: 'Clinical procedure' },
+                      { id: 'EMERGENCY_TRIAGE', label: '🚨 Emergency Triage', desc: 'Urgent immediate care' },
+                      { id: 'CHECKUP_WELLNESS', label: '✨ Wellness Check', desc: 'Annual health package' },
+                    ].map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setVisitReason(item.id)}
+                        className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
+                          visitReason === item.id
+                            ? 'bg-primary/10 border-primary ring-1 ring-primary/40 text-text-primary font-bold shadow-xs'
+                            : 'bg-background border-border hover:bg-surface-hover text-text-secondary font-medium'
+                        }`}
+                      >
+                        <span className="block text-xs">{item.label}</span>
+                        <span className="block text-[10px] text-text-muted mt-0.5">{item.desc}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Notes */}

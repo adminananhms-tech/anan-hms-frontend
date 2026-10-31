@@ -63,7 +63,7 @@ export default function AppointmentsPage() {
   const [availableSlots, setAvailableSlots] = useState<AvailabilitySlotResponse[]>([]);
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [selectedTime, setSelectedTime] = useState('');
-  const [apptType, setApptType] = useState('FOLLOW_UP');
+  const [apptType, setApptType] = useState('CHECKUP_GENERAL');
   const [duration, setDuration] = useState(15);
   const [notes, setNotes] = useState('');
 
@@ -220,12 +220,26 @@ export default function AppointmentsPage() {
     setIsSubmitting(true);
 
     try {
+      const visitTypeMap: Record<string, string> = {
+        CHECKUP_GENERAL: 'ROUTINE_CHECKUP',
+        CHECKUP_WELLNESS: 'ROUTINE_CHECKUP',
+        FOLLOW_UP_POST_TX: 'FOLLOW_UP',
+        FOLLOW_UP_CHRONIC: 'FOLLOW_UP',
+        LAB_REPORT_REVIEW: 'DIAGNOSTIC_REVIEW',
+        PROCEDURE_INJECTION: 'PROCEDURE_SERVICE',
+        EMERGENCY_TRIAGE: 'EMERGENCY_TRIAGE',
+        SECOND_OPINION: 'NEW_CONSULTATION',
+      };
+
       const appointmentDate = new Date(`${selectedDate}T${selectedTime}:00.000Z`).toISOString();
       await api.post('appointments', {
         patientId: selectedPatientId,
         doctorId: selectedDoctorId,
         appointmentDate,
-        type: apptType,
+        type: apptType.startsWith('FOLLOW') ? 'FOLLOW_UP' : 'NEW_PATIENT',
+        visitType: visitTypeMap[apptType] || 'ROUTINE_CHECKUP',
+        visitReason: apptType,
+        chiefComplaint: notes || undefined,
         duration,
         notes: notes || undefined,
       });
@@ -277,6 +291,60 @@ export default function AppointmentsPage() {
       default:
         return 'bg-surface border-border text-text-muted';
     }
+  };
+
+  const getVisitReasonBadge = (app: AppointmentDetails) => {
+    const reason = app.visitReason;
+    const isFree = app.isFreeFollowUp;
+
+    if (reason === 'FOLLOW_UP_POST_TX' || app.type === 'FOLLOW_UP') {
+      return (
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 rounded-md">
+          <span>🔄 Follow-Up</span>
+          {isFree && <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-extrabold">(Free)</span>}
+        </span>
+      );
+    }
+    if (reason === 'EMERGENCY_TRIAGE' || app.type === 'EMERGENCY') {
+      return (
+        <span className="inline-flex items-center text-[11px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-2 py-0.5 rounded-md animate-pulse">
+          🚨 Emergency
+        </span>
+      );
+    }
+    if (reason === 'LAB_REPORT_REVIEW') {
+      return (
+        <span className="inline-flex items-center text-[11px] font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 px-2 py-0.5 rounded-md">
+          🧪 Lab Review
+        </span>
+      );
+    }
+    if (reason === 'PROCEDURE_INJECTION') {
+      return (
+        <span className="inline-flex items-center text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded-md">
+          💉 Vaccine / Proc
+        </span>
+      );
+    }
+    if (reason === 'CHECKUP_WELLNESS') {
+      return (
+        <span className="inline-flex items-center text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md">
+          ✨ Wellness
+        </span>
+      );
+    }
+    if (reason === 'SECOND_OPINION') {
+      return (
+        <span className="inline-flex items-center text-[11px] font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-200 dark:border-cyan-800 px-2 py-0.5 rounded-md">
+          👨‍⚕️ Second Opinion
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center text-[11px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded-md">
+        🩺 General Checkup
+      </span>
+    );
   };
 
   // Local filter for search name / notes
@@ -444,8 +512,8 @@ export default function AppointmentsPage() {
                             {app.doctor ? `Dr. ${app.doctor.firstName} ${app.doctor.lastName}` : 'N/A'}
                           </span>
                         </td>
-                        <td className="p-4 capitalize text-text-secondary">
-                          {app.type.replace('_', ' ')}
+                        <td className="p-4">
+                          {getVisitReasonBadge(app)}
                         </td>
                         <td className="p-4 text-center">
                           <span className={`inline-flex px-2.5 py-0.5 border text-xs font-semibold rounded-full capitalize ${getStatusStyle(app.status)}`}>
@@ -782,16 +850,19 @@ export default function AppointmentsPage() {
                   {/* Appointment Type and Duration */}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-text-secondary uppercase">Treatment Type</label>
+                      <label className="text-xs font-semibold text-text-secondary uppercase">Why Patient Came (Visit Reason)</label>
                       <select
                         value={apptType}
                         onChange={(e) => setApptType(e.target.value)}
                         className="w-full bg-background border border-border focus:border-primary px-3.5 py-2 text-sm rounded-lg outline-none text-text-primary transition-colors"
                       >
-                        <option value="NEW_PATIENT">New Patient Visit</option>
-                        <option value="FOLLOW_UP">Follow-Up Consultation</option>
-                        <option value="WALK_IN">Walk-In Checkup</option>
-                        <option value="EMERGENCY">Emergency Service</option>
+                        <option value="CHECKUP_GENERAL">🩺 General Checkup</option>
+                        <option value="FOLLOW_UP_POST_TX">🔄 Follow-Up Consultation</option>
+                        <option value="CHECKUP_WELLNESS">✨ Annual Wellness / Health Check</option>
+                        <option value="LAB_REPORT_REVIEW">🧪 Diagnostic Lab Report Review</option>
+                        <option value="PROCEDURE_INJECTION">💉 Vaccination / Minor Procedure</option>
+                        <option value="EMERGENCY_TRIAGE">🚨 Emergency Triage</option>
+                        <option value="SECOND_OPINION">👨‍⚕️ Specialist Second Opinion</option>
                       </select>
                     </div>
 
