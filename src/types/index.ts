@@ -167,6 +167,11 @@ export enum Permission {
   EMERGENCY_VIEW = "EMERGENCY_VIEW",
   EMERGENCY_TRIAGE_CREATE = "EMERGENCY_TRIAGE_CREATE",
   EMERGENCY_MLC_MANAGE = "EMERGENCY_MLC_MANAGE",
+
+  // ABDM (Ayushman Bharat Digital Mission) & HL7 FHIR Interoperability
+  ABDM_PROFILE_VIEW = "ABDM_PROFILE_VIEW",
+  ABDM_LINK_MANAGE = "ABDM_LINK_MANAGE",
+  FHIR_BUNDLE_EXPORT = "FHIR_BUNDLE_EXPORT",
 }
 
 export type PermissionType = "MENU" | "SCREEN" | "ACTION" | "DATA_SCOPE";
@@ -295,6 +300,9 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
   { key: Permission.NURSE_MAR_VIEW, name: "View Nursing MAR & Vitals", module: "Nursing", description: "Access patient medication schedules, TPR vitals curves, and ward shift rosters", type: "MENU" },
   { key: Permission.NURSE_MAR_ADMINISTER, name: "Administer Scheduled Medication", module: "Nursing", description: "Sign off medication doses as administered, held, or refused with clinical remarks", type: "ACTION" },
   { key: Permission.NURSE_HANDOVER, name: "Nurse Shift Handover", module: "Nursing", description: "Submit and acknowledge structured SBAR ward shift handover notes", type: "ACTION" },
+  { key: Permission.ABDM_PROFILE_VIEW, name: "View ABDM Profiles & Records", module: "ABDM & FHIR Gateway", description: "Access patient ABHA health identifiers, KYC status, and linked records", type: "MENU" },
+  { key: Permission.ABDM_LINK_MANAGE, name: "Generate / Link ABHA & Consent", module: "ABDM & FHIR Gateway", description: "Enroll citizens, generate 14-digit ABHA ID, verify OTP, and manage patient consent", type: "ACTION" },
+  { key: Permission.FHIR_BUNDLE_EXPORT, name: "Generate & Export HL7 FHIR Bundles", module: "ABDM & FHIR Gateway", description: "Convert clinical consultations, prescriptions, and summaries into compliant HL7 FHIR R4 JSON bundles", type: "ACTION" },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -343,6 +351,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.EMERGENCY_VIEW,
     Permission.EMERGENCY_TRIAGE_CREATE,
     Permission.EMERGENCY_MLC_MANAGE,
+    Permission.ABDM_PROFILE_VIEW,
+    Permission.ABDM_LINK_MANAGE,
+    Permission.FHIR_BUNDLE_EXPORT,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -384,6 +395,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.OT_SCHEDULE_MANAGE,
     Permission.EMERGENCY_VIEW,
     Permission.EMERGENCY_TRIAGE_CREATE,
+    Permission.ABDM_PROFILE_VIEW,
+    Permission.ABDM_LINK_MANAGE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
@@ -408,6 +421,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PAYMENT_VIEW,
     Permission.FOLLOWUP_VIEW,
     Permission.IPD_VIEW,
+    Permission.ABDM_PROFILE_VIEW,
   ],
 };
 
@@ -1667,6 +1681,62 @@ export interface EmergencySummaryDetails {
   totalMlcCases: number;
   admittedCount: number;
 }
+
+export interface AbhaProfileDetails {
+  id: string;
+  clinicId: string;
+  patientId: string;
+  abhaNumber?: string | null;
+  abhaAddress?: string | null;
+  healthIdNumber?: string | null;
+  kycVerified: boolean;
+  verificationMethod?: string | null;
+  consentStatus: string;
+  linkToken?: string | null;
+  hipId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  patient?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    patientCode: string;
+    phone?: string;
+    gender?: string;
+    dateOfBirth?: string;
+  };
+}
+
+export interface FhirBundleDetails {
+  id: string;
+  clinicId: string;
+  patientId: string;
+  bundleType: string;
+  fhirVersion: string;
+  bundleJson: Record<string, unknown>;
+  status: string;
+  exportUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  patient?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    patientCode: string;
+  };
+}
+
+export interface AbdmSummaryDetails {
+  totalLinkedAbha: number;
+  kycVerifiedCount: number;
+  totalFhirBundles: number;
+  activeConsents: number;
+  bundleBreakdown: Array<{
+    type: string;
+    count: number;
+  }>;
+}
+
 
 
 

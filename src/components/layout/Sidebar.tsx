@@ -60,6 +60,7 @@ import {
   Building2,
   Scissors,
   Siren,
+  Globe,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -242,6 +243,13 @@ const MENU_CATEGORIES: MenuCategory[] = [
         path: "/notifications",
         permission: Permission.NOTIFICATION_VIEW,
         apiEndpoint: "notifications",
+      },
+      {
+        label: "ABDM & FHIR Gateway",
+        icon: Globe,
+        path: "/abdm",
+        permission: Permission.ABDM_PROFILE_VIEW,
+        apiEndpoint: "abdm/summary",
       },
     ],
   },
