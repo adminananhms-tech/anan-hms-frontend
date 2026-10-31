@@ -56,6 +56,7 @@ import {
   Activity,
   SlidersHorizontal,
   Pill,
+  HeartPulse,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -154,6 +155,13 @@ const MENU_CATEGORIES: MenuCategory[] = [
         path: "/pharmacy",
         permission: Permission.PHARMACY_VIEW,
         apiEndpoint: "pharmacy/items",
+      },
+      {
+        label: "Nursing Station (MAR)",
+        icon: HeartPulse,
+        path: "/nursing",
+        permission: Permission.NURSE_MAR_VIEW,
+        apiEndpoint: "nursing/schedules",
       },
     ],
   },

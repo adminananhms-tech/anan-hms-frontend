@@ -147,6 +147,11 @@ export enum Permission {
   PHARMACY_INVENTORY_MANAGE = "PHARMACY_INVENTORY_MANAGE",
   PHARMACY_DISPENSE = "PHARMACY_DISPENSE",
   PHARMACY_PURCHASE_ORDER = "PHARMACY_PURCHASE_ORDER",
+
+  // Nursing Station & MAR
+  NURSE_MAR_VIEW = "NURSE_MAR_VIEW",
+  NURSE_MAR_ADMINISTER = "NURSE_MAR_ADMINISTER",
+  NURSE_HANDOVER = "NURSE_HANDOVER",
 }
 
 export type PermissionType = "MENU" | "SCREEN" | "ACTION" | "DATA_SCOPE";
@@ -270,6 +275,11 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
   { key: Permission.PHARMACY_INVENTORY_MANAGE, name: "Manage Pharmacy Stock", module: "Pharmacy", description: "Add medications, inward batches, and track reorder levels", type: "ACTION" },
   { key: Permission.PHARMACY_DISPENSE, name: "Dispense Medications", module: "Pharmacy", description: "Dispense medications against prescriptions with FEFO deductions", type: "ACTION" },
   { key: Permission.PHARMACY_PURCHASE_ORDER, name: "Manage Pharmacy Vendors", module: "Pharmacy", description: "Register wholesale suppliers and log inward purchases", type: "ACTION" },
+
+  // Nursing Station & MAR
+  { key: Permission.NURSE_MAR_VIEW, name: "View Nursing MAR & Vitals", module: "Nursing", description: "Access patient medication schedules, TPR vitals curves, and ward shift rosters", type: "MENU" },
+  { key: Permission.NURSE_MAR_ADMINISTER, name: "Administer Scheduled Medication", module: "Nursing", description: "Sign off medication doses as administered, held, or refused with clinical remarks", type: "ACTION" },
+  { key: Permission.NURSE_HANDOVER, name: "Nurse Shift Handover", module: "Nursing", description: "Submit and acknowledge structured SBAR ward shift handover notes", type: "ACTION" },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -309,6 +319,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.IPD_DISCHARGE,
     Permission.NOTIFICATION_VIEW,
     Permission.PHARMACY_VIEW,
+    Permission.NURSE_MAR_VIEW,
+    Permission.NURSE_MAR_ADMINISTER,
+    Permission.NURSE_HANDOVER,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -341,6 +354,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.NOTIFICATION_VIEW,
     Permission.PHARMACY_VIEW,
     Permission.PHARMACY_DISPENSE,
+    Permission.NURSE_MAR_VIEW,
+    Permission.NURSE_HANDOVER,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
@@ -1302,6 +1317,88 @@ export interface PharmacyDispenseDetails {
     lastName: string;
     email?: string;
   };
+  createdAt: string;
+}
+
+// ==========================================
+// NURSING STATION & MAR TYPES
+// ==========================================
+
+export interface MedicationScheduleDetails {
+  id: string;
+  clinicId: string;
+  admissionId: string;
+  medicineName: string;
+  dosage: string;
+  route: string;
+  frequency: string;
+  scheduledTime: string;
+  status: 'PENDING' | 'GIVEN' | 'MISSED' | 'REFUSED' | 'HELD';
+  administeredAt?: string | null;
+  administeredBy?: string | null;
+  remarks?: string | null;
+  isOverdue?: boolean;
+  admission?: {
+    id: string;
+    admissionNumber: string;
+    patient?: {
+      id: string;
+      patientCode: string;
+      firstName: string;
+      lastName: string;
+      gender: string;
+    };
+    bed?: {
+      id: string;
+      bedNumber: string;
+      room?: {
+        roomNumber: string;
+        roomType: string;
+      };
+    };
+  };
+  nurse?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  } | null;
+  createdAt: string;
+}
+
+export interface TprVitalsDetails {
+  id: string;
+  recordedAt: string;
+  temperatureF: number;
+  pulseBpm: number;
+  respirationRate: number;
+  systolicBp: number;
+  diastolicBp: number;
+  spo2Percent: number;
+  notes?: string;
+}
+
+export interface ShiftHandoverDetails {
+  id: string;
+  clinicId: string;
+  wardName: string;
+  shiftName: 'MORNING' | 'EVENING' | 'NIGHT';
+  handoverDate: string;
+  outgoingNurseId: string;
+  incomingNurseId?: string | null;
+  criticalAlerts?: string | null;
+  notes: string;
+  status: 'SUBMITTED' | 'ACKNOWLEDGED';
+  acknowledgedAt?: string | null;
+  outgoingNurse?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  incomingNurse?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  } | null;
   createdAt: string;
 }
 
