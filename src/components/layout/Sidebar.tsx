@@ -57,6 +57,7 @@ import {
   SlidersHorizontal,
   Pill,
   HeartPulse,
+  Building2,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -176,6 +177,13 @@ const MENU_CATEGORIES: MenuCategory[] = [
         path: "/billing",
         permission: Permission.INVOICE_VIEW,
         apiEndpoint: "invoices",
+      },
+      {
+        label: "TPA & Insurance Desk",
+        icon: Building2,
+        path: "/tpa",
+        permission: Permission.INSURANCE_VIEW,
+        apiEndpoint: "insurance/claims",
       },
       {
         label: "Revenue Control",

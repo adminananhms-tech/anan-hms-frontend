@@ -152,6 +152,11 @@ export enum Permission {
   NURSE_MAR_VIEW = "NURSE_MAR_VIEW",
   NURSE_MAR_ADMINISTER = "NURSE_MAR_ADMINISTER",
   NURSE_HANDOVER = "NURSE_HANDOVER",
+
+  // TPA & Cashless Insurance Desk
+  INSURANCE_VIEW = "INSURANCE_VIEW",
+  INSURANCE_CLAIM_MANAGE = "INSURANCE_CLAIM_MANAGE",
+  INSURANCE_SETTLEMENT = "INSURANCE_SETTLEMENT",
 }
 
 export type PermissionType = "MENU" | "SCREEN" | "ACTION" | "DATA_SCOPE";
@@ -356,6 +361,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PHARMACY_DISPENSE,
     Permission.NURSE_MAR_VIEW,
     Permission.NURSE_HANDOVER,
+    Permission.INSURANCE_VIEW,
+    Permission.INSURANCE_CLAIM_MANAGE,
+    Permission.INSURANCE_SETTLEMENT,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
@@ -1401,4 +1409,88 @@ export interface ShiftHandoverDetails {
   } | null;
   createdAt: string;
 }
+
+// WHY: Master directory types for cashless health insurers and TPAs
+export interface InsuranceProviderDetails {
+  id: string;
+  clinicId: string;
+  name: string;
+  code?: string | null;
+  tpaEmail?: string | null;
+  tpaPortalUrl?: string | null;
+  tollFreeNumber?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  _count?: {
+    claims: number;
+  };
+}
+
+// WHY: Cashless insurance pre-auth and claim life-cycle tracking interface
+export interface InsuranceClaimDetails {
+  id: string;
+  clinicId: string;
+  claimNumber: string;
+  admissionId: string;
+  patientId: string;
+  providerId: string;
+  policyNumber: string;
+  tpaCardId?: string | null;
+  corporateName?: string | null;
+  preAuthAmountReq: number;
+  preAuthAmountAppr: number;
+  finalClaimAmount: number;
+  approvedAmount: number;
+  coPayAmount: number;
+  deductionAmount: number;
+  deductionReason?: string | null;
+  status: 'PRE_AUTH_PENDING' | 'PRE_AUTH_APPROVED' | 'PRE_AUTH_QUERY' | 'ENHANCEMENT_REQUESTED' | 'SETTLED' | 'REJECTED';
+  documentsBundleUrl?: string | null;
+  submittedAt?: string | null;
+  settledAt?: string | null;
+  createdAt: string;
+  patient?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    patientCode: string;
+    phone: string;
+    gender?: string;
+    dateOfBirth?: string;
+  };
+  provider?: {
+    id: string;
+    name: string;
+    code?: string | null;
+    tpaEmail?: string | null;
+    tollFreeNumber?: string | null;
+  };
+  admission?: {
+    id: string;
+    admissionNumber: string;
+    status: string;
+    admissionDate?: string;
+    bed?: {
+      bedNumber: string;
+      room?: {
+        roomNumber: string;
+        roomType: string;
+      };
+    };
+  };
+}
+
+export interface InsuranceSummaryDetails {
+  totalClaims: number;
+  preAuthPending: number;
+  preAuthApproved: number;
+  enhancementRequested: number;
+  settledClaims: number;
+  rejectedClaims: number;
+  totalPreAuthRequested: number;
+  totalApprovedValue: number;
+  totalCoPayValue: number;
+  totalDeductions: number;
+}
+
 
