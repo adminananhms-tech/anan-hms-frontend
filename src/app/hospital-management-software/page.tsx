@@ -293,8 +293,8 @@ export default function HospitalManagementSoftwarePage() {
             </div>
           </Link>
 
-          {/* Navigation Links (Visible on desktop 1280px+ to ensure zero overlap) */}
-          <div className="hidden xl:flex items-center gap-6 shrink-0">
+          {/* Navigation Links (Visible on ultra-wide desktop 1440px+ to ensure zero overlap) */}
+          <div className="hidden 2xl:flex items-center gap-5 shrink-0">
             <a href="#tour" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
               Tour
             </a>
@@ -344,7 +344,7 @@ export default function HospitalManagementSoftwarePage() {
           </div>
 
           {/* Mobile & Tablet Hamburger Toggle */}
-          <div className="flex xl:hidden items-center gap-2">
+          <div className="flex 2xl:hidden items-center gap-2">
             <button
               onClick={() => setIsModalOpen(true)}
               className="sm:hidden inline-flex items-center justify-center rounded-lg font-bold bg-sky-600 text-white px-3 py-1.5 text-xs shadow-xs whitespace-nowrap"
@@ -363,7 +363,7 @@ export default function HospitalManagementSoftwarePage() {
 
         {/* Mobile & Tablet Slide-Down Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="2xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
             <div className="flex flex-col space-y-2.5 text-sm font-medium text-slate-700">
               <a
                 href="#tour"

@@ -49,6 +49,9 @@ export class ApiError extends Error {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
+// WHY: Mutex flag preventing concurrent 401/403 responses from triggering redundant storage wipes and window redirect loops.
+let isRedirectingToLogin = false;
+
 /**
  * Function: isJwtExpired
  *
@@ -181,30 +184,36 @@ export async function apiClient<T = any>(
         endpoint.includes("auth/accept-invite");
 
       if (isAuthExpiry && typeof window !== "undefined" && !isPublicAuthEndpoint) {
-        // WARNING: Purging stored credentials across all web storage engines
-        // forces the client to re-authenticate and prevents infinite request loops with stale tokens.
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
-        localStorage.removeItem("user_context");
-        sessionStorage.removeItem("access_token");
-        sessionStorage.removeItem("refresh_token");
-        sessionStorage.removeItem("user_context");
-        dataCache.clear();
+        if (!isRedirectingToLogin) {
+          isRedirectingToLogin = true;
 
-        const noticeCode = responseData?.message?.toLowerCase().includes("password")
-          ? "password_expired"
-          : "session_expired";
+          // WARNING: Purging stored credentials across all web storage engines
+          // forces the client to re-authenticate and prevents infinite request loops with stale tokens.
+          localStorage.removeItem("access_token");
+          localStorage.removeItem("refresh_token");
+          localStorage.removeItem("user_context");
+          sessionStorage.removeItem("access_token");
+          sessionStorage.removeItem("refresh_token");
+          sessionStorage.removeItem("user_context");
+          dataCache.clear();
 
-        const isPublicRoute =
-          window.location.pathname === "/" ||
-          window.location.pathname.startsWith("/hospital-management-software") ||
-          window.location.pathname.startsWith("/login") ||
-          window.location.pathname.startsWith("/register");
+          const noticeCode = responseData?.message?.toLowerCase().includes("password")
+            ? "password_expired"
+            : "session_expired";
 
-        // WHY: Only redirect unauthenticated/expired sessions if they are on protected views.
-        // Public landing visitors on '/' should never be force-routed to login.
-        if (!isPublicRoute) {
-          window.location.href = `/login?notice=${noticeCode}`;
+          const isPublicRoute =
+            window.location.pathname === "/" ||
+            window.location.pathname.startsWith("/hospital-management-software") ||
+            window.location.pathname.startsWith("/login") ||
+            window.location.pathname.startsWith("/register");
+
+          // WHY: Only redirect unauthenticated/expired sessions if they are on protected views.
+          // Public landing visitors on '/' should never be force-routed to login.
+          if (!isPublicRoute) {
+            window.location.href = `/login?notice=${noticeCode}`;
+          } else {
+            isRedirectingToLogin = false;
+          }
         }
       }
 
