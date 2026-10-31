@@ -59,6 +59,7 @@ import {
   HeartPulse,
   Building2,
   Scissors,
+  Siren,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -171,6 +172,13 @@ const MENU_CATEGORIES: MenuCategory[] = [
         path: "/ot",
         permission: Permission.OT_VIEW,
         apiEndpoint: "ot/bookings",
+      },
+      {
+        label: "Emergency & Trauma (ER)",
+        icon: Siren,
+        path: "/emergency",
+        permission: Permission.EMERGENCY_VIEW,
+        apiEndpoint: "emergency/encounters",
       },
     ],
   },

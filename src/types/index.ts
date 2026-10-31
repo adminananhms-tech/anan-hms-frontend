@@ -162,6 +162,11 @@ export enum Permission {
   OT_VIEW = "OT_VIEW",
   OT_SCHEDULE_MANAGE = "OT_SCHEDULE_MANAGE",
   OT_SURGERY_RECORD = "OT_SURGERY_RECORD",
+
+  // Emergency & Trauma Care (ESI & MLC)
+  EMERGENCY_VIEW = "EMERGENCY_VIEW",
+  EMERGENCY_TRIAGE_CREATE = "EMERGENCY_TRIAGE_CREATE",
+  EMERGENCY_MLC_MANAGE = "EMERGENCY_MLC_MANAGE",
 }
 
 export type PermissionType = "MENU" | "SCREEN" | "ACTION" | "DATA_SCOPE";
@@ -335,6 +340,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.OT_VIEW,
     Permission.OT_SCHEDULE_MANAGE,
     Permission.OT_SURGERY_RECORD,
+    Permission.EMERGENCY_VIEW,
+    Permission.EMERGENCY_TRIAGE_CREATE,
+    Permission.EMERGENCY_MLC_MANAGE,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -374,6 +382,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.INSURANCE_SETTLEMENT,
     Permission.OT_VIEW,
     Permission.OT_SCHEDULE_MANAGE,
+    Permission.EMERGENCY_VIEW,
+    Permission.EMERGENCY_TRIAGE_CREATE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
@@ -1595,6 +1605,69 @@ export interface OtSummaryDetails {
   electiveCases: number;
   totalBookings: number;
 }
+
+// WHY: Emergency Department triage encounter & Medico-Legal Case interface
+export interface EmergencyEncounterDetails {
+  id: string;
+  clinicId: string;
+  encounterNumber: string;
+  patientId: string;
+  doctorId?: string | null;
+  nurseId?: string | null;
+  bedNumber?: string | null;
+  esiLevel: number; // 1 to 5
+  chiefComplaint: string;
+  arrivalMode: 'WALK_IN' | 'AMBULANCE' | 'POLICE' | 'TRANSFER';
+  arrivalVitals?: {
+    temperatureF?: number;
+    pulseBpm?: number;
+    bpSystolic?: number;
+    bpDiastolic?: number;
+    spo2?: number;
+    gcs?: number;
+    painScore?: number;
+  } | null;
+  isMlc: boolean;
+  mlcNumber?: string | null;
+  policeStationName?: string | null;
+  constableBadgeNumber?: string | null;
+  mlcDetails?: string | null;
+  disposition: 'UNDER_TREATMENT' | 'ADMITTED_IPD' | 'TRANSFERRED' | 'DISCHARGED_AMA' | 'DISCHARGED_HOME' | 'DECEASED';
+  dispositionNotes?: string | null;
+  dispositionTime?: string | null;
+  triageTime: string;
+  createdAt: string;
+  patient?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    patientCode: string;
+    phone?: string;
+    gender?: string;
+    dateOfBirth?: string;
+  };
+  doctor?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  } | null;
+  nurse?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  } | null;
+}
+
+export interface EmergencySummaryDetails {
+  totalEncounters: number;
+  activeUnderTreatment: number;
+  esi1Resuscitation: number;
+  esi2Emergent: number;
+  esi3Urgent: number;
+  totalMlcCases: number;
+  admittedCount: number;
+}
+
 
 
 
