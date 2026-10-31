@@ -55,6 +55,7 @@ import {
   Menu,
   Activity,
   SlidersHorizontal,
+  Pill,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -146,6 +147,13 @@ const MENU_CATEGORIES: MenuCategory[] = [
         path: "/lab",
         permission: Permission.LAB_VIEW,
         apiEndpoint: "labs/orders",
+      },
+      {
+        label: "Pharmacy & Stock",
+        icon: Pill,
+        path: "/pharmacy",
+        permission: Permission.PHARMACY_VIEW,
+        apiEndpoint: "pharmacy/items",
       },
     ],
   },

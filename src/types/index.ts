@@ -141,6 +141,12 @@ export enum Permission {
 
   // Patient Portal
   PORTAL_ACCESS_MANAGE = "PORTAL_ACCESS_MANAGE",
+
+  // Hospital Pharmacy & Stock
+  PHARMACY_VIEW = "PHARMACY_VIEW",
+  PHARMACY_INVENTORY_MANAGE = "PHARMACY_INVENTORY_MANAGE",
+  PHARMACY_DISPENSE = "PHARMACY_DISPENSE",
+  PHARMACY_PURCHASE_ORDER = "PHARMACY_PURCHASE_ORDER",
 }
 
 export type PermissionType = "MENU" | "SCREEN" | "ACTION" | "DATA_SCOPE";
@@ -258,6 +264,12 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
   { key: Permission.AUDIT_LOG_VIEW, name: "View Immutable Audit Logs", module: "Audit Logs", description: "Track all administrative and clinical user activities", type: "SCREEN" },
   { key: Permission.AUDIT_LOG_EXPORT, name: "Export Audit Logs", module: "Audit Logs", description: "Download tamper-proof security trails for compliance", type: "ACTION" },
   { key: Permission.SECURITY_MANAGE, name: "Manage Security & Sessions", module: "Security", description: "Terminate sessions and configure auth rules", type: "ACTION" },
+
+  // Hospital Pharmacy & Stock
+  { key: Permission.PHARMACY_VIEW, name: "View Pharmacy & Stock", module: "Pharmacy", description: "Access medicine catalog, batch inventory, and dispense logs", type: "MENU" },
+  { key: Permission.PHARMACY_INVENTORY_MANAGE, name: "Manage Pharmacy Stock", module: "Pharmacy", description: "Add medications, inward batches, and track reorder levels", type: "ACTION" },
+  { key: Permission.PHARMACY_DISPENSE, name: "Dispense Medications", module: "Pharmacy", description: "Dispense medications against prescriptions with FEFO deductions", type: "ACTION" },
+  { key: Permission.PHARMACY_PURCHASE_ORDER, name: "Manage Pharmacy Vendors", module: "Pharmacy", description: "Register wholesale suppliers and log inward purchases", type: "ACTION" },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -296,6 +308,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.IPD_DAILY_LOG,
     Permission.IPD_DISCHARGE,
     Permission.NOTIFICATION_VIEW,
+    Permission.PHARMACY_VIEW,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -326,6 +339,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.IPD_ADMIT,
     Permission.IPD_BED_ASSIGN,
     Permission.NOTIFICATION_VIEW,
+    Permission.PHARMACY_VIEW,
+    Permission.PHARMACY_DISPENSE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
@@ -1170,3 +1185,123 @@ export interface SecurityPostureDetails {
   activeThreatsBlocked: number;
   recentAuditCount: number;
 }
+
+// ==========================================
+// HOSPITAL PHARMACY & INVENTORY TYPES
+// ==========================================
+
+export interface PharmacyItemDetails {
+  id: string;
+  clinicId: string;
+  name: string;
+  genericName: string;
+  category: string;
+  hsnCode?: string | null;
+  scheduleType?: string | null;
+  unit: string;
+  unitsPerPack: number;
+  reorderLevel: number;
+  taxRatePercent: number;
+  isActive: boolean;
+  totalStock?: number;
+  isLowStock?: boolean;
+  batches?: PharmacyBatchDetails[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PharmacyBatchDetails {
+  id: string;
+  clinicId: string;
+  itemId: string;
+  supplierId?: string | null;
+  batchNumber: string;
+  expiryDate: string;
+  purchaseRate: number;
+  mrp: number;
+  salePrice: number;
+  currentStock: number;
+  barcode?: string | null;
+  isExpired?: boolean;
+  isExpiringSoon?: boolean;
+  item?: {
+    id: string;
+    name: string;
+    genericName: string;
+    unit: string;
+    scheduleType?: string | null;
+  };
+  supplier?: {
+    id: string;
+    name: string;
+  } | null;
+  createdAt: string;
+}
+
+export interface PharmacySupplierDetails {
+  id: string;
+  clinicId: string;
+  name: string;
+  contactName?: string | null;
+  dlNumber?: string | null;
+  gstin?: string | null;
+  phone: string;
+  email?: string | null;
+  address?: string | null;
+  creditDays: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface PharmacyDispenseItemDetails {
+  id: string;
+  dispenseId: string;
+  itemId: string;
+  batchId: string;
+  quantity: number;
+  unitPrice: number;
+  taxPercent: number;
+  totalPrice: number;
+  item?: {
+    id: string;
+    name: string;
+    genericName: string;
+    unit: string;
+  };
+  batch?: {
+    id: string;
+    batchNumber: string;
+    expiryDate: string;
+  };
+}
+
+export interface PharmacyDispenseDetails {
+  id: string;
+  clinicId: string;
+  dispenseNumber: string;
+  patientId?: string | null;
+  consultationId?: string | null;
+  admissionId?: string | null;
+  dispensedById: string;
+  totalAmount: number;
+  discountAmount: number;
+  netAmount: number;
+  status: string;
+  notes?: string | null;
+  items: PharmacyDispenseItemDetails[];
+  patient?: {
+    id: string;
+    patientCode: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+  } | null;
+  dispensedByUser?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email?: string;
+  };
+  createdAt: string;
+}
+
