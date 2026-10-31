@@ -157,6 +157,11 @@ export enum Permission {
   INSURANCE_VIEW = "INSURANCE_VIEW",
   INSURANCE_CLAIM_MANAGE = "INSURANCE_CLAIM_MANAGE",
   INSURANCE_SETTLEMENT = "INSURANCE_SETTLEMENT",
+
+  // Operation Theatre (OT) & Anaesthesia
+  OT_VIEW = "OT_VIEW",
+  OT_SCHEDULE_MANAGE = "OT_SCHEDULE_MANAGE",
+  OT_SURGERY_RECORD = "OT_SURGERY_RECORD",
 }
 
 export type PermissionType = "MENU" | "SCREEN" | "ACTION" | "DATA_SCOPE";
@@ -327,6 +332,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.NURSE_MAR_VIEW,
     Permission.NURSE_MAR_ADMINISTER,
     Permission.NURSE_HANDOVER,
+    Permission.OT_VIEW,
+    Permission.OT_SCHEDULE_MANAGE,
+    Permission.OT_SURGERY_RECORD,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -364,6 +372,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.INSURANCE_VIEW,
     Permission.INSURANCE_CLAIM_MANAGE,
     Permission.INSURANCE_SETTLEMENT,
+    Permission.OT_VIEW,
+    Permission.OT_SCHEDULE_MANAGE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
@@ -1492,5 +1502,99 @@ export interface InsuranceSummaryDetails {
   totalCoPayValue: number;
   totalDeductions: number;
 }
+
+// WHY: Operation Theatre room & equipment status interface
+export interface OtRoomDetails {
+  id: string;
+  clinicId: string;
+  name: string;
+  roomType: 'MAJOR' | 'MINOR' | 'CARDIAC' | 'ORTHO' | 'OPHTHALMIC';
+  hasVentilator: boolean;
+  hasCArm: boolean;
+  isActive: boolean;
+  createdAt: string;
+  _count?: {
+    bookings: number;
+  };
+}
+
+// WHY: WHO Surgical Safety Checklist (Sign-in, Time-out, Sign-out)
+export interface OtChecklistDetails {
+  id: string;
+  bookingId: string;
+  signInCompleted: boolean;
+  timeOutCompleted: boolean;
+  signOutCompleted: boolean;
+  notes?: string | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+}
+
+// WHY: Surgical appointment booking dossier
+export interface OtBookingDetails {
+  id: string;
+  clinicId: string;
+  bookingNumber: string;
+  otRoomId: string;
+  patientId: string;
+  admissionId?: string | null;
+  leadSurgeonId: string;
+  anaesthetistId?: string | null;
+  procedureName: string;
+  surgeryType: 'ELECTIVE' | 'EMERGENCY';
+  scheduledDate: string;
+  startTime: string;
+  endTime: string;
+  status: 'SCHEDULED' | 'IN_SURGERY' | 'RECOVERY' | 'COMPLETED' | 'CANCELLED';
+  anaesthesiaType?: string | null;
+  preOpNotes?: string | null;
+  postOpNotes?: string | null;
+  createdAt: string;
+  otRoom?: {
+    id: string;
+    name: string;
+    roomType: string;
+    hasVentilator?: boolean;
+    hasCArm?: boolean;
+  };
+  patient?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    patientCode: string;
+    phone?: string;
+    gender?: string;
+    dateOfBirth?: string;
+  };
+  leadSurgeon?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  anaesthetist?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  } | null;
+  admission?: {
+    id: string;
+    admissionNumber: string;
+    status: string;
+  } | null;
+  checklist?: OtChecklistDetails | null;
+}
+
+export interface OtSummaryDetails {
+  totalRooms: number;
+  activeRooms: number;
+  inSurgeryNow: number;
+  scheduledCount: number;
+  inRecoveryCount: number;
+  completedCount: number;
+  emergencyCases: number;
+  electiveCases: number;
+  totalBookings: number;
+}
+
 
 

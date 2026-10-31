@@ -58,6 +58,7 @@ import {
   Pill,
   HeartPulse,
   Building2,
+  Scissors,
 } from "lucide-react";
 import { backgroundPreloader } from "@/services/background-preloader";
 
@@ -163,6 +164,13 @@ const MENU_CATEGORIES: MenuCategory[] = [
         path: "/nursing",
         permission: Permission.NURSE_MAR_VIEW,
         apiEndpoint: "nursing/schedules",
+      },
+      {
+        label: "Operation Theatre (OT)",
+        icon: Scissors,
+        path: "/ot",
+        permission: Permission.OT_VIEW,
+        apiEndpoint: "ot/bookings",
       },
     ],
   },
