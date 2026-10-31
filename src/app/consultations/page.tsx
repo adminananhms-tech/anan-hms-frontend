@@ -377,10 +377,10 @@ export default function ConsultationsRoomPage() {
 
   return (
     <ProtectedRoute permission={Permission.CONSULTATION_CREATE}>
-      <div className="flex flex-col xl:flex-row gap-6 h-[calc(100vh-140px)] min-h-[600px] overflow-hidden">
+      <div className="flex flex-col xl:flex-row gap-6 h-auto xl:h-[calc(100vh-140px)] min-h-0 xl:min-h-[600px] overflow-visible xl:overflow-hidden">
         
         {/* LEFT COLUMN: Queue Directory Sidebar */}
-        <div className="w-full xl:w-80 flex flex-col glass-card shrink-0">
+        <div className="w-full xl:w-80 flex flex-col glass-card shrink-0 max-h-[350px] xl:max-h-none">
           <div className="p-4 border-b border-border bg-surface/30 space-y-2.5">
             <div className="flex justify-between items-center">
               <div>

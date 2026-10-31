@@ -474,7 +474,7 @@ export default function PatientsPage() {
                     <span>Personal Details</span>
                   </h4>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-text-secondary uppercase">
                         First Name <span className="text-error">*</span>
@@ -504,7 +504,7 @@ export default function PatientsPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-text-secondary uppercase flex items-center space-x-1">
                         <Phone className="w-3.5 h-3.5 text-text-muted" />
@@ -535,7 +535,7 @@ export default function PatientsPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-text-secondary uppercase">
                         Date of Birth <span className="text-error">*</span>
@@ -587,7 +587,7 @@ export default function PatientsPage() {
                     <span>Emergency Contact (Optional)</span>
                   </h4>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-text-secondary uppercase">
                         Contact Name
@@ -650,7 +650,7 @@ export default function PatientsPage() {
                     {/* Slot Booking Fields (Shown when toggle is ON) */}
                     {bookSlotEnabled && (
                       <div className="pt-3 border-t border-primary/10 space-y-4 animate-fade-in">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           {/* Practitioner Selection */}
                           <div className="space-y-1.5">
                             <label className="text-xs font-semibold text-text-secondary uppercase flex items-center space-x-1">
@@ -732,7 +732,7 @@ export default function PatientsPage() {
                         </div>
 
                         {/* Treatment Type & Duration */}
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-1.5">
                             <label className="text-xs font-semibold text-text-secondary uppercase">
                               Treatment Type

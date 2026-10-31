@@ -446,7 +446,7 @@ export default function IpdManagementPage() {
         </div>
 
         {/* Tab switcher */}
-        <div className="flex border-b border-border space-x-6 pb-0.5">
+        <div className="flex border-b border-border space-x-6 pb-0.5 overflow-x-auto whitespace-nowrap table-responsive-container">
           <button
             onClick={() => setActiveTab('matrix')}
             className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 ${

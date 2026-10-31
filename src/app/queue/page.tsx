@@ -661,7 +661,7 @@ export default function QueuePage() {
                   <label className="text-xs font-semibold text-text-secondary uppercase">
                     Why Did The Patient Come? (Visit Reason)
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
                       { id: 'CHECKUP_GENERAL', label: '🩺 General Checkup', desc: 'Routine consultation / illness' },
                       { id: 'FOLLOW_UP_POST_TX', label: '🔄 Follow-Up', desc: 'Post-treatment review' },

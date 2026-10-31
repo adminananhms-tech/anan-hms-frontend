@@ -221,7 +221,7 @@ export default function BillingCenterPage() {
 
           <button
             onClick={fetchInvoices}
-            className="flex items-center justify-center space-x-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors py-2 border border-border rounded-lg bg-background font-semibold"
+            className="flex items-center justify-center space-x-1.5 text-xs text-text-secondary hover:text-text-primary transition-colors py-2 px-4 border border-border rounded-lg bg-background font-semibold"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>

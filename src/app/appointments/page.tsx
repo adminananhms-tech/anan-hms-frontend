@@ -679,7 +679,7 @@ export default function AppointmentsPage() {
                         </div>
                       )}
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
                           <label className="text-[11px] font-semibold text-text-secondary uppercase">
                             First Name <span className="text-error">*</span>
@@ -708,7 +708,7 @@ export default function AppointmentsPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="space-y-1 col-span-1">
                           <label className="text-[11px] font-semibold text-text-secondary uppercase">
                             Phone <span className="text-error">*</span>
@@ -848,7 +848,7 @@ export default function AppointmentsPage() {
                   </div>
 
                   {/* Appointment Type and Duration */}
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-text-secondary uppercase">Why Patient Came (Visit Reason)</label>
                       <select
