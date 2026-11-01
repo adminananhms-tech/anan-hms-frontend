@@ -450,9 +450,13 @@ export interface TagDto {
 export interface ManagedUser {
   id: string;
   email: string;
+  username?: string | null;
   firstName: string;
   lastName: string;
   phone?: string | null;
+  dateOfBirth?: string | Date | null;
+  age?: number | null;
+  gender?: string | null;
   avatarUrl?: string | null;
   isActive: boolean;
   role: UserRole;
@@ -535,11 +539,13 @@ export interface AuthResponse {
 export interface UserProfileDetails {
   id: string;
   email: string;
+  username?: string | null;
   firstName: string;
   lastName: string;
   phone?: string | null;
   avatarUrl?: string | null;
   dateOfBirth?: string | null;
+  age?: number | null;
   gender?: string | null;
   address?: string | null;
   isActive: boolean;

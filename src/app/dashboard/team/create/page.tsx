@@ -45,6 +45,10 @@ export default function CreateTeamMemberPage() {
   // Direct registration fields
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [username, setUsername] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [age, setAge] = useState("");
+  const [gender, setGender] = useState("MALE");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [selectedRole, setSelectedRole] = useState<"DOCTOR" | "RECEPTIONIST" | "LAB_STAFF">("DOCTOR");
@@ -52,6 +56,31 @@ export default function CreateTeamMemberPage() {
   const [consultationFee, setConsultationFee] = useState(500);
   const [department, setDepartment] = useState("Front Desk");
   const [jobTitle, setJobTitle] = useState("Receptionist");
+
+  // Synchronize Date of Birth and Age automatically
+  const handleDobChange = (val: string) => {
+    setDateOfBirth(val);
+    if (val) {
+      const dobDate = new Date(val);
+      if (!isNaN(dobDate.getTime())) {
+        const diffMs = Date.now() - dobDate.getTime();
+        const calculated = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365.25));
+        if (calculated >= 0 && calculated <= 130) {
+          setAge(calculated.toString());
+        }
+      }
+    }
+  };
+
+  const handleAgeChange = (val: string) => {
+    setAge(val);
+    const num = parseInt(val, 10);
+    if (!isNaN(num) && num >= 0 && num <= 130) {
+      const currentYear = new Date().getFullYear();
+      const approxYear = currentYear - num;
+      setDateOfBirth(`${approxYear}-01-01`);
+    }
+  };
 
   // Invite link fields
   const [inviteEmail, setInviteEmail] = useState("");
@@ -81,9 +110,13 @@ export default function CreateTeamMemberPage() {
 
     try {
       await api.post("users", {
-        firstName,
-        lastName,
-        email,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        username: username.trim() || undefined,
+        dateOfBirth: dateOfBirth || undefined,
+        age: age ? Number(age) : undefined,
+        gender: gender || undefined,
+        email: email.trim(),
         password,
         role: selectedRole,
         specialization: selectedRole === "DOCTOR" ? specialization : undefined,
@@ -96,6 +129,10 @@ export default function CreateTeamMemberPage() {
       // Reset
       setFirstName("");
       setLastName("");
+      setUsername("");
+      setDateOfBirth("");
+      setAge("");
+      setGender("MALE");
       setEmail("");
       setPassword("");
     } catch (err: unknown) {
@@ -305,6 +342,67 @@ export default function CreateTeamMemberPage() {
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="e.g. Watson"
+                  className="input w-full text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-text-secondary uppercase">
+                  Custom Username (Handle)
+                </label>
+                <div className="flex items-center">
+                  <span className="px-2.5 py-2 text-xs bg-surface border border-r-0 border-border rounded-l-xl text-primary font-bold">
+                    @
+                  </span>
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ""))}
+                    placeholder="e.g. dr_watson"
+                    className="input w-full text-xs rounded-l-none"
+                  />
+                </div>
+                <p className="text-[10px] text-text-muted">Unique login handle for instant username authentication.</p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-text-secondary uppercase">
+                  Gender
+                </label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="input w-full text-xs"
+                >
+                  <option value="MALE">Male</option>
+                  <option value="FEMALE">Female</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-text-secondary uppercase">
+                  Date of Birth
+                </label>
+                <input
+                  type="date"
+                  value={dateOfBirth}
+                  onChange={(e) => handleDobChange(e.target.value)}
+                  className="input w-full text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-text-secondary uppercase">
+                  Age (Years)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={130}
+                  value={age}
+                  onChange={(e) => handleAgeChange(e.target.value)}
+                  placeholder="Auto-calculated from DOB"
                   className="input w-full text-xs"
                 />
               </div>

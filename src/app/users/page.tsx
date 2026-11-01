@@ -88,6 +88,10 @@ export default function UserManagementPage() {
   // Form states: Create User
   const [createFirstName, setCreateFirstName] = useState("");
   const [createLastName, setCreateLastName] = useState("");
+  const [createUsername, setCreateUsername] = useState("");
+  const [createDob, setCreateDob] = useState("");
+  const [createAge, setCreateAge] = useState("");
+  const [createGender, setCreateGender] = useState("MALE");
   const [createEmail, setCreateEmail] = useState("");
   const [createPassword, setCreatePassword] = useState("");
   const [createPhone, setCreatePhone] = useState("");
@@ -105,6 +109,10 @@ export default function UserManagementPage() {
   // Form states: Edit User
   const [editFirstName, setEditFirstName] = useState("");
   const [editLastName, setEditLastName] = useState("");
+  const [editUsername, setEditUsername] = useState("");
+  const [editDob, setEditDob] = useState("");
+  const [editAge, setEditAge] = useState("");
+  const [editGender, setEditGender] = useState("MALE");
   const [editPhone, setEditPhone] = useState("");
   const [editRole, setEditRole] = useState<UserRole>(UserRole.DOCTOR);
   const [editSelectedTags, setEditSelectedTags] = useState<string[]>([]);
@@ -114,6 +122,34 @@ export default function UserManagementPage() {
   const [editDepartment, setEditDepartment] = useState("");
   const [editJobTitle, setEditJobTitle] = useState("");
   const [editIsActive, setEditIsActive] = useState(true);
+
+  // Helper functions for DOB & Age calculation
+  const handleDobCalculateAge = (val: string, target: "create" | "edit") => {
+    const setDob = target === "create" ? setCreateDob : setEditDob;
+    const setAge = target === "create" ? setCreateAge : setEditAge;
+    setDob(val);
+    if (val) {
+      const dobDate = new Date(val);
+      if (!isNaN(dobDate.getTime())) {
+        const diffMs = Date.now() - dobDate.getTime();
+        const calculated = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365.25));
+        if (calculated >= 0 && calculated <= 130) {
+          setAge(calculated.toString());
+        }
+      }
+    }
+  };
+
+  const handleAgeCalculateDob = (val: string, target: "create" | "edit") => {
+    const setDob = target === "create" ? setCreateDob : setEditDob;
+    const setAge = target === "create" ? setCreateAge : setEditAge;
+    setAge(val);
+    const num = parseInt(val, 10);
+    if (!isNaN(num) && num >= 0 && num <= 130) {
+      const approxYear = new Date().getFullYear() - num;
+      setDob(`${approxYear}-01-01`);
+    }
+  };
 
   // Inline Custom Tag creation in modals
   const [customTagName, setCustomTagName] = useState("");
@@ -299,6 +335,10 @@ export default function UserManagementPage() {
       const payload: Record<string, unknown> = {
         firstName: createFirstName.trim(),
         lastName: createLastName.trim(),
+        username: createUsername.trim() || undefined,
+        dateOfBirth: createDob || undefined,
+        age: createAge ? Number(createAge) : undefined,
+        gender: createGender || undefined,
         email: createEmail.trim(),
         password: createPassword,
         phone: createPhone.trim() || undefined,
@@ -337,6 +377,10 @@ export default function UserManagementPage() {
   const resetCreateForm = () => {
     setCreateFirstName("");
     setCreateLastName("");
+    setCreateUsername("");
+    setCreateDob("");
+    setCreateAge("");
+    setCreateGender("NOT_SPECIFIED");
     setCreateEmail("");
     setCreatePassword("");
     setCreatePhone("");
@@ -357,6 +401,10 @@ export default function UserManagementPage() {
     setSelectedUser(user);
     setEditFirstName(user.firstName);
     setEditLastName(user.lastName);
+    setEditUsername(user.username || "");
+    setEditDob(user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().split("T")[0] : "");
+    setEditAge(user.age !== null && user.age !== undefined ? String(user.age) : "");
+    setEditGender(user.gender || "NOT_SPECIFIED");
     setEditPhone(user.phone || "");
     setEditRole(user.role);
     setEditSelectedTags(user.tags.map((t) => t.name));
@@ -397,6 +445,10 @@ export default function UserManagementPage() {
       const payload: Record<string, unknown> = {
         firstName: editFirstName.trim(),
         lastName: editLastName.trim(),
+        username: editUsername.trim() || undefined,
+        dateOfBirth: editDob || undefined,
+        age: editAge ? Number(editAge) : undefined,
+        gender: editGender || undefined,
         phone: editPhone.trim() || undefined,
         tags: editSelectedTags,
         isActive: editIsActive,
@@ -753,15 +805,27 @@ export default function UserManagementPage() {
                                 {u.lastName ? u.lastName[0] : ""}
                               </div>
                               <div className="min-w-0">
-                                <div className="font-semibold text-text-primary flex items-center space-x-1.5">
+                                <div className="font-semibold text-text-primary flex items-center space-x-1.5 flex-wrap">
                                   <span>{u.firstName} {u.lastName}</span>
+                                  {u.username && (
+                                    <span className="text-[11px] font-mono text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">
+                                      @{u.username}
+                                    </span>
+                                  )}
                                   {isSelf && (
                                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/20 text-primary font-bold">
                                       You
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs text-text-secondary truncate">{u.email}</div>
+                                <div className="text-xs text-text-secondary truncate flex items-center space-x-2">
+                                  <span>{u.email}</span>
+                                  {((u.age !== null && u.age !== undefined) || (u.gender && u.gender !== "NOT_SPECIFIED")) && (
+                                    <span className="text-[11px] text-text-secondary/70">
+                                      • {u.age !== null && u.age !== undefined ? `${u.age} yrs` : ""}{u.gender && u.gender !== "NOT_SPECIFIED" ? ` (${u.gender.toLowerCase()})` : ""}
+                                    </span>
+                                  )}
+                                </div>
                                 {u.phone && (
                                   <div className="text-[11px] text-text-secondary/70">{u.phone}</div>
                                 )}
@@ -1119,6 +1183,71 @@ export default function UserManagementPage() {
                   </div>
                 </div>
 
+                {/* Username & Gender */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Username (Optional)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary font-mono text-sm">@</span>
+                      <input
+                        type="text"
+                        placeholder="sarah_patel"
+                        value={createUsername}
+                        onChange={(e) => setCreateUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ""))}
+                        className="w-full pl-8 pr-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary font-mono"
+                      />
+                    </div>
+                    <p className="text-[11px] text-text-secondary">Unique handle for direct credential sign-in.</p>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Gender
+                    </label>
+                    <select
+                      value={createGender}
+                      onChange={(e) => setCreateGender(e.target.value)}
+                      className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                    >
+                      <option value="NOT_SPECIFIED">Prefer not to say</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Date of Birth & Age (Auto synchronized) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Date of Birth
+                    </label>
+                    <input
+                      type="date"
+                      value={createDob}
+                      onChange={(e) => handleDobCalculateAge(e.target.value, "create")}
+                      max={new Date().toISOString().split("T")[0]}
+                      className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Age (Years)
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 32"
+                      value={createAge}
+                      onChange={(e) => handleAgeCalculateDob(e.target.value, "create")}
+                      min={0}
+                      max={130}
+                      className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
                 {/* Initial Password */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
@@ -1432,6 +1561,70 @@ export default function UserManagementPage() {
                   />
                 </div>
 
+                {/* Username & Gender */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Username (Optional)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary font-mono text-sm">@</span>
+                      <input
+                        type="text"
+                        placeholder="username"
+                        value={editUsername}
+                        onChange={(e) => setEditUsername(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ""))}
+                        className="w-full pl-8 pr-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary font-mono"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Gender
+                    </label>
+                    <select
+                      value={editGender}
+                      onChange={(e) => setEditGender(e.target.value)}
+                      className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                    >
+                      <option value="NOT_SPECIFIED">Prefer not to say</option>
+                      <option value="MALE">Male</option>
+                      <option value="FEMALE">Female</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Date of Birth & Age (Auto synchronized) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Date of Birth
+                    </label>
+                    <input
+                      type="date"
+                      value={editDob}
+                      onChange={(e) => handleDobCalculateAge(e.target.value, "edit")}
+                      max={new Date().toISOString().split("T")[0]}
+                      className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
+                      Age (Years)
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 32"
+                      value={editAge}
+                      onChange={(e) => handleAgeCalculateDob(e.target.value, "edit")}
+                      min={0}
+                      max={130}
+                      className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-sm text-text-primary outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
                 {/* Role modification (if authorized) */}
                 {(isSuperAdmin || (userRole === UserRole.CLINIC_ADMIN && editRole !== UserRole.SUPER_ADMIN && editRole !== UserRole.CLINIC_ADMIN)) && (
                   <div className="space-y-1.5">
@@ -1620,8 +1813,13 @@ export default function UserManagementPage() {
                     {selectedUser.lastName[0]}
                   </div>
                   <div>
-                    <h2 className="text-lg font-bold text-text-primary">
-                      {selectedUser.firstName} {selectedUser.lastName}
+                    <h2 className="text-lg font-bold text-text-primary flex items-center space-x-2">
+                      <span>{selectedUser.firstName} {selectedUser.lastName}</span>
+                      {selectedUser.username && (
+                        <span className="text-xs font-mono text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
+                          @{selectedUser.username}
+                        </span>
+                      )}
                     </h2>
                     <p className="text-xs text-text-secondary">{selectedUser.email}</p>
                   </div>
@@ -1670,6 +1868,33 @@ export default function UserManagementPage() {
                     <div className="text-[11px] text-text-secondary">Phone Number</div>
                     <div className="mt-1 font-medium text-text-primary">
                       {selectedUser.phone || "Not provided"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Demographics / Identity Row */}
+                <div className="grid grid-cols-3 gap-3 p-3 rounded-xl bg-surface border border-border">
+                  <div>
+                    <div className="text-[11px] text-text-secondary">Age / DOB</div>
+                    <div className="mt-1 font-medium text-text-primary">
+                      {selectedUser.age !== null && selectedUser.age !== undefined ? `${selectedUser.age} yrs` : "N/A"}
+                      {selectedUser.dateOfBirth && (
+                        <span className="text-[10px] text-text-secondary block">
+                          {new Date(selectedUser.dateOfBirth).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-text-secondary">Gender</div>
+                    <div className="mt-1 font-medium text-text-primary">
+                      {selectedUser.gender && selectedUser.gender !== "NOT_SPECIFIED" ? selectedUser.gender : "Not Specified"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-text-secondary">Username Handle</div>
+                    <div className="mt-1 font-mono text-xs text-primary font-semibold truncate">
+                      {selectedUser.username ? `@${selectedUser.username}` : "None"}
                     </div>
                   </div>
                 </div>
