@@ -266,6 +266,19 @@ export default function HospitalManagementSoftwarePage() {
     });
   };
 
+  /**
+   * Smoothly scrolls to target section on landing page while accounting for sticky header offset
+   */
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+      window.history.pushState(null, "", `#${id}`);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans selection:bg-sky-600 selection:text-white">
       {/* 1. CLEAN GLASSMORPHIC HEADER */}
@@ -293,27 +306,55 @@ export default function HospitalManagementSoftwarePage() {
             </div>
           </Link>
 
-          {/* Navigation Links (Visible on ultra-wide desktop 1440px+ to ensure zero overlap) */}
-          <div className="hidden 2xl:flex items-center gap-5 shrink-0">
-            <a href="#tour" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
+          {/* Navigation Links */}
+          <div className="hidden xl:flex items-center gap-5 shrink-0">
+            <a
+              href="#tour"
+              onClick={(e) => scrollToSection(e, "tour")}
+              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+            >
               Tour
             </a>
-            <a href="#departments" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
+            <a
+              href="#departments"
+              onClick={(e) => scrollToSection(e, "departments")}
+              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+            >
               Departments
             </a>
-            <a href="#advantages" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
+            <a
+              href="#advantages"
+              onClick={(e) => scrollToSection(e, "advantages")}
+              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+            >
               Why Anan
             </a>
-            <a href="#pricing" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
+            <a
+              href="#pricing"
+              onClick={(e) => scrollToSection(e, "pricing")}
+              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+            >
               Pricing Plans
             </a>
-            <a href="#calculator" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
+            <a
+              href="#calculator"
+              onClick={(e) => scrollToSection(e, "calculator")}
+              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+            >
               ROI Estimator
             </a>
-            <a href="#abdm" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
-              ABDM & Security
+            <a
+              href="#abdm"
+              onClick={(e) => scrollToSection(e, "abdm")}
+              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              ABDM &amp; Security
             </a>
-            <a href="#faqs" className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap">
+            <a
+              href="#faqs"
+              onClick={(e) => scrollToSection(e, "faqs")}
+              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+            >
               FAQ
             </a>
           </div>
@@ -344,7 +385,7 @@ export default function HospitalManagementSoftwarePage() {
           </div>
 
           {/* Mobile & Tablet Hamburger Toggle */}
-          <div className="flex 2xl:hidden items-center gap-2">
+          <div className="flex xl:hidden items-center gap-2">
             <button
               onClick={() => setIsModalOpen(true)}
               className="sm:hidden inline-flex items-center justify-center rounded-lg font-bold bg-sky-600 text-white px-3 py-1.5 text-xs shadow-xs whitespace-nowrap"
@@ -363,54 +404,54 @@ export default function HospitalManagementSoftwarePage() {
 
         {/* Mobile & Tablet Slide-Down Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="2xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
             <div className="flex flex-col space-y-2.5 text-sm font-medium text-slate-700">
               <a
                 href="#tour"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-sky-600 transition-colors"
+                onClick={(e) => scrollToSection(e, "tour")}
+                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 Tour
               </a>
               <a
                 href="#departments"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-sky-600 transition-colors"
+                onClick={(e) => scrollToSection(e, "departments")}
+                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 Departments
               </a>
               <a
                 href="#advantages"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-sky-600 transition-colors"
+                onClick={(e) => scrollToSection(e, "advantages")}
+                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 Why Anan
               </a>
               <a
                 href="#pricing"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-sky-600 transition-colors"
+                onClick={(e) => scrollToSection(e, "pricing")}
+                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 Pricing Plans
               </a>
               <a
                 href="#calculator"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-sky-600 transition-colors"
+                onClick={(e) => scrollToSection(e, "calculator")}
+                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 ROI Estimator
               </a>
               <a
                 href="#abdm"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-sky-600 transition-colors"
+                onClick={(e) => scrollToSection(e, "abdm")}
+                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
               >
-                ABDM & Security
+                ABDM &amp; Security
               </a>
               <a
                 href="#faqs"
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-1 hover:text-sky-600 transition-colors"
+                onClick={(e) => scrollToSection(e, "faqs")}
+                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 FAQ
               </a>
@@ -591,7 +632,7 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 3. EXECUTIVE PROBLEM MATRIX: Legacy Frustrations vs. Anan Solution */}
-      <section id="advantages" className="py-20 bg-slate-50 border-b border-slate-200">
+      <section id="advantages" className="py-20 bg-slate-50 border-b border-slate-200 scroll-mt-20">
         <div className="mx-auto max-w-6xl px-6">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
@@ -654,8 +695,9 @@ export default function HospitalManagementSoftwarePage() {
         </div>
       </section>
 
-      {/* 4. INTERACTIVE LIVE TOUR SIMULATOR */}
-      <section id="tour" className="py-24 bg-white">
+      {/* 4. INTERACTIVE LIVE TOUR SIMULATOR & DEPARTMENTS EXPLORER */}
+      <section id="departments" className="py-24 bg-white scroll-mt-20 relative">
+        <div id="tour" className="scroll-mt-20 absolute -top-20" />
         <div className="mx-auto max-w-6xl px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
@@ -942,7 +984,7 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 5. INTERACTIVE ROI SAVINGS ENGINE */}
-      <section id="calculator" className="py-20 bg-gradient-to-b from-sky-50/60 to-white border-y border-sky-100">
+      <section id="calculator" className="py-20 bg-gradient-to-b from-sky-50/60 to-white border-y border-sky-100 scroll-mt-20">
         <div className="mx-auto max-w-4xl px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100/70 border border-sky-200 px-3 py-1 rounded-full">
@@ -1042,7 +1084,7 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 6. TRANSPARENT PRICING TIERS */}
-      <section id="pricing" className="py-24 bg-white">
+      <section id="pricing" className="py-24 bg-white scroll-mt-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
@@ -1163,7 +1205,7 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 7. ABDM & NABH SECURITY TRUST STRIP */}
-      <section id="abdm" className="py-16 bg-gradient-to-b from-sky-50/70 via-white to-sky-50/40 text-slate-900 border-y border-sky-100">
+      <section id="abdm" className="py-16 bg-gradient-to-b from-sky-50/70 via-white to-sky-50/40 text-slate-900 border-y border-sky-100 scroll-mt-20">
         <div className="mx-auto max-w-6xl px-6">
           <div className="grid lg:grid-cols-4 sm:grid-cols-2 gap-6">
             <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-3.5">
@@ -1202,7 +1244,7 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 8. FAQ ACCORDION SECTION */}
-      <section id="faqs" className="py-20 bg-slate-50 border-t border-slate-200">
+      <section id="faqs" className="py-20 bg-slate-50 border-t border-slate-200 scroll-mt-20">
         <div className="mx-auto max-w-4xl px-6">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
@@ -1297,11 +1339,12 @@ export default function HospitalManagementSoftwarePage() {
           <div>
             <h5 className="font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px]">Departments</h5>
             <ul className="space-y-2">
-              <li><a href="#tour" className="hover:text-sky-600">Smart OPD & Queue</a></li>
-              <li><a href="#tour" className="hover:text-sky-600">IPD Wards & ICU Beds</a></li>
-              <li><a href="#tour" className="hover:text-sky-600">Modular OT Roster</a></li>
-              <li><a href="#tour" className="hover:text-sky-600">LIS Lab Analyzers</a></li>
-              <li><a href="#tour" className="hover:text-sky-600">Cashless TPA Billing</a></li>
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("opd"); }} className="hover:text-sky-600 cursor-pointer">Smart OPD & Queue</a></li>
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("ipd"); }} className="hover:text-sky-600 cursor-pointer">IPD Wards & ICU Beds</a></li>
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("ot"); }} className="hover:text-sky-600 cursor-pointer">Modular OT Roster</a></li>
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("lab"); }} className="hover:text-sky-600 cursor-pointer">LIS Lab Analyzers</a></li>
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("billing"); }} className="hover:text-sky-600 cursor-pointer">Cashless TPA Billing</a></li>
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("pharmacy"); }} className="hover:text-sky-600 cursor-pointer">Pharmacy ERP</a></li>
             </ul>
           </div>
           <div>
