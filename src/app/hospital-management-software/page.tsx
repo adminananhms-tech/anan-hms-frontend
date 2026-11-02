@@ -1265,10 +1265,18 @@ export default function HospitalManagementSoftwarePage() {
               Schedule Your Free 30-Min Demo
             </button>
             <a
-              href="tel:+919173835438"
+              href="tel:+918828056288"
               className="inline-flex items-center justify-center gap-2 rounded-xl font-semibold bg-sky-700/50 hover:bg-sky-700/70 text-white border border-sky-400/40 px-6 py-3.5 text-base"
             >
-              📞 Direct Call: +91 91738 35438
+              📞 Direct Call: +91 88280 56288
+            </a>
+            <a
+              href="https://wa.me/918828056288"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3.5 text-base shadow-lg transition cursor-pointer"
+            >
+              💬 WhatsApp: +91 88280 56288
             </a>
           </div>
         </div>
@@ -1308,7 +1316,8 @@ export default function HospitalManagementSoftwarePage() {
           <div>
             <h5 className="font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px]">Connect</h5>
             <ul className="space-y-2">
-              <li><span className="text-slate-600">Phone: +91 91738 35438</span></li>
+              <li><a href="tel:+918828056288" className="text-slate-600 hover:text-sky-600">Phone: +91 88280 56288</a></li>
+              <li><a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-emerald-600">WhatsApp: +91 88280 56288</a></li>
               <li><span className="text-slate-600">Email: support@ananhms.com</span></li>
               <li><span className="text-slate-600">AWS SES SMTP Integrated</span></li>
             </ul>
@@ -1345,7 +1354,7 @@ export default function HospitalManagementSoftwarePage() {
                 <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-800 max-w-sm mx-auto text-left space-y-1.5">
                   <p>📅 <strong>Scheduled Slot:</strong> {formData.preferredDate} at {formData.preferredTime}</p>
                   <p>✉️ <strong>Confirmation Sent:</strong> Dispatched to {formData.email} via AWS SES.</p>
-                  <p>💬 <strong>WhatsApp Priority Line:</strong> +91 91738 35438</p>
+                  <p>💬 <strong>WhatsApp Priority Line:</strong> <a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-sky-900">+91 88280 56288</a></p>
                 </div>
 
                 <div className="pt-2">

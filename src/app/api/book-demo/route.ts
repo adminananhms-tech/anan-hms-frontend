@@ -186,7 +186,12 @@ export async function POST(req: NextRequest) {
               </tr>
               <tr>
                 <td class="label">Phone / WhatsApp:</td>
-                <td class="val"><a href="tel:${body.phone}" style="color: #0d7377;">${body.phone}</a></td>
+                <td class="val">
+                  <a href="tel:${body.phone}" style="color: #0d7377; font-weight: 700;">${body.phone}</a>
+                  <a href="https://wa.me/${body.phone.replace(/[^0-9]/g, '')}" target="_blank" style="margin-left: 10px; display: inline-block; background-color: #25D366; color: #ffffff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-decoration: none;">
+                    WhatsApp Chat
+                  </a>
+                </td>
               </tr>
               <tr>
                 <td class="label">Location:</td>
@@ -267,25 +272,61 @@ export async function POST(req: NextRequest) {
               </p>
             </div>
 
-            <h3 style="margin-top: 24px; color: #0e1f3e; font-size: 15px;">What We Will Cover:</h3>
-            <div class="agenda-item">
-              <span class="step-num">1</span>
-              <div><strong>Paperless OPD & IPD:</strong> Token queue, bed management, nurse station, and discharge.</div>
-            </div>
-            <div class="agenda-item">
-              <span class="step-num">2</span>
-              <div><strong>OT & Diagnostics:</strong> Operation theatre scheduling, LIS barcoding, and PACS imaging.</div>
-            </div>
-            <div class="agenda-item">
-              <span class="step-num">3</span>
-              <div><strong>GST Billing & Cashless TPA:</strong> Split invoices, Razorpay/UPI QR integration, and day-end audits.</div>
-            </div>
-            <div class="agenda-item">
-              <span class="step-num">4</span>
-              <div><strong>Zero Per-User Pricing:</strong> How your hospital saves ₹1,00,000+ per year with flat pricing.</div>
-            </div>
+            <h3 style="margin-top: 24px; color: #0e1f3e; font-size: 15px; margin-bottom: 14px;">What We Will Cover:</h3>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td valign="top" style="width: 28px; padding-bottom: 12px; vertical-align: top;">
+                  <div style="background-color: #0d7377; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: bold; line-height: 22px; text-align: center;">
+                    1
+                  </div>
+                </td>
+                <td valign="top" style="padding-left: 10px; padding-bottom: 12px; font-size: 13px; line-height: 1.5; color: #0f172a; vertical-align: top;">
+                  <strong style="color: #0e1f3e;">Paperless OPD &amp; IPD:</strong> Token queue, bed management, nurse station, and discharge.
+                </td>
+              </tr>
+              <tr>
+                <td valign="top" style="width: 28px; padding-bottom: 12px; vertical-align: top;">
+                  <div style="background-color: #0d7377; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: bold; line-height: 22px; text-align: center;">
+                    2
+                  </div>
+                </td>
+                <td valign="top" style="padding-left: 10px; padding-bottom: 12px; font-size: 13px; line-height: 1.5; color: #0f172a; vertical-align: top;">
+                  <strong style="color: #0e1f3e;">OT &amp; Diagnostics:</strong> Operation theatre scheduling, LIS barcoding, and PACS imaging.
+                </td>
+              </tr>
+              <tr>
+                <td valign="top" style="width: 28px; padding-bottom: 12px; vertical-align: top;">
+                  <div style="background-color: #0d7377; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: bold; line-height: 22px; text-align: center;">
+                    3
+                  </div>
+                </td>
+                <td valign="top" style="padding-left: 10px; padding-bottom: 12px; font-size: 13px; line-height: 1.5; color: #0f172a; vertical-align: top;">
+                  <strong style="color: #0e1f3e;">GST Billing &amp; Cashless TPA:</strong> Split invoices, Razorpay/UPI QR integration, and day-end audits.
+                </td>
+              </tr>
+              <tr>
+                <td valign="top" style="width: 28px; padding-bottom: 12px; vertical-align: top;">
+                  <div style="background-color: #0d7377; color: #ffffff; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: bold; line-height: 22px; text-align: center;">
+                    4
+                  </div>
+                </td>
+                <td valign="top" style="padding-left: 10px; padding-bottom: 12px; font-size: 13px; line-height: 1.5; color: #0f172a; vertical-align: top;">
+                  <strong style="color: #0e1f3e;">Zero Per-User Pricing:</strong> How your hospital saves ₹1,00,000+ per year with flat pricing.
+                </td>
+              </tr>
+            </table>
 
-            <p style="margin-top: 24px;">Need urgent assistance or have questions prior to the call? Reply directly to this email or reach our implementation team on WhatsApp at <strong>+91 91738 35438</strong>.</p>
+            <div style="margin-top: 24px; padding: 16px 20px; background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;">
+              <p style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #166534;">
+                💬 Need urgent assistance or have questions prior to the call?
+              </p>
+              <p style="margin: 0; font-size: 13px; color: #15803d; line-height: 1.5;">
+                Reply directly to this email or reach our implementation team on WhatsApp at 
+                <a href="https://wa.me/918828056288" style="color: #15803d; font-weight: 800; text-decoration: underline;">
+                  +91 88280 56288
+                </a>.
+              </p>
+            </div>
           </div>
           <div class="footer">
             © ${new Date().getFullYear()} Anan HMS • Cloud Operating System for Indian Healthcare Facilities<br/>
