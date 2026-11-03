@@ -1362,7 +1362,6 @@ export default function HospitalManagementSoftwarePage() {
               <li><a href="tel:+918828056288" className="text-slate-600 hover:text-sky-600">Phone: +91 88280 56288</a></li>
               <li><a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-emerald-600">WhatsApp: +91 88280 56288</a></li>
               <li><a href="mailto:admin.anan.hms@gmail.com" className="text-slate-600 hover:text-sky-600">Email: admin.anan.hms@gmail.com</a></li>
-              <li><span className="text-slate-600">AWS SES SMTP Integrated</span></li>
             </ul>
           </div>
         </div>
@@ -1396,7 +1395,7 @@ export default function HospitalManagementSoftwarePage() {
 
                 <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-800 max-w-sm mx-auto text-left space-y-1.5">
                   <p>📅 <strong>Scheduled Slot:</strong> {formData.preferredDate} at {formData.preferredTime}</p>
-                  <p>✉️ <strong>Confirmation Sent:</strong> Dispatched to {formData.email} via AWS SES.</p>
+                  <p>✉️ <strong>Confirmation Sent:</strong> Dispatched to {formData.email}.</p>
                   <p>💬 <strong>WhatsApp Priority Line:</strong> <a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-sky-900">+91 88280 56288</a></p>
                 </div>
 
@@ -1565,7 +1564,7 @@ export default function HospitalManagementSoftwarePage() {
                     {isSubmitting ? (
                       <>
                         <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Sending Request via AWS SES...</span>
+                        <span>Scheduling Live Demo...</span>
                       </>
                     ) : (
                       <span>Schedule Live Demo →</span>
