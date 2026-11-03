@@ -649,7 +649,7 @@ export default function InvoiceDetailsPage() {
                   <div className="text-[10px] text-slate-500">
                     <p className="font-bold text-slate-800">Digitally Verified Electronic Receipt</p>
                     <p>Anan HMS OS • Clinic Auth ID: #{clinic?.id ? clinic.id.slice(0, 8) : 'CLINIC-HQ'}</p>
-                    <p>For support: billing@ananhms.com</p>
+                    <p>For support: <a href="mailto:admin.anan.hms@gmail.com" className="underline hover:text-slate-800">admin.anan.hms@gmail.com</a></p>
                   </div>
                 </div>
               </div>

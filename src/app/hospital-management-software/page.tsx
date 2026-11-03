@@ -1361,7 +1361,7 @@ export default function HospitalManagementSoftwarePage() {
             <ul className="space-y-2">
               <li><a href="tel:+918828056288" className="text-slate-600 hover:text-sky-600">Phone: +91 88280 56288</a></li>
               <li><a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-emerald-600">WhatsApp: +91 88280 56288</a></li>
-              <li><span className="text-slate-600">Email: support@ananhms.com</span></li>
+              <li><a href="mailto:admin.anan.hms@gmail.com" className="text-slate-600 hover:text-sky-600">Email: admin.anan.hms@gmail.com</a></li>
               <li><span className="text-slate-600">AWS SES SMTP Integrated</span></li>
             </ul>
           </div>

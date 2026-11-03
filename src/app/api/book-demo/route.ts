@@ -46,7 +46,7 @@ const SMTP_CONFIG = {
 
 const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || "raunakagrahari15@gmail.com";
 const FROM_NAME = process.env.SMTP_FROM_NAME || "Anan HMS";
-const ADMIN_EMAIL = process.env.ADMIN_NOTIFICATION_EMAIL || "raunakagrahari15@gmail.com";
+const ADMIN_EMAIL = process.env.ADMIN_NOTIFICATION_EMAIL || "admin.anan.hms@gmail.com";
 
 /**
  * Interface: DemoBookingRequest
