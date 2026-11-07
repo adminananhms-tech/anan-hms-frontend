@@ -177,11 +177,11 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
           </div>
         </Link>
 
-        <h1 className="text-base sm:text-lg md:text-xl font-bold text-text-primary tracking-tight font-sans truncate max-w-[130px] sm:max-w-xs md:max-w-none">
+        <h1 className="text-sm sm:text-lg md:text-xl font-bold text-text-primary tracking-tight font-sans truncate max-w-[120px] sm:max-w-xs md:max-w-none">
           {getPageTitle()}
         </h1>
 
-        {/* Global Command Palette search bar trigger */}
+        {/* Global Command Palette search bar trigger (Desktop) */}
         <button
           onClick={() => {
             window.dispatchEvent(
@@ -192,7 +192,7 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
               }),
             );
           }}
-          className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-surface/70 hover:bg-surface-hover border border-border text-text-muted hover:text-text-secondary transition-all text-xs group"
+          className="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-xl bg-surface/70 hover:bg-surface-hover border border-border text-text-muted hover:text-text-secondary transition-all text-xs group cursor-pointer"
           aria-label="Open Command Palette"
         >
           <Search className="w-3.5 h-3.5 text-text-muted group-hover:text-primary transition-colors" />
@@ -204,7 +204,26 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
       </div>
 
       {/* Right widgets */}
-      <div className="flex items-center space-x-2 sm:space-x-4 md:space-x-6 flex-shrink-0">
+      <div className="flex items-center space-x-1.5 sm:space-x-3 md:space-x-6 flex-shrink-0">
+        {/* Mobile / Tablet Quick Search Trigger */}
+        <button
+          type="button"
+          onClick={() => {
+            window.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "k",
+                metaKey: true,
+                bubbles: true,
+              }),
+            );
+          }}
+          className="flex md:hidden p-2 text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-xl transition-all cursor-pointer"
+          aria-label="Search patients and actions"
+          title="Search"
+        >
+          <Search className="w-5 h-5 text-text-muted" />
+        </button>
+
         {/* Notifications Bell with Live Popover */}
         <div className="relative" ref={dropdownRef}>
           <button

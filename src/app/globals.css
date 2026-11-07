@@ -452,3 +452,12 @@ body {
     font-size: 16px !important;
   }
 }
+
+/* Hide scrollbar utility for clean mobile touch drag rows */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

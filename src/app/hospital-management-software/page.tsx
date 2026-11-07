@@ -293,178 +293,187 @@ export default function HospitalManagementSoftwarePage() {
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 py-3.5 gap-4">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-sky-600/20 group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-sky-600/20 group-hover:scale-105 transition-transform">
               <HeartPulse className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-1 leading-tight">
+              <span className="text-xl font-black tracking-tight text-slate-900 flex items-center gap-1 leading-tight">
                 Anan<span className="text-sky-600">HMS</span>
               </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
+              <span className="text-[11px] sm:text-xs text-slate-500 font-bold tracking-wider uppercase">
                 Clinical OS & Cloud Hospital
               </span>
             </div>
           </Link>
 
-          {/* Navigation Links */}
-          <div className="hidden xl:flex items-center gap-5 shrink-0">
+          {/* Navigation Links (Desktop & Landscape Tablets) */}
+          <div className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0">
             <a
               href="#tour"
               onClick={(e) => scrollToSection(e, "tour")}
-              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
             >
               Tour
             </a>
             <a
               href="#departments"
               onClick={(e) => scrollToSection(e, "departments")}
-              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
             >
               Departments
             </a>
             <a
               href="#advantages"
               onClick={(e) => scrollToSection(e, "advantages")}
-              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
             >
               Why Anan
             </a>
             <a
               href="#pricing"
               onClick={(e) => scrollToSection(e, "pricing")}
-              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
             >
               Pricing Plans
             </a>
             <a
               href="#calculator"
               onClick={(e) => scrollToSection(e, "calculator")}
-              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
             >
               ROI Estimator
             </a>
             <a
               href="#abdm"
               onClick={(e) => scrollToSection(e, "abdm")}
-              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
             >
               ABDM &amp; Security
             </a>
             <a
               href="#faqs"
               onClick={(e) => scrollToSection(e, "faqs")}
-              className="text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
+              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
             >
               FAQ
             </a>
           </div>
 
           {/* Right Action Buttons */}
-          <div className="hidden sm:flex items-center gap-3 shrink-0">
+          <div className="hidden sm:flex items-center gap-2.5 sm:gap-3 shrink-0">
             {isAuthenticated ? (
               <button
                 onClick={() => router.push("/dashboard")}
-                className="text-xs sm:text-sm font-bold text-sky-600 hover:text-sky-700 hover:underline whitespace-nowrap"
+                className="text-xs sm:text-sm font-bold text-sky-600 hover:text-sky-700 hover:underline whitespace-nowrap cursor-pointer"
               >
                 Go to Clinical Console →
               </button>
             ) : (
               <Link
                 href="/login"
-                className="text-xs sm:text-sm font-semibold text-slate-700 hover:text-sky-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap"
+                className="text-xs sm:text-sm font-semibold text-slate-700 hover:text-sky-600 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap"
               >
                 Doctor / Staff Login
               </Link>
             )}
             <button
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-all bg-sky-600 hover:bg-sky-700 text-white px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm shadow-sm hover:shadow-md shadow-sky-600/20 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl font-bold transition-all bg-sky-600 hover:bg-sky-700 text-white px-3.5 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm shadow-sm hover:shadow-md shadow-sky-600/20 cursor-pointer whitespace-nowrap"
             >
               Book Live Demo
             </button>
           </div>
 
           {/* Mobile & Tablet Hamburger Toggle */}
-          <div className="flex xl:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2.5">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="sm:hidden inline-flex items-center justify-center rounded-lg font-bold bg-sky-600 text-white px-3 py-1.5 text-xs shadow-xs whitespace-nowrap"
+              className="sm:hidden inline-flex items-center justify-center rounded-xl font-bold bg-sky-600 text-white px-4 py-2 text-sm shadow-sm whitespace-nowrap cursor-pointer hover:bg-sky-700 transition"
             >
               Demo
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-slate-700" /> : <Menu className="w-5 h-5 text-slate-700" />}
+              {mobileMenuOpen ? <X className="w-6 h-6 text-slate-800" /> : <Menu className="w-6 h-6 text-slate-800" />}
             </button>
           </div>
         </nav>
 
+        {/* Mobile & Tablet Backdrop Overlay */}
+        {mobileMenuOpen && (
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+
         {/* Mobile & Tablet Slide-Down Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="xl:hidden bg-white/95 backdrop-blur-xl border-b border-slate-200 px-6 py-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
-            <div className="flex flex-col space-y-2.5 text-sm font-medium text-slate-700">
+          <div className="relative z-50 lg:hidden bg-white/98 backdrop-blur-xl border-b border-slate-200 px-5 sm:px-6 py-5 space-y-4 animate-in fade-in slide-in-from-top-2 duration-150 max-h-[88vh] overflow-y-auto shadow-2xl">
+            <div className="flex flex-col space-y-1.5 text-base font-semibold text-slate-800">
               <a
                 href="#tour"
                 onClick={(e) => scrollToSection(e, "tour")}
-                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
+                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
-                Tour
+                Tour &amp; Demo
               </a>
               <a
                 href="#departments"
                 onClick={(e) => scrollToSection(e, "departments")}
-                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
+                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
-                Departments
+                Hospital Departments
               </a>
               <a
                 href="#advantages"
                 onClick={(e) => scrollToSection(e, "advantages")}
-                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
+                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
-                Why Anan
+                Why Anan HMS
               </a>
               <a
                 href="#pricing"
                 onClick={(e) => scrollToSection(e, "pricing")}
-                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
+                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 Pricing Plans
               </a>
               <a
                 href="#calculator"
                 onClick={(e) => scrollToSection(e, "calculator")}
-                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
+                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 ROI Estimator
               </a>
               <a
                 href="#abdm"
                 onClick={(e) => scrollToSection(e, "abdm")}
-                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
+                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 ABDM &amp; Security
               </a>
               <a
                 href="#faqs"
                 onClick={(e) => scrollToSection(e, "faqs")}
-                className="py-1 hover:text-sky-600 transition-colors cursor-pointer"
+                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 FAQ
               </a>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+            <div className="pt-4 border-t border-slate-200 flex flex-col gap-3">
               {isAuthenticated ? (
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
                     router.push("/dashboard");
                   }}
-                  className="w-full text-center py-2 text-sm font-bold text-sky-600 rounded-xl bg-sky-50 hover:bg-sky-100 transition"
+                  className="w-full text-center py-3.5 text-base font-bold text-sky-600 rounded-xl bg-sky-50 hover:bg-sky-100 transition cursor-pointer"
                 >
                   Go to Clinical Console →
                 </button>
@@ -472,7 +481,7 @@ export default function HospitalManagementSoftwarePage() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2 text-sm font-semibold text-slate-700 rounded-xl bg-slate-100 hover:bg-slate-200 transition"
+                  className="w-full text-center py-3 text-base font-semibold text-slate-800 rounded-xl bg-slate-100 hover:bg-slate-200 transition"
                 >
                   Doctor / Staff Login
                 </Link>
@@ -482,39 +491,55 @@ export default function HospitalManagementSoftwarePage() {
                   setMobileMenuOpen(false);
                   setIsModalOpen(true);
                 }}
-                className="w-full text-center py-2.5 text-sm font-bold text-white rounded-xl bg-sky-600 hover:bg-sky-700 shadow-sm transition"
+                className="w-full text-center py-3.5 text-base font-bold text-white rounded-xl bg-sky-600 hover:bg-sky-700 shadow-md shadow-sky-600/20 transition cursor-pointer"
               >
                 Book Live Demo
               </button>
+              <div className="grid grid-cols-2 gap-2.5 pt-1 text-sm">
+                <a
+                  href="https://wa.me/918828056288"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-center"
+                >
+                  <span>💬 WhatsApp</span>
+                </a>
+                <a
+                  href="tel:+918828056288"
+                  className="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-50 text-slate-800 border border-slate-200 font-bold text-center"
+                >
+                  <span>📞 Call Us</span>
+                </a>
+              </div>
             </div>
           </div>
         )}
       </header>
 
       {/* 2. HERO SECTION: Signature White & Light Blue Theme */}
-      <section className="bg-gradient-to-b from-sky-50 via-white to-sky-50/40 pt-32 pb-24 text-slate-900 relative overflow-hidden border-b border-sky-100">
+      <section className="bg-gradient-to-b from-sky-50 via-white to-sky-50/40 pt-28 sm:pt-32 pb-16 sm:pb-24 text-slate-900 relative overflow-hidden border-b border-sky-100">
         {/* Subtle background ambient lights */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-10 w-80 h-80 bg-blue-100/50 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="mx-auto max-w-7xl px-6 relative z-10">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 relative z-10">
+          <div className="grid items-center gap-8 lg:gap-12 lg:grid-cols-12">
             {/* Left Hero Pitch */}
             <div className="lg:col-span-7">
               {/* Trust Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-3.5 py-1 text-xs font-semibold text-sky-700 mb-5 shadow-xs">
-                <Sparkles className="w-3.5 h-3.5 text-sky-500" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-4 py-1.5 text-xs sm:text-sm font-bold text-sky-800 mb-4 sm:mb-5 shadow-xs max-w-full leading-snug">
+                <Sparkles className="w-4 h-4 text-sky-600 shrink-0" />
                 <span>Ayushman Bharat (ABDM M1–M3) · NABH Ready · 99.99% Cloud SLA</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.16]">
                 The Modern Hospital OS for{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-sky-500 to-blue-600">
                   Zero Clinical Friction.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-lg text-slate-600 leading-relaxed font-normal">
+              <p className="mt-4 sm:mt-6 max-w-xl text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed font-normal">
                 Empowering Indian hospitals and nursing homes (10–200+ beds) with ultra-fast OPD queue tokens,
                 interactive IPD bed telemetry, modular OT planning, integrated LIS lab analyzers, and cashless TPA billing.
                 All at an honest, flat rate with{" "}
@@ -524,89 +549,89 @@ export default function HospitalManagementSoftwarePage() {
               </p>
 
               {/* Primary Action Group */}
-              <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
                 <button
                   onClick={() => setIsModalOpen(true)}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-xl font-bold transition-all bg-sky-600 text-white hover:bg-sky-700 px-8 py-4 text-base shadow-xl shadow-sky-600/20 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl font-bold transition-all bg-sky-600 text-white hover:bg-sky-700 px-7 sm:px-8 py-4 text-base sm:text-lg shadow-xl shadow-sky-600/20 cursor-pointer"
                 >
                   <span>Book 1-on-1 Hospital Demo</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-5 h-5" />
                 </button>
                 <a
                   href="#tour"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 px-6 py-4 text-base shadow-xs cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-colors bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 px-6 sm:px-7 py-4 text-base sm:text-lg shadow-xs cursor-pointer text-center"
                 >
                   Explore Interactive Tour
                 </a>
               </div>
 
-              <p className="mt-3 text-xs text-slate-500">
-                ✓ 30-Day Risk-Free Trial · ✓ 48-Hour Full Hospital Onboarding · ✓ Unlimited Doctors & Staff
+              <p className="mt-3.5 text-xs sm:text-sm text-slate-600 font-medium">
+                ✓ 30-Day Risk-Free Trial · ✓ 48-Hour Full Hospital Onboarding · ✓ Unlimited Doctors &amp; Staff
               </p>
 
               {/* Hero Key Metrics Bar */}
-              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-sky-100 pt-8 max-w-lg">
+              <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-3 sm:gap-6 border-t border-sky-100 pt-6 sm:pt-8 max-w-lg">
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-sky-600">1,800+</p>
-                  <p className="mt-1 text-xs sm:text-sm text-slate-500">Healthcare Facilities</p>
+                  <p className="text-2xl sm:text-3xl lg:text-4xl font-black text-sky-600">1,800+</p>
+                  <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-600 leading-normal">Healthcare Facilities</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-sky-600">15M+</p>
-                  <p className="mt-1 text-xs sm:text-sm text-slate-500">Patient Records</p>
+                  <p className="text-2xl sm:text-3xl lg:text-4xl font-black text-sky-600">15M+</p>
+                  <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-600 leading-normal">Patient Records</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-sky-600">₹0</p>
-                  <p className="mt-1 text-xs sm:text-sm text-slate-500">Per-Seat Licensing</p>
+                  <p className="text-2xl sm:text-3xl lg:text-4xl font-black text-sky-600">₹0</p>
+                  <p className="mt-1 text-xs sm:text-sm font-semibold text-slate-600 leading-normal">Per-Seat Licensing</p>
                 </div>
               </div>
             </div>
 
             {/* Right Hero Visual: Bespoke Live Clinical Telemetry Preview */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-sky-200/90 bg-white p-5 shadow-xl shadow-sky-900/5 relative">
+              <div className="rounded-2xl border border-sky-200/90 bg-white p-4 sm:p-6 shadow-xl shadow-sky-900/5 relative">
                 {/* Console Bar Header */}
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
                   <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-rose-500/80" />
                     <span className="w-3 h-3 rounded-full bg-amber-500/80" />
                     <span className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                    <span className="text-xs font-mono text-slate-500 ml-2">anan.hospital.telemetry</span>
+                    <span className="text-xs font-mono font-bold text-slate-600 ml-2">anan.hospital.telemetry</span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Live Cloud Sync
                   </span>
                 </div>
 
                 {/* Live Department Widget Card */}
-                <div className="space-y-3">
-                  <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
+                <div className="space-y-3.5">
+                  <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] uppercase tracking-wider text-sky-700 font-bold">OPD Smart Queue</span>
-                      <p className="text-sm font-semibold text-slate-900 mt-0.5">Token #42 in Consultation</p>
-                      <p className="text-xs text-slate-500">Dr. Sharma · Cardiology OPD-3</p>
+                      <span className="text-xs uppercase tracking-wider text-sky-700 font-extrabold">OPD Smart Queue</span>
+                      <p className="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Token #42 in Consultation</p>
+                      <p className="text-xs sm:text-sm text-slate-600">Dr. Sharma · Cardiology OPD-3</p>
                     </div>
                     <span className="px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200">
                       4 min wait
                     </span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] uppercase tracking-wider text-sky-700 font-bold">IPD Bed Logistics</span>
-                      <p className="text-sm font-semibold text-slate-900 mt-0.5">Ward 3B · Bed 14 Occupied</p>
-                      <p className="text-xs text-slate-500">Discharge scheduled 2:00 PM</p>
+                      <span className="text-xs uppercase tracking-wider text-sky-700 font-extrabold">IPD Bed Logistics</span>
+                      <p className="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Ward 3B · Bed 14 Occupied</p>
+                      <p className="text-xs sm:text-sm text-slate-600">Discharge scheduled 2:00 PM</p>
                     </div>
                     <span className="px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200">
                       84% Bed Occupancy
                     </span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
+                  <div className="p-4 rounded-xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] uppercase tracking-wider text-sky-700 font-bold">LIS Diagnostics</span>
-                      <p className="text-sm font-semibold text-slate-900 mt-0.5">Analyzer CBC Auto-Import</p>
-                      <p className="text-xs text-slate-500">Sample #9812 verified by Pathologist</p>
+                      <span className="text-xs uppercase tracking-wider text-sky-700 font-extrabold">LIS Diagnostics</span>
+                      <p className="text-sm sm:text-base font-bold text-slate-900 mt-0.5">Analyzer CBC Auto-Import</p>
+                      <p className="text-xs sm:text-sm text-slate-600">Sample #9812 verified by Pathologist</p>
                     </div>
                     <span className="px-3 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200">
                       Auto-Reported
@@ -614,14 +639,14 @@ export default function HospitalManagementSoftwarePage() {
                   </div>
 
                   {/* WhatsApp Push Simulation */}
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2.5">
-                    <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span className="truncate font-medium">WhatsApp: Rx & Lab report dispatched to patient +91 98765...</span>
+                  <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-800 flex items-center gap-2.5 font-medium">
+                    <MessageCircle className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <span className="truncate">WhatsApp: Rx &amp; Lab report dispatched to patient +91 98765...</span>
                   </div>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-100 text-center">
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs sm:text-sm text-slate-600 font-medium">
                     Unified database · Zero dual entry · Offline JWT sync resilience
                   </p>
                 </div>
@@ -633,62 +658,62 @@ export default function HospitalManagementSoftwarePage() {
 
       {/* 3. EXECUTIVE PROBLEM MATRIX: Legacy Frustrations vs. Anan Solution */}
       <section id="advantages" className="py-20 bg-slate-50 border-b border-slate-200 scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100/70 border border-sky-200 px-3.5 py-1.5 rounded-full inline-block">
               The Reality Check
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3.5">
               Why Indian Hospitals Are Moving Away from Legacy Software
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
+            <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
               Most clinical software on the market was built a decade ago with desktop constraints or aggressive per-seat pricing.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
             {/* Card 1 */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs hover:shadow-md transition-shadow">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mb-5">
                 <TrendingUp className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Per-User Pricing Traps</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Per-User Pricing Traps</h3>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 Paying ₹500 to ₹1,000 every month for every single doctor, nurse, and desk operator discourages adding staff and costs lakhs each year.
               </p>
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-sky-600">
-                <CheckCircle className="w-4 h-4" />
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2 text-sm font-bold text-sky-700">
+                <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
                 <span>Anan Solution: 1 Flat Hospital Rate</span>
               </div>
             </div>
 
             {/* Card 2 */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs hover:shadow-md transition-shadow">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mb-5">
                 <WifiOff className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Internet Outage Halts OPD</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Internet Outage Halts OPD</h3>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 When local broadband drops, traditional cloud software freezes, leaving long queues of agitated patients at registration counters.
               </p>
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-sky-600">
-                <CheckCircle className="w-4 h-4" />
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2 text-sm font-bold text-sky-700">
+                <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
                 <span>Anan Solution: 7-Day Offline Local Cache</span>
               </div>
             </div>
 
             {/* Card 3 */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs hover:shadow-md transition-shadow">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-xs hover:shadow-md transition-shadow">
               <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center mb-5">
                 <Layers className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">Siloed Department Islands</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Siloed Department Islands</h3>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 Billing on one software, lab tests on another, and pharmacy on standalone retail POS leads to delayed discharges and billing leakages.
               </p>
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs font-bold text-sky-600">
-                <CheckCircle className="w-4 h-4" />
-                <span>Anan Solution: Single Unified Clinical Database</span>
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2 text-sm font-bold text-sky-700">
+                <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                <span>Anan Solution: Single Unified Database</span>
               </div>
             </div>
           </div>
@@ -696,23 +721,23 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 4. INTERACTIVE LIVE TOUR SIMULATOR & DEPARTMENTS EXPLORER */}
-      <section id="departments" className="py-24 bg-white scroll-mt-20 relative">
+      <section id="departments" className="py-20 sm:py-24 bg-white scroll-mt-20 relative">
         <div id="tour" className="scroll-mt-20 absolute -top-20" />
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100/70 border border-sky-200 px-3.5 py-1.5 rounded-full inline-block">
               Interactive Workflow Tour
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3.5">
               Explore Every Hospital Department
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
+            <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
               Select any department to inspect how Anan HMS automates clinical and administrative operations.
             </p>
           </div>
 
-          {/* Department Selector Tabs */}
-          <div className="flex gap-2 overflow-x-auto pb-3 justify-start sm:justify-center">
+          {/* Department Selector Tabs with smooth touch scrolling */}
+          <div className="flex gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar pb-3 justify-start sm:justify-center px-1">
             {[
               { id: "opd", label: "Smart OPD" },
               { id: "ipd", label: "IPD & ICU Beds" },
@@ -726,9 +751,9 @@ export default function HospitalManagementSoftwarePage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveDept(tab.id as DepartmentId)}
-                  className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition cursor-pointer border ${
+                  className={`shrink-0 rounded-full px-5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-bold transition cursor-pointer border ${
                     active
-                      ? "border-sky-600 bg-sky-600 text-white shadow-sm shadow-sky-600/20"
+                      ? "border-sky-600 bg-sky-600 text-white shadow-md shadow-sky-600/20"
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
@@ -739,39 +764,48 @@ export default function HospitalManagementSoftwarePage() {
           </div>
 
           {/* Department Detail Display */}
-          <div className="mt-8 rounded-3xl border border-slate-200 bg-slate-50 p-8 sm:p-10 shadow-sm">
+          <div className="mt-8 rounded-2xl sm:rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8 md:p-10 shadow-sm">
             {activeDept === "opd" && (
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <span className="text-xs font-bold text-sky-600 uppercase tracking-wider">Outpatient Workflows</span>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-1">Smart Token Queue & Digital EMR</h3>
-                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                  <span className="text-xs sm:text-sm font-extrabold text-sky-600 uppercase tracking-wider">Outpatient Workflows</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Smart Token Queue &amp; Digital EMR</h3>
+                  <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
                     Slash OPD counter waiting times by 60%. Issue instant barcode tokens, route patients across multiple consultation rooms,
                     and enable doctors to prescribe with 1-click clinical templates tailored to Indian medical specialties.
                   </p>
-                  <ul className="mt-5 space-y-2 text-sm text-slate-700">
-                    <li className="flex items-center gap-2">✓ Automated WhatsApp queue alerts sent to patient phones</li>
-                    <li className="flex items-center gap-2">✓ Digital Rx with integrated drug-interaction and allergy alerts</li>
-                    <li className="flex items-center gap-2">✓ ABHA Health ID creation and ABDM profile linking in 10 seconds</li>
+                  <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-700 font-medium">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Automated WhatsApp queue alerts sent to patient phones</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Digital Rx with integrated drug-interaction and allergy alerts</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>ABHA Health ID creation and ABDM profile linking in 10 seconds</span>
+                    </li>
                   </ul>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-800">Token Display Console</span>
-                    <span className="text-xs text-sky-600 font-semibold">Active Queue: 18</span>
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                    <span className="text-sm font-bold text-slate-800">Token Display Console</span>
+                    <span className="text-xs sm:text-sm text-sky-600 font-bold">Active Queue: 18</span>
                   </div>
-                  <div className="mt-4 space-y-2.5">
-                    <div className="p-3 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-between">
-                      <span className="font-bold text-sky-950 text-sm">#A-04 · Ramesh Patel</span>
-                      <span className="text-xs font-bold text-sky-700 bg-white px-2 py-0.5 rounded border border-sky-200">Room 1 (Consulting)</span>
+                  <div className="mt-4 space-y-3">
+                    <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between">
+                      <span className="font-bold text-sky-950 text-sm sm:text-base">#A-04 · Ramesh Patel</span>
+                      <span className="text-xs sm:text-sm font-bold text-sky-700 bg-white px-2.5 py-1 rounded-lg border border-sky-200">Room 1 (Consulting)</span>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                      <span className="text-slate-800 text-sm font-medium">#A-05 · Sunita Verma</span>
-                      <span className="text-xs text-slate-500">Next in line</span>
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                      <span className="text-slate-800 text-sm sm:text-base font-medium">#A-05 · Sunita Verma</span>
+                      <span className="text-xs sm:text-sm font-semibold text-slate-500">Next in line</span>
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                      <span className="text-slate-800 text-sm font-medium">#A-06 · Mohammed Khan</span>
-                      <span className="text-xs text-slate-500">Waiting (Vitals recorded)</span>
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                      <span className="text-slate-800 text-sm sm:text-base font-medium">#A-06 · Mohammed Khan</span>
+                      <span className="text-xs sm:text-sm font-semibold text-slate-500">Waiting (Vitals recorded)</span>
                     </div>
                   </div>
                 </div>
@@ -781,28 +815,37 @@ export default function HospitalManagementSoftwarePage() {
             {activeDept === "ipd" && (
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <span className="text-xs font-bold text-sky-600 uppercase tracking-wider">Inpatient Care</span>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-1">Real-time Ward & ICU Bed Matrix</h3>
-                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                  <span className="text-xs sm:text-sm font-extrabold text-sky-600 uppercase tracking-wider">Inpatient Care</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Real-time Ward &amp; ICU Bed Matrix</h3>
+                  <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
                     Visual telemetry for every bed in General Wards, Semi-Private, Deluxe Rooms, and ICUs. Track admissions,
                     nursing charts, doctor rounds, medication administration, and calculate automatic room tariff accruals.
                   </p>
-                  <ul className="mt-5 space-y-2 text-sm text-slate-700">
-                    <li className="flex items-center gap-2">✓ Color-coded bed statuses: Occupied, Vacant, Cleaning, Maintenance</li>
-                    <li className="flex items-center gap-2">✓ Digital Nursing Vitals & Doctor Round chart sheets</li>
-                    <li className="flex items-center gap-2">✓ Rapid discharge summary generator with ICD-10 coding</li>
+                  <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-700 font-medium">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Color-coded bed statuses: Occupied, Vacant, Cleaning, Maintenance</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Digital Nursing Vitals &amp; Doctor Round chart sheets</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Rapid discharge summary generator with ICD-10 coding</span>
+                    </li>
                   </ul>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-800">ICU & Deluxe Floor Overview</span>
-                    <span className="text-xs text-emerald-600 font-semibold">14 / 16 Beds Active</span>
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                    <span className="text-sm font-bold text-slate-800">ICU &amp; Deluxe Floor Overview</span>
+                    <span className="text-xs sm:text-sm text-emerald-600 font-bold">14 / 16 Beds Active</span>
                   </div>
-                  <div className="grid grid-cols-4 gap-2.5 mt-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
                     {["B-01", "B-02", "B-03", "B-04", "B-05", "B-06", "B-07", "B-08"].map((bed, idx) => (
                       <div
                         key={bed}
-                        className={`p-3 rounded-xl text-center text-xs font-bold border ${
+                        className={`p-3 rounded-xl text-center text-sm font-bold border ${
                           idx === 3
                             ? "bg-emerald-50 border-emerald-300 text-emerald-700"
                             : idx === 6
@@ -811,7 +854,7 @@ export default function HospitalManagementSoftwarePage() {
                         }`}
                       >
                         <p>{bed}</p>
-                        <span className="text-[10px] font-normal block mt-0.5">
+                        <span className="text-xs font-semibold block mt-0.5">
                           {idx === 3 ? "Available" : idx === 6 ? "Cleaning" : "Occupied"}
                         </span>
                       </div>
@@ -824,33 +867,42 @@ export default function HospitalManagementSoftwarePage() {
             {activeDept === "ot" && (
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <span className="text-xs font-bold text-sky-600 uppercase tracking-wider">Surgical Suites</span>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-1">Modular OT Roster & PAC Tracking</h3>
-                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                  <span className="text-xs sm:text-sm font-extrabold text-sky-600 uppercase tracking-wider">Surgical Suites</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Modular OT Roster &amp; PAC Tracking</h3>
+                  <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
                     Prevent surgical delays and resource bottlenecks. Schedule primary surgeons, assistant doctors, scrub nurses,
                     and anaesthetists while maintaining complete WHO Surgical Safety checklists.
                   </p>
-                  <ul className="mt-5 space-y-2 text-sm text-slate-700">
-                    <li className="flex items-center gap-2">✓ Pre-Anaesthetic Checkup (PAC) clearance workflow</li>
-                    <li className="flex items-center gap-2">✓ Implant batch tracking and surgical consumable auto-deduction</li>
-                    <li className="flex items-center gap-2">✓ Post-op recovery room transfer and telemetry handoff</li>
+                  <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-700 font-medium">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Pre-Anaesthetic Checkup (PAC) clearance workflow</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Implant batch tracking and surgical consumable auto-deduction</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Post-op recovery room transfer and telemetry handoff</span>
+                    </li>
                   </ul>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-800">OT Room 1 Schedule</span>
-                    <span className="text-xs text-amber-600 font-semibold font-mono">LIVE SURGERY</span>
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                    <span className="text-sm font-bold text-slate-800">OT Room 1 Schedule</span>
+                    <span className="text-xs sm:text-sm text-amber-600 font-bold font-mono">LIVE SURGERY</span>
                   </div>
-                  <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                  <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-sm">
                     <div className="flex justify-between font-bold text-slate-900">
                       <span>Laparoscopic Cholecystectomy</span>
                       <span className="text-amber-600">In Progress</span>
                     </div>
-                    <p className="text-slate-500">Lead Surgeon: Dr. K. Mehta · Anaesthetist: Dr. V. Rao</p>
-                    <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden mt-2">
+                    <p className="text-xs sm:text-sm text-slate-600">Lead Surgeon: Dr. K. Mehta · Anaesthetist: Dr. V. Rao</p>
+                    <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden mt-2">
                       <div className="bg-sky-600 h-full w-2/3" />
                     </div>
-                    <p className="text-[11px] text-slate-400">PAC Cleared · Antibiotics Administered · WHO Checklist ✓</p>
+                    <p className="text-xs text-slate-500 font-medium">PAC Cleared · Antibiotics Administered · WHO Checklist ✓</p>
                   </div>
                 </div>
               </div>
@@ -859,34 +911,43 @@ export default function HospitalManagementSoftwarePage() {
             {activeDept === "lab" && (
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <span className="text-xs font-bold text-sky-600 uppercase tracking-wider">Diagnostic Laboratory</span>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-1">Analyzer-Interfaced Bi-directional LIS</h3>
-                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                  <span className="text-xs sm:text-sm font-extrabold text-sky-600 uppercase tracking-wider">Diagnostic Laboratory</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Analyzer-Interfaced Bi-directional LIS</h3>
+                  <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
                     Automate sample collection, barcode printing, and report generation. Directly capture results from cell counters
                     and biochemistry analyzers with automated high/low panic value alerts.
                   </p>
-                  <ul className="mt-5 space-y-2 text-sm text-slate-700">
-                    <li className="flex items-center gap-2">✓ ASTM & HL7 bi-directional analyzer integration</li>
-                    <li className="flex items-center gap-2">✓ Color-coded normal, abnormal, and critical panic value flagging</li>
-                    <li className="flex items-center gap-2">✓ Digital pathologist signature and WhatsApp PDF delivery</li>
+                  <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-700 font-medium">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>ASTM &amp; HL7 bi-directional analyzer integration</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Color-coded normal, abnormal, and critical panic value flagging</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Digital pathologist signature and WhatsApp PDF delivery</span>
+                    </li>
                   </ul>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-800">Complete Blood Count (CBC) Sample #409</span>
-                    <span className="text-xs text-emerald-600 font-semibold">Analyzed</span>
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                    <span className="text-sm font-bold text-slate-800">Complete Blood Count (CBC) Sample #409</span>
+                    <span className="text-xs sm:text-sm text-emerald-600 font-bold">Analyzed</span>
                   </div>
-                  <div className="mt-4 space-y-2 text-xs">
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span className="text-slate-700">Hemoglobin (Hb)</span>
+                  <div className="mt-4 space-y-2.5 text-sm">
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-700 font-medium">Hemoglobin (Hb)</span>
                       <span className="font-bold text-slate-900">14.2 g/dL (Normal)</span>
                     </div>
-                    <div className="flex justify-between py-1.5 border-b border-slate-100">
-                      <span className="text-slate-700">Total WBC Count</span>
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-700 font-medium">Total WBC Count</span>
                       <span className="font-bold text-rose-600">12,800 /uL (High ↑)</span>
                     </div>
-                    <div className="flex justify-between py-1.5">
-                      <span className="text-slate-700">Platelet Count</span>
+                    <div className="flex justify-between py-2">
+                      <span className="text-slate-700 font-medium">Platelet Count</span>
                       <span className="font-bold text-slate-900">2.4 Lakh /uL (Normal)</span>
                     </div>
                   </div>
@@ -897,41 +958,50 @@ export default function HospitalManagementSoftwarePage() {
             {activeDept === "billing" && (
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <span className="text-xs font-bold text-sky-600 uppercase tracking-wider">Revenue & Claims</span>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-1">GST Billing & Cashless TPA Tracker</h3>
-                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                  <span className="text-xs sm:text-sm font-extrabold text-sky-600 uppercase tracking-wider">Revenue &amp; Claims</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">GST Billing &amp; Cashless TPA Tracker</h3>
+                  <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
                     Zero revenue leakages. Consolidate OPD fees, IPD bed tariffs, surgical consumables, pathology investigations,
                     and pharmacy items into a single unified invoice with 1-click GSTR-1 compliant reporting.
                   </p>
-                  <ul className="mt-5 space-y-2 text-sm text-slate-700">
-                    <li className="flex items-center gap-2">✓ Cashless TPA pre-authorization, query, and final claim tracker</li>
-                    <li className="flex items-center gap-2">✓ Split billing between insurance copay and patient share</li>
-                    <li className="flex items-center gap-2">✓ Razorpay UPI QR code generated directly on invoices</li>
+                  <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-700 font-medium">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Cashless TPA pre-authorization, query, and final claim tracker</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Split billing between insurance copay and patient share</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Razorpay UPI QR code generated directly on invoices</span>
+                    </li>
                   </ul>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-800">Final IPD Bill Estimate</span>
-                    <span className="text-xs text-sky-600 font-semibold">TPA Approved</span>
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                    <span className="text-sm font-bold text-slate-800">Final IPD Bill Estimate</span>
+                    <span className="text-xs sm:text-sm text-sky-600 font-bold">TPA Approved</span>
                   </div>
-                  <div className="mt-4 space-y-2 text-xs">
+                  <div className="mt-4 space-y-2.5 text-sm">
                     <div className="flex justify-between text-slate-600">
                       <span>Room Tariff (3 Days Private)</span>
-                      <span>₹10,500</span>
+                      <span className="font-medium text-slate-800">₹10,500</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
-                      <span>OT Charges & Surgery</span>
-                      <span>₹28,000</span>
+                      <span>OT Charges &amp; Surgery</span>
+                      <span className="font-medium text-slate-800">₹28,000</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
-                      <span>Pharmacy & Consumables</span>
-                      <span>₹6,450</span>
+                      <span>Pharmacy &amp; Consumables</span>
+                      <span className="font-medium text-slate-800">₹6,450</span>
                     </div>
-                    <div className="pt-2 border-t border-slate-200 flex justify-between font-bold text-sm text-slate-900">
+                    <div className="pt-2.5 border-t border-slate-200 flex justify-between font-bold text-base text-slate-900">
                       <span>Total Invoice</span>
                       <span>₹44,950</span>
                     </div>
-                    <div className="p-2 rounded bg-sky-50 border border-sky-200 text-sky-800 flex justify-between font-semibold text-[11px]">
+                    <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 flex justify-between font-bold text-xs sm:text-sm">
                       <span>Insurance Approved (Star Health)</span>
                       <span>₹40,000</span>
                     </div>
@@ -943,37 +1013,46 @@ export default function HospitalManagementSoftwarePage() {
             {activeDept === "pharmacy" && (
               <div className="grid md:grid-cols-2 gap-8 items-center">
                 <div>
-                  <span className="text-xs font-bold text-sky-600 uppercase tracking-wider">Hospital Pharmacy</span>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-1">FEFO Batch Control & Inventory POS</h3>
-                  <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                  <span className="text-xs sm:text-sm font-extrabold text-sky-600 uppercase tracking-wider">Hospital Pharmacy</span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">FEFO Batch Control &amp; Inventory POS</h3>
+                  <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
                     Eliminate expired medicine losses. Automatic First-Expiry-First-Out (FEFO) dispensing, barcode scanning,
                     Schedule H/X antibiotic audit trails, and automatic departmental stock replenishment requests.
                   </p>
-                  <ul className="mt-5 space-y-2 text-sm text-slate-700">
-                    <li className="flex items-center gap-2">✓ 30/60/90-day automated near-expiry alert dashboard</li>
-                    <li className="flex items-center gap-2">✓ Direct prescription pull into the pharmacy billing queue</li>
-                    <li className="flex items-center gap-2">✓ Supplier purchase orders with GST HSN code calculations</li>
+                  <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-700 font-medium">
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>30/60/90-day automated near-expiry alert dashboard</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Direct prescription pull into the pharmacy billing queue</span>
+                    </li>
+                    <li className="flex items-center gap-2.5">
+                      <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
+                      <span>Supplier purchase orders with GST HSN code calculations</span>
+                    </li>
                   </ul>
                 </div>
-                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span className="text-xs font-bold text-slate-800">Pharmacy POS Terminal</span>
-                    <span className="text-xs text-emerald-600 font-semibold">Stock Synced</span>
+                <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                    <span className="text-sm font-bold text-slate-800">Pharmacy POS Terminal</span>
+                    <span className="text-xs sm:text-sm text-emerald-600 font-bold">Stock Synced</span>
                   </div>
-                  <div className="mt-4 space-y-2.5 text-xs">
-                    <div className="p-2.5 rounded bg-slate-50 border border-slate-200 flex justify-between items-center">
+                  <div className="mt-4 space-y-3 text-sm">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
                       <div>
-                        <p className="font-bold text-slate-800">Augmentin 625 Duo</p>
-                        <p className="text-[10px] text-slate-500">Batch: AG928 · Exp: 12/2027</p>
+                        <p className="font-bold text-slate-800 text-sm sm:text-base">Augmentin 625 Duo</p>
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">Batch: AG928 · Exp: 12/2027</p>
                       </div>
-                      <span className="font-bold text-slate-900">₹204.00</span>
+                      <span className="font-extrabold text-slate-900 text-base">₹204.00</span>
                     </div>
-                    <div className="p-2.5 rounded bg-slate-50 border border-slate-200 flex justify-between items-center">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
                       <div>
-                        <p className="font-bold text-slate-800">Pantocid DSR Cap</p>
-                        <p className="text-[10px] text-slate-500">Batch: PN441 · Exp: 08/2027</p>
+                        <p className="font-bold text-slate-800 text-sm sm:text-base">Pantocid DSR Cap</p>
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">Batch: PN441 · Exp: 08/2027</p>
                       </div>
-                      <span className="font-bold text-slate-900">₹168.00</span>
+                      <span className="font-extrabold text-slate-900 text-base">₹168.00</span>
                     </div>
                   </div>
                 </div>
@@ -984,28 +1063,28 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 5. INTERACTIVE ROI SAVINGS ENGINE */}
-      <section id="calculator" className="py-20 bg-gradient-to-b from-sky-50/60 to-white border-y border-sky-100 scroll-mt-20">
-        <div className="mx-auto max-w-4xl px-6">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100/70 border border-sky-200 px-3 py-1 rounded-full">
-              ROI & Cost Estimator
+      <section id="calculator" className="py-20 sm:py-24 bg-gradient-to-b from-sky-50/60 to-white border-y border-sky-100 scroll-mt-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100/70 border border-sky-200 px-3.5 py-1.5 rounded-full inline-block">
+              ROI &amp; Cost Estimator
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3.5">
               See How Much You Save Every Month
             </h2>
-            <p className="text-sm text-slate-600 mt-2">
+            <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
               Most HMS vendors charge ₹499–999 per doctor or staff member per month. Slide to see your honest savings with Anan HMS flat pricing.
             </p>
           </div>
 
-          <div className="rounded-3xl border border-sky-200/80 bg-white p-8 sm:p-10 shadow-lg">
+          <div className="rounded-2xl sm:rounded-3xl border border-sky-200/80 bg-white p-6 sm:p-8 md:p-10 shadow-lg">
             <div className="grid md:grid-cols-2 gap-8 items-center">
               {/* Sliders Column */}
               <div className="space-y-6">
                 <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm font-bold text-slate-800">Doctors on Staff</label>
-                    <span className="text-base font-extrabold text-sky-700 bg-sky-50 px-3 py-0.5 rounded-lg border border-sky-200">
+                  <div className="flex justify-between items-center mb-2.5">
+                    <label className="text-base font-bold text-slate-800">Doctors on Staff</label>
+                    <span className="text-base sm:text-lg font-black text-sky-700 bg-sky-50 px-3.5 py-1 rounded-xl border border-sky-200">
                       {calcDoctors} Doctors
                     </span>
                   </div>
@@ -1015,18 +1094,18 @@ export default function HospitalManagementSoftwarePage() {
                     max="40"
                     value={calcDoctors}
                     onChange={(e) => setCalcDoctors(Number(e.target.value))}
-                    className="w-full accent-sky-600 cursor-pointer"
+                    className="w-full accent-sky-600 cursor-pointer h-2.5 bg-slate-200 rounded-lg"
                   />
-                  <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+                  <div className="flex justify-between text-xs text-slate-500 font-medium mt-1.5">
                     <span>1 Doctor</span>
                     <span>40 Doctors</span>
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <label className="text-sm font-bold text-slate-800">Hospital Bed Capacity</label>
-                    <span className="text-base font-extrabold text-sky-700 bg-sky-50 px-3 py-0.5 rounded-lg border border-sky-200">
+                  <div className="flex justify-between items-center mb-2.5">
+                    <label className="text-base font-bold text-slate-800">Hospital Bed Capacity</label>
+                    <span className="text-base sm:text-lg font-black text-sky-700 bg-sky-50 px-3.5 py-1 rounded-xl border border-sky-200">
                       {calcBeds} Beds
                     </span>
                   </div>
@@ -1037,43 +1116,43 @@ export default function HospitalManagementSoftwarePage() {
                     step="5"
                     value={calcBeds}
                     onChange={(e) => setCalcBeds(Number(e.target.value))}
-                    className="w-full accent-sky-600 cursor-pointer"
+                    className="w-full accent-sky-600 cursor-pointer h-2.5 bg-slate-200 rounded-lg"
                   />
-                  <div className="flex justify-between text-[11px] text-slate-400 mt-1">
+                  <div className="flex justify-between text-xs text-slate-500 font-medium mt-1.5">
                     <span>10 Beds</span>
                     <span>200 Beds</span>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                  Estimated Total Staff: <strong>{totalHospitalStaff} users</strong> (nurses, reception, billing, lab tech, pharmacists).
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
+                  Estimated Total Staff: <strong className="text-slate-900">{totalHospitalStaff} users</strong> (nurses, reception, billing, lab tech, pharmacists).
                 </div>
               </div>
 
               {/* Savings Results Column */}
-              <div className="rounded-2xl bg-gradient-to-br from-sky-600 via-sky-500 to-blue-600 p-6 text-white text-center shadow-lg shadow-sky-600/20">
-                <span className="text-xs uppercase font-bold tracking-wider text-sky-100">
+              <div className="rounded-2xl bg-gradient-to-br from-sky-600 via-sky-500 to-blue-600 p-6 sm:p-7 text-white text-center shadow-xl shadow-sky-600/20">
+                <span className="text-xs sm:text-sm uppercase font-bold tracking-wider text-sky-100">
                   Estimated Monthly Savings
                 </span>
                 <p className="text-4xl sm:text-5xl font-black mt-2 tracking-tight text-white">
                   ₹{monthlySavings.toLocaleString("en-IN")}
                 </p>
-                <p className="text-xs text-sky-100 mt-1">per month saved on software licenses</p>
+                <p className="text-xs sm:text-sm text-sky-100 mt-1">per month saved on software licenses</p>
 
                 <div className="mt-6 pt-5 border-t border-white/20 grid grid-cols-2 gap-3 text-left">
-                  <div className="p-3 rounded-lg bg-white/10">
-                    <span className="text-[11px] text-sky-100 block">Annual Savings</span>
-                    <span className="text-lg font-bold text-white">₹{annualSavings.toLocaleString("en-IN")}</span>
+                  <div className="p-3.5 rounded-xl bg-white/10">
+                    <span className="text-xs text-sky-100 block">Annual Savings</span>
+                    <span className="text-lg sm:text-xl font-black text-white">₹{annualSavings.toLocaleString("en-IN")}</span>
                   </div>
-                  <div className="p-3 rounded-lg bg-white/10">
-                    <span className="text-[11px] text-sky-100 block">Hours Reclaimed</span>
-                    <span className="text-lg font-bold text-sky-100">{hoursReclaimedWeekly} hrs/wk</span>
+                  <div className="p-3.5 rounded-xl bg-white/10">
+                    <span className="text-xs text-sky-100 block">Hours Reclaimed</span>
+                    <span className="text-lg sm:text-xl font-black text-white">{hoursReclaimedWeekly} hrs/wk</span>
                   </div>
                 </div>
 
                 <button
                   onClick={() => setIsModalOpen(true)}
-                  className="w-full mt-6 py-3 rounded-xl bg-white hover:bg-sky-50 text-sky-700 font-bold text-sm shadow-md transition cursor-pointer"
+                  className="w-full mt-6 py-4 rounded-xl bg-white hover:bg-sky-50 text-sky-700 font-bold text-base shadow-md transition cursor-pointer"
                 >
                   Lock In Flat Pricing Today →
                 </button>
@@ -1084,108 +1163,108 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 6. TRANSPARENT PRICING TIERS */}
-      <section id="pricing" className="py-24 bg-white scroll-mt-20">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+      <section id="pricing" className="py-20 sm:py-24 bg-white scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100/70 border border-sky-200 px-3.5 py-1.5 rounded-full inline-block">
               Transparent Pricing
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3.5">
               Simple, Predictable Plans for Every Hospital
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
+            <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
               All plans include unlimited staff logins, secure cloud backups, and standard WhatsApp notifications.
             </p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-4 sm:grid-cols-2">
             {/* Plan 1 */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:border-slate-300 transition-colors">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 sm:p-7 flex flex-col justify-between hover:border-slate-300 transition-colors">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">10–25 beds</span>
-                <h3 className="text-xl font-bold text-slate-900 mt-1">Clinic & Nursing</h3>
-                <p className="text-2xl font-black text-sky-600 mt-3">₹1,499<span className="text-xs font-normal text-slate-500">/mo</span></p>
-                <p className="text-xs text-slate-500 mt-1">Billed annually or ₹1,899 monthly</p>
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-500">10–25 beds</span>
+                <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Clinic &amp; Nursing</h3>
+                <p className="text-3xl font-black text-sky-600 mt-3">₹1,499<span className="text-sm font-normal text-slate-500">/mo</span></p>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">Billed annually or ₹1,899 monthly</p>
 
-                <ul className="mt-6 space-y-2.5 text-xs text-slate-700">
-                  <li className="flex items-center gap-2">✓ Smart OPD Queue & Token display</li>
-                  <li className="flex items-center gap-2">✓ Digital EMR & Rx Generator</li>
+                <ul className="mt-6 space-y-3 text-sm sm:text-base text-slate-700 font-medium">
+                  <li className="flex items-center gap-2">✓ Smart OPD Queue &amp; Token display</li>
+                  <li className="flex items-center gap-2">✓ Digital EMR &amp; Rx Generator</li>
                   <li className="flex items-center gap-2">✓ Basic IPD Bed management</li>
-                  <li className="flex items-center gap-2">✓ GST Invoicing & Payment QR</li>
+                  <li className="flex items-center gap-2">✓ GST Invoicing &amp; Payment QR</li>
                   <li className="flex items-center gap-2 font-bold text-slate-900">✓ Unlimited Staff Logins</li>
                 </ul>
               </div>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="w-full mt-6 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition cursor-pointer"
+                className="w-full mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer"
               >
                 Start Free Trial
               </button>
             </div>
 
             {/* Plan 2: FEATURED / RECOMMENDED */}
-            <div className="rounded-2xl border-2 border-sky-600 bg-white p-6 flex flex-col justify-between shadow-xl shadow-sky-900/5 relative">
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+            <div className="rounded-2xl border-2 border-sky-600 bg-white p-6 sm:p-7 flex flex-col justify-between shadow-xl shadow-sky-900/10 relative">
+              <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-sky-600 text-white text-xs font-black uppercase tracking-wider shadow-sm">
                 Most Popular for Hospitals
               </span>
               <div>
-                <span className="text-xs font-bold uppercase tracking-wide text-sky-600">25–80 beds</span>
-                <h3 className="text-xl font-bold text-slate-900 mt-1">Hospital Pro</h3>
-                <p className="text-2xl font-black text-sky-600 mt-3">₹6,999<span className="text-xs font-normal text-slate-500">/mo</span></p>
-                <p className="text-xs text-slate-500 mt-1">Billed annually or ₹7,999 monthly</p>
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wide text-sky-600">25–80 beds</span>
+                <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Hospital Pro</h3>
+                <p className="text-3xl font-black text-sky-600 mt-3">₹6,999<span className="text-sm font-normal text-slate-500">/mo</span></p>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">Billed annually or ₹7,999 monthly</p>
 
-                <ul className="mt-6 space-y-2.5 text-xs text-slate-700">
+                <ul className="mt-6 space-y-3 text-sm sm:text-base text-slate-700 font-medium">
                   <li className="flex items-center gap-2 font-semibold">✓ Everything in Clinic Starter</li>
-                  <li className="flex items-center gap-2">✓ Complete Ward & ICU Bed Telemetry</li>
-                  <li className="flex items-center gap-2">✓ Modular OT Suite & PAC Checklist</li>
+                  <li className="flex items-center gap-2">✓ Complete Ward &amp; ICU Bed Telemetry</li>
+                  <li className="flex items-center gap-2">✓ Modular OT Suite &amp; PAC Checklist</li>
                   <li className="flex items-center gap-2">✓ LIS Lab Analyzer Integration</li>
-                  <li className="flex items-center gap-2">✓ In-house Pharmacy POS & FEFO</li>
-                  <li className="flex items-center gap-2">✓ Cashless TPA Claims & Pre-auth</li>
+                  <li className="flex items-center gap-2">✓ In-house Pharmacy POS &amp; FEFO</li>
+                  <li className="flex items-center gap-2">✓ Cashless TPA Claims &amp; Pre-auth</li>
                   <li className="flex items-center gap-2 font-bold text-sky-600">✓ Ayushman Bharat (ABDM M1-M3)</li>
                 </ul>
               </div>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="w-full mt-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-md shadow-sky-600/20 transition cursor-pointer"
+                className="w-full mt-8 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-md shadow-sky-600/20 transition cursor-pointer"
               >
                 Book Hospital Pro Demo
               </button>
             </div>
 
             {/* Plan 3 */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:border-slate-300 transition-colors">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 sm:p-7 flex flex-col justify-between hover:border-slate-300 transition-colors">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">80–200 beds</span>
-                <h3 className="text-xl font-bold text-slate-900 mt-1">Multispecialty</h3>
-                <p className="text-2xl font-black text-sky-600 mt-3">₹12,999<span className="text-xs font-normal text-slate-500">/mo</span></p>
-                <p className="text-xs text-slate-500 mt-1">Billed annually or ₹14,999 monthly</p>
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-500">80–200 beds</span>
+                <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Multispecialty</h3>
+                <p className="text-3xl font-black text-sky-600 mt-3">₹12,999<span className="text-sm font-normal text-slate-500">/mo</span></p>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">Billed annually or ₹14,999 monthly</p>
 
-                <ul className="mt-6 space-y-2.5 text-xs text-slate-700">
+                <ul className="mt-6 space-y-3 text-sm sm:text-base text-slate-700 font-medium">
                   <li className="flex items-center gap-2 font-semibold">✓ Everything in Hospital Pro</li>
                   <li className="flex items-center gap-2">✓ Radiology DICOM PACS Viewer Link</li>
                   <li className="flex items-center gap-2">✓ Dedicated Patient Mobile App (Flutter)</li>
                   <li className="flex items-center gap-2">✓ Hospital Brand White-Labeling</li>
-                  <li className="flex items-center gap-2">✓ REST API & Tally ERP Connector</li>
+                  <li className="flex items-center gap-2">✓ REST API &amp; Tally ERP Connector</li>
                   <li className="flex items-center gap-2">✓ 24/7 Dedicated Priority Phone SLA</li>
                 </ul>
               </div>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="w-full mt-6 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition cursor-pointer"
+                className="w-full mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer"
               >
                 Explore Enterprise
               </button>
             </div>
 
             {/* Plan 4 */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 flex flex-col justify-between hover:border-slate-300 transition-colors">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-6 sm:p-7 flex flex-col justify-between hover:border-slate-300 transition-colors">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Hospital Chains</span>
-                <h3 className="text-xl font-bold text-slate-900 mt-1">Hospital Network</h3>
-                <p className="text-2xl font-black text-sky-600 mt-3">Custom</p>
-                <p className="text-xs text-slate-500 mt-1">Multi-branch enterprise setup</p>
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-500">Hospital Chains</span>
+                <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Hospital Network</h3>
+                <p className="text-3xl font-black text-sky-600 mt-3">Custom</p>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">Multi-branch enterprise setup</p>
 
-                <ul className="mt-6 space-y-2.5 text-xs text-slate-700">
+                <ul className="mt-6 space-y-3 text-sm sm:text-base text-slate-700 font-medium">
                   <li className="flex items-center gap-2">✓ Centralized Multi-Branch Dashboard</li>
                   <li className="flex items-center gap-2">✓ Cross-facility Patient Medical Records</li>
                   <li className="flex items-center gap-2">✓ Consolidated Group Financials</li>
@@ -1195,7 +1274,7 @@ export default function HospitalManagementSoftwarePage() {
               </div>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="w-full mt-6 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition cursor-pointer"
+                className="w-full mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer"
               >
                 Talk to Solution Architect
               </button>
@@ -1205,38 +1284,38 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 7. ABDM & NABH SECURITY TRUST STRIP */}
-      <section id="abdm" className="py-16 bg-gradient-to-b from-sky-50/70 via-white to-sky-50/40 text-slate-900 border-y border-sky-100 scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="abdm" className="py-16 sm:py-20 bg-gradient-to-b from-sky-50/70 via-white to-sky-50/40 text-slate-900 border-y border-sky-100 scroll-mt-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid lg:grid-cols-4 sm:grid-cols-2 gap-6">
-            <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-3.5">
-              <ShieldCheck className="w-8 h-8 text-sky-600 shrink-0" />
+            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
+              <ShieldCheck className="w-9 h-9 text-sky-600 shrink-0" />
               <div>
-                <h4 className="font-bold text-sm text-slate-900">ABDM Certified</h4>
-                <p className="text-xs text-slate-600 mt-1">Milestones M1, M2, and M3 enabled for ABHA records.</p>
+                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">ABDM Certified</h4>
+                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Milestones M1, M2, and M3 enabled for ABHA records.</p>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-3.5">
-              <FileText className="w-8 h-8 text-sky-600 shrink-0" />
+            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
+              <FileText className="w-9 h-9 text-sky-600 shrink-0" />
               <div>
-                <h4 className="font-bold text-sm text-slate-900">NABH Ready Audits</h4>
-                <p className="text-xs text-slate-600 mt-1">Immutable access logs and clinical event audit trails.</p>
+                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">NABH Ready Audits</h4>
+                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Immutable access logs and clinical event audit trails.</p>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-3.5">
-              <Lock className="w-8 h-8 text-sky-600 shrink-0" />
+            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
+              <Lock className="w-9 h-9 text-sky-600 shrink-0" />
               <div>
-                <h4 className="font-bold text-sm text-slate-900">AES-256 Encryption</h4>
-                <p className="text-xs text-slate-600 mt-1">DISHA & HIPAA compliant security in transit and at rest.</p>
+                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">AES-256 Encryption</h4>
+                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">DISHA &amp; HIPAA compliant security in transit and at rest.</p>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-3.5">
-              <Zap className="w-8 h-8 text-sky-600 shrink-0" />
+            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
+              <Zap className="w-9 h-9 text-sky-600 shrink-0" />
               <div>
-                <h4 className="font-bold text-sm text-slate-900">99.99% Cloud Uptime</h4>
-                <p className="text-xs text-slate-600 mt-1">Automated hourly failover and disaster recovery backups.</p>
+                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">99.99% Cloud Uptime</h4>
+                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Automated hourly failover and disaster recovery backups.</p>
               </div>
             </div>
           </div>
@@ -1244,21 +1323,21 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 8. FAQ ACCORDION SECTION */}
-      <section id="faqs" className="py-20 bg-slate-50 border-t border-slate-200 scroll-mt-20">
-        <div className="mx-auto max-w-4xl px-6">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-full">
+      <section id="faqs" className="py-20 sm:py-24 bg-slate-50 border-t border-slate-200 scroll-mt-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-100/70 border border-sky-200 px-3.5 py-1.5 rounded-full inline-block">
               Hospital Executive FAQ
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-3.5">
               Frequently Asked Questions
             </h2>
-            <p className="text-sm text-slate-600 mt-2">
+            <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
               Everything you need to know about migrating, pricing, and operating Anan HMS.
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {FAQ_ITEMS.map((faq, index) => {
               const isOpen = openFaqIndex === index;
               return (
@@ -1268,7 +1347,7 @@ export default function HospitalManagementSoftwarePage() {
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between p-5 text-left font-bold text-sm sm:text-base text-slate-900 cursor-pointer hover:bg-slate-50"
+                    className="flex w-full items-center justify-between p-5 sm:p-6 text-left font-bold text-base sm:text-lg text-slate-900 cursor-pointer hover:bg-slate-50 gap-4"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
@@ -1278,7 +1357,7 @@ export default function HospitalManagementSoftwarePage() {
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/50">
+                    <div className="px-5 sm:px-6 pb-6 pt-2 text-sm sm:text-base text-slate-700 leading-relaxed border-t border-slate-100 bg-slate-50/50">
                       {faq.a}
                     </div>
                   )}
@@ -1290,25 +1369,25 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 9. BOTTOM CONVERSION CTA BANNER */}
-      <section className="bg-gradient-to-r from-sky-600 via-sky-500 to-blue-600 py-16 text-white text-center shadow-inner">
-        <div className="mx-auto max-w-4xl px-6">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white">
+      <section className="bg-gradient-to-r from-sky-600 via-sky-500 to-blue-600 py-16 sm:py-20 text-white text-center shadow-inner">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white">
             Ready to Upgrade Your Hospital to Anan HMS?
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-sky-100 max-w-xl mx-auto">
+          <p className="mt-4 text-base sm:text-lg text-sky-100 max-w-2xl mx-auto leading-relaxed">
             Experience the clinical platform that eliminates software frustration, stops revenue leakages,
             and requires zero per-user seat fees.
           </p>
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 sm:gap-4">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-white hover:bg-sky-50 text-sky-700 px-8 py-3.5 text-base shadow-xl cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl font-bold bg-white hover:bg-sky-50 text-sky-700 px-7 sm:px-9 py-4 text-base sm:text-lg shadow-xl cursor-pointer"
             >
               Schedule Your Free 30-Min Demo
             </button>
             <a
               href="tel:+918828056288"
-              className="inline-flex items-center justify-center gap-2 rounded-xl font-semibold bg-sky-700/50 hover:bg-sky-700/70 text-white border border-sky-400/40 px-6 py-3.5 text-base"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-sky-700/50 hover:bg-sky-700/70 text-white border border-sky-400/40 px-6 sm:px-7 py-4 text-base sm:text-lg"
             >
               📞 Direct Call: +91 88280 56288
             </a>
@@ -1316,7 +1395,7 @@ export default function HospitalManagementSoftwarePage() {
               href="https://wa.me/918828056288"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3.5 text-base shadow-lg transition cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-6 sm:px-7 py-4 text-base sm:text-lg shadow-lg transition cursor-pointer"
             >
               💬 WhatsApp: +91 88280 56288
             </a>
@@ -1325,22 +1404,22 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 10. CLEAN PROFESSIONAL FOOTER */}
-      <footer className="bg-slate-50 text-slate-600 py-12 border-t border-slate-200 text-xs">
-        <div className="mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+      <footer className="bg-slate-50 text-slate-600 py-12 sm:py-16 border-t border-slate-200">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           <div>
-            <div className="flex items-center gap-2 text-slate-900 font-extrabold text-base mb-3">
-              <HeartPulse className="w-5 h-5 text-sky-600" />
+            <div className="flex items-center gap-2 text-slate-900 font-extrabold text-lg mb-3.5">
+              <HeartPulse className="w-6 h-6 text-sky-600" />
               <span>Anan HMS</span>
             </div>
-            <p className="text-slate-500 leading-relaxed">
+            <p className="text-slate-600 text-sm leading-relaxed">
               Cloud-native healthcare management operating system for hospitals, clinics, and diagnostic labs across India.
             </p>
           </div>
           <div>
-            <h5 className="font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px]">Departments</h5>
-            <ul className="space-y-2">
-              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("opd"); }} className="hover:text-sky-600 cursor-pointer">Smart OPD & Queue</a></li>
-              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("ipd"); }} className="hover:text-sky-600 cursor-pointer">IPD Wards & ICU Beds</a></li>
+            <h5 className="font-bold text-slate-900 mb-3.5 uppercase tracking-wider text-xs sm:text-sm">Departments</h5>
+            <ul className="space-y-2.5 text-sm">
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("opd"); }} className="hover:text-sky-600 cursor-pointer">Smart OPD &amp; Queue</a></li>
+              <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("ipd"); }} className="hover:text-sky-600 cursor-pointer">IPD Wards &amp; ICU Beds</a></li>
               <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("ot"); }} className="hover:text-sky-600 cursor-pointer">Modular OT Roster</a></li>
               <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("lab"); }} className="hover:text-sky-600 cursor-pointer">LIS Lab Analyzers</a></li>
               <li><a href="#departments" onClick={(e) => { scrollToSection(e, "departments"); setActiveDept("billing"); }} className="hover:text-sky-600 cursor-pointer">Cashless TPA Billing</a></li>
@@ -1348,37 +1427,37 @@ export default function HospitalManagementSoftwarePage() {
             </ul>
           </div>
           <div>
-            <h5 className="font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px]">Compliance</h5>
-            <ul className="space-y-2">
-              <li><span className="text-slate-500">Ayushman Bharat (ABDM)</span></li>
-              <li><span className="text-slate-500">NABH Digital Audit Logs</span></li>
-              <li><span className="text-slate-500">DISHA Standard Encryption</span></li>
-              <li><span className="text-slate-500">GSTR-1 Invoicing</span></li>
+            <h5 className="font-bold text-slate-900 mb-3.5 uppercase tracking-wider text-xs sm:text-sm">Compliance</h5>
+            <ul className="space-y-2.5 text-sm">
+              <li><span className="text-slate-600">Ayushman Bharat (ABDM)</span></li>
+              <li><span className="text-slate-600">NABH Digital Audit Logs</span></li>
+              <li><span className="text-slate-600">DISHA Standard Encryption</span></li>
+              <li><span className="text-slate-600">GSTR-1 Invoicing</span></li>
             </ul>
           </div>
           <div>
-            <h5 className="font-bold text-slate-900 mb-3 uppercase tracking-wider text-[11px]">Connect</h5>
-            <ul className="space-y-2">
-              <li><a href="tel:+918828056288" className="text-slate-600 hover:text-sky-600">Phone: +91 88280 56288</a></li>
-              <li><a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-emerald-600">WhatsApp: +91 88280 56288</a></li>
-              <li><a href="mailto:admin.anan.hms@gmail.com" className="text-slate-600 hover:text-sky-600">Email: admin.anan.hms@gmail.com</a></li>
+            <h5 className="font-bold text-slate-900 mb-3.5 uppercase tracking-wider text-xs sm:text-sm">Connect</h5>
+            <ul className="space-y-2.5 text-sm">
+              <li><a href="tel:+918828056288" className="text-slate-600 hover:text-sky-600 font-medium">Phone: +91 88280 56288</a></li>
+              <li><a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="text-slate-600 hover:text-emerald-600 font-medium">WhatsApp: +91 88280 56288</a></li>
+              <li><a href="mailto:admin.anan.hms@gmail.com" className="text-slate-600 hover:text-sky-600 font-medium">Email: admin.anan.hms@gmail.com</a></li>
             </ul>
           </div>
         </div>
-        <div className="mx-auto max-w-7xl px-6 border-t border-slate-200 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-slate-500">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 border-t border-slate-200 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs sm:text-sm text-slate-500">
           <p>© {new Date().getFullYear()} Anan Healthcare Technologies. All rights reserved.</p>
-          <p>Flat Rate Hospital Licensing · Zero Per-User Penalty</p>
+          <p className="font-semibold text-slate-600">Flat Rate Hospital Licensing · Zero Per-User Penalty</p>
         </div>
       </footer>
 
       {/* 11. DEMO BOOKING MODAL WITH AWS SES SMTP INTEGRATION */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative my-8 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
+          <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-7 md:p-8 shadow-2xl relative my-6 sm:my-8 max-h-[92vh] overflow-y-auto">
             {/* Close Button */}
             <button
               onClick={resetForm}
-              className="absolute top-5 right-5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition cursor-pointer"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1388,21 +1467,21 @@ export default function HospitalManagementSoftwarePage() {
                 <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900">Demo Request Confirmed!</h3>
-                <p className="text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Demo Request Confirmed!</h3>
+                <p className="text-base text-slate-600 max-w-sm mx-auto leading-relaxed">
                   Thank you, <strong>{formData.fullName}</strong>. A specialized clinical solution architect has received your request for <strong>{formData.hospitalName || "your hospital"}</strong>.
                 </p>
 
-                <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-800 max-w-sm mx-auto text-left space-y-1.5">
+                <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-sky-900 max-w-sm mx-auto text-left space-y-2">
                   <p>📅 <strong>Scheduled Slot:</strong> {formData.preferredDate} at {formData.preferredTime}</p>
                   <p>✉️ <strong>Confirmation Sent:</strong> Dispatched to {formData.email}.</p>
-                  <p>💬 <strong>WhatsApp Priority Line:</strong> <a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="underline font-semibold hover:text-sky-900">+91 88280 56288</a></p>
+                  <p>💬 <strong>WhatsApp Priority Line:</strong> <a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="underline font-bold hover:text-sky-950">+91 88280 56288</a></p>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-3">
                   <button
                     onClick={resetForm}
-                    className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md shadow-sky-600/20 transition cursor-pointer"
+                    className="px-8 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shadow-md shadow-sky-600/20 transition cursor-pointer"
                   >
                     Done
                   </button>
@@ -1411,92 +1490,92 @@ export default function HospitalManagementSoftwarePage() {
             ) : (
               <form onSubmit={handleBookingSubmit} className="space-y-4">
                 <div>
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 uppercase tracking-wider border border-sky-200">
+                  <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 uppercase tracking-wider border border-sky-200">
                     VIP Live Walkthrough
                   </span>
-                  <h3 className="text-2xl font-bold text-slate-900 mt-2">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5">
                     Schedule Anan HMS Demo
                   </h3>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
                     See live OPD queues, IPD bed allocations, OT suites, and GST billing tailored to your hospital size.
                   </p>
                 </div>
 
                 {errorMessage && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-600 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
+                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700 flex items-center gap-2">
+                    <AlertCircle className="w-5 h-5 shrink-0" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
 
-                <div className="space-y-3">
+                <div className="space-y-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Your Full Name *</label>
+                    <label className="block text-sm font-bold text-slate-800 mb-1.5">Your Full Name *</label>
                     <input
                       type="text"
                       required
-                      placeholder="Name"
+                      placeholder="Doctor / Administrator Name"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
+                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Work Email *</label>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Work Email *</label>
                       <input
                         type="email"
                         required
-                        placeholder="Email"
+                        placeholder="doctor@hospital.com"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Mobile / WhatsApp *</label>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Mobile / WhatsApp *</label>
                       <input
                         type="tel"
                         required
-                        placeholder="Number"
+                        placeholder="+91 98765 43210"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Hospital / Clinic Name</label>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Hospital / Clinic Name</label>
                       <input
                         type="text"
-                        placeholder="Hospital / Clinic Name"
+                        placeholder="e.g. City Life Hospital"
                         value={formData.hospitalName}
                         onChange={(e) => setFormData({ ...formData, hospitalName: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">City / State</label>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">City / State</label>
                       <input
                         type="text"
-                        placeholder="Address"
+                        placeholder="e.g. Mumbai, Maharashtra"
                         value={formData.city}
                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Bed Count</label>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Bed Count</label>
                       <select
                         value={formData.bedsCount}
                         onChange={(e) => setFormData({ ...formData, bedsCount: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
                       >
                         <option value="10 - 30 beds">10 - 30 beds</option>
                         <option value="30 - 80 beds">30 - 80 beds</option>
@@ -1507,11 +1586,11 @@ export default function HospitalManagementSoftwarePage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Doctors on Staff</label>
+                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Doctors on Staff</label>
                       <select
                         value={formData.doctorsCount}
                         onChange={(e) => setFormData({ ...formData, doctorsCount: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
                       >
                         <option value="1 - 5 Doctors">1 - 5 Doctors</option>
                         <option value="6 - 15 Doctors">6 - 15 Doctors</option>
@@ -1523,10 +1602,10 @@ export default function HospitalManagementSoftwarePage() {
 
                   {/* Modules of Interest Multi-Select Chips */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-sm font-bold text-slate-800 mb-1.5">
                       Departments to Preview
                     </label>
-                    <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto p-1.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-xl">
                       {MODULE_OPTIONS.map((moduleName) => {
                         const isSelected = formData.modules.includes(moduleName);
                         return (
@@ -1534,14 +1613,14 @@ export default function HospitalManagementSoftwarePage() {
                             key={moduleName}
                             type="button"
                             onClick={() => handleModuleToggle(moduleName)}
-                            className={`flex items-center gap-1.5 text-left px-2 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+                            className={`flex items-center gap-2 text-left px-3 py-2 rounded-xl text-sm transition cursor-pointer ${
                               isSelected
-                                ? "bg-sky-600 text-white font-medium shadow-xs"
+                                ? "bg-sky-600 text-white font-bold shadow-xs"
                                 : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
                             }`}
                           >
                             <span
-                              className={`w-3.5 h-3.5 shrink-0 rounded flex items-center justify-center text-[10px] ${
+                              className={`w-4 h-4 shrink-0 rounded flex items-center justify-center text-xs ${
                                 isSelected ? "bg-white text-sky-600 font-bold" : "border border-slate-400"
                               }`}
                             >
@@ -1555,15 +1634,15 @@ export default function HospitalManagementSoftwarePage() {
                   </div>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-3">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md shadow-sky-600/20 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shadow-lg shadow-sky-600/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         <span>Scheduling Live Demo...</span>
                       </>
                     ) : (

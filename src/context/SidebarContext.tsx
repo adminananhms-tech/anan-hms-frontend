@@ -42,6 +42,10 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem("anan_sidebar_collapsed");
       if (saved !== null) {
         setIsCollapsed(saved === "true");
+      } else if (typeof window !== "undefined" && window.innerWidth < 1200) {
+        // WHY: On tablets (iPad 768px-1024px) or smaller laptop screens, default to collapsed
+        // slim rail mode (w-20) to maximize chart and table workspace without requiring manual collapse.
+        setIsCollapsed(true);
       }
     } catch {
       // Ignore localStorage errors in SSR or restricted iframe
