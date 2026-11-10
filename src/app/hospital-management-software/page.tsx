@@ -1372,6 +1372,7 @@ export default function HospitalManagementSoftwarePage() {
           <div>
             <h5 className="font-bold text-slate-900 mb-3.5 uppercase tracking-wider text-xs sm:text-sm">Compliance</h5>
             <ul className="space-y-2.5 text-sm">
+              <li><Link href="/privacy" className="text-slate-600 hover:text-sky-600 font-medium">Privacy Policy</Link></li>
               <li><span className="text-slate-600">Ayushman Bharat (ABDM)</span></li>
               <li><span className="text-slate-600">NABH Digital Audit Logs</span></li>
               <li><span className="text-slate-600">DISHA Standard Encryption</span></li>
