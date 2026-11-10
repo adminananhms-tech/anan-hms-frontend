@@ -36,9 +36,7 @@ import {
   HeartPulse,
   CheckCircle2,
   ChevronDown,
-  FileText,
   MessageCircle,
-  ShieldCheck,
   X,
   TrendingUp,
   WifiOff,
@@ -46,8 +44,6 @@ import {
   AlertCircle,
   Sparkles,
   ArrowRight,
-  Zap,
-  Lock,
   CheckCircle,
   Menu,
 } from "lucide-react";
@@ -344,13 +340,6 @@ export default function HospitalManagementSoftwarePage() {
               ROI Estimator
             </a>
             <a
-              href="#abdm"
-              onClick={(e) => scrollToSection(e, "abdm")}
-              className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              ABDM &amp; Security
-            </a>
-            <a
               href="#faqs"
               onClick={(e) => scrollToSection(e, "faqs")}
               className="text-xs xl:text-sm font-medium text-slate-700 hover:text-sky-600 transition-colors whitespace-nowrap cursor-pointer"
@@ -449,13 +438,6 @@ export default function HospitalManagementSoftwarePage() {
                 className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
               >
                 ROI Estimator
-              </a>
-              <a
-                href="#abdm"
-                onClick={(e) => scrollToSection(e, "abdm")}
-                className="py-3 px-3.5 rounded-xl hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
-              >
-                ABDM &amp; Security
               </a>
               <a
                 href="#faqs"
@@ -1283,46 +1265,7 @@ export default function HospitalManagementSoftwarePage() {
         </div>
       </section>
 
-      {/* 7. ABDM & NABH SECURITY TRUST STRIP */}
-      <section id="abdm" className="py-16 sm:py-20 bg-gradient-to-b from-sky-50/70 via-white to-sky-50/40 text-slate-900 border-y border-sky-100 scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid lg:grid-cols-4 sm:grid-cols-2 gap-6">
-            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
-              <ShieldCheck className="w-9 h-9 text-sky-600 shrink-0" />
-              <div>
-                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">ABDM Certified</h4>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Milestones M1, M2, and M3 enabled for ABHA records.</p>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
-              <FileText className="w-9 h-9 text-sky-600 shrink-0" />
-              <div>
-                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">NABH Ready Audits</h4>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Immutable access logs and clinical event audit trails.</p>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
-              <Lock className="w-9 h-9 text-sky-600 shrink-0" />
-              <div>
-                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">AES-256 Encryption</h4>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">DISHA &amp; HIPAA compliant security in transit and at rest.</p>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm flex items-start gap-4">
-              <Zap className="w-9 h-9 text-sky-600 shrink-0" />
-              <div>
-                <h4 className="font-extrabold text-base sm:text-lg text-slate-900">99.99% Cloud Uptime</h4>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">Automated hourly failover and disaster recovery backups.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. FAQ ACCORDION SECTION */}
+      {/* 7. FAQ ACCORDION SECTION */}
       <section id="faqs" className="py-20 sm:py-24 bg-slate-50 border-t border-slate-200 scroll-mt-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
