@@ -5,15 +5,17 @@
  * Primary operational dashboard for practitioners, receptionists, and clinic administrators.
  *
  * Why this file exists:
- * Consolidates real-time patient queue status, daily encounter metrics, and scheduled appointments
- * into a clean, segmented operational view, preventing visual clutter while enabling 1-click clinical actions.
+ * Delivers a streamlined, intuitive 2-column command center. Consolidates critical
+ * patient care tasks—token calling, consultation starts, today's schedule, and department
+ * shortcuts—eliminating visual clutter and multi-level tab confusion.
  *
  * Important:
- * - Uses tabbed progressive disclosure (Queue, Schedule, Quick Modules) to prevent cognitive overload.
- * - SWR cached data fetching provides instantaneous view loading.
+ * - 2-Column layout puts live patient queue and immediate clinical actions upfront.
+ * - 4 one-click top action buttons give front desk and doctors immediate access to core workflows.
+ * - SWR-style data aggregation ensures resilient graceful fallbacks during offline state.
  *
  * Related features:
- * Live Queue, Appointments, Consultations, Billing.
+ * Live Queue, Appointments, Consultations, Inpatient (IPD), Pharmacy, Diagnostics, Billing.
  */
 
 "use client";
@@ -27,17 +29,17 @@ import {
   Users,
   Layers,
   CreditCard,
-  Plus,
+  UserPlus,
   ChevronRight,
   Stethoscope,
   Receipt,
   Clock,
   FlaskConical,
   Bed,
-  ShieldCheck,
   ShieldAlert,
-  ArrowUpRight,
   Loader2,
+  Volume2,
+  Activity,
 } from "lucide-react";
 import { AppointmentDetails, PatientDetails } from "@clinic-management/types";
 
@@ -85,7 +87,6 @@ interface ReportsSummaryResponse {
 export default function DashboardPage() {
   const router = useRouter();
   const { user, clinic, role } = useAuth();
-  const [activeTab, setActiveTab] = useState<"queue" | "schedule" | "modules">("queue");
 
   const [metrics, setMetrics] = useState<DashboardMetric>({
     appointmentsCount: 0,
@@ -154,7 +155,7 @@ export default function DashboardPage() {
           }
         }
 
-        list.slice(0, 8).forEach((item, index) => {
+        list.slice(0, 6).forEach((item, index) => {
           let statusBadge = "bg-primary/10 text-primary border-primary/20";
           if (item.status === "COMPLETED") {
             statusBadge = "bg-success/10 text-success border-success/20";
@@ -212,24 +213,30 @@ export default function DashboardPage() {
     loadDashboardData();
   }, [loadDashboardData]);
 
+  const greetingName = user?.firstName
+    ? `${role === "DOCTOR" ? "Dr. " : ""}${user.firstName} ${user.lastName || ""}`.trim()
+    : "Practitioner";
+
+  const clinicDisplayName = clinic?.name || "Apex Medical Center";
+
   const stats = [
-    {
-      title: "Appointments",
-      value: metrics.appointmentsCount.toString(),
-      label: `${metrics.pendingCheckins} awaiting check-in`,
-      icon: Calendar,
-      color: "text-primary",
-      bg: "bg-primary/10",
-      link: "/appointments",
-    },
     {
       title: "Active Queue",
       value: metrics.activeQueueCount.toString(),
-      label: `Next: ${metrics.nextPatientName}`,
+      label: `Next: ${metrics.nextPatientToken}`,
       icon: Layers,
+      color: "text-primary",
+      bg: "bg-primary/10",
+      link: "/queue",
+    },
+    {
+      title: "Today's Visits",
+      value: metrics.appointmentsCount.toString(),
+      label: `${metrics.pendingCheckins} awaiting check-in`,
+      icon: Calendar,
       color: "text-accent",
       bg: "bg-accent/10",
-      link: "/queue",
+      link: "/appointments",
     },
     {
       title: "Today's Revenue",
@@ -251,88 +258,68 @@ export default function DashboardPage() {
     },
   ];
 
-  const greetingName = user?.firstName
-    ? `${role === "DOCTOR" ? "Dr. " : ""}${user.firstName} ${user.lastName || ""}`.trim()
-    : "Practitioner";
-
-  const clinicDisplayName = clinic?.name || "Apex Medical Center";
-
   return (
-    <div className="space-y-6 animate-fade-in max-w-7xl mx-auto pb-10">
-      {/* 1. Header Banner with Clear Context and Action Buttons */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 glass-card rounded-2xl">
+    <div className="space-y-6 animate-fade-in max-w-7xl mx-auto pb-12">
+      {/* 1. Header Banner & Quick Action Buttons */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 glass-card rounded-2xl">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight font-sans">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight font-sans">
               Clinical Workspace
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
               {clinicDisplayName}
             </span>
+            <div className="flex items-center gap-1.5 ml-2 text-xs text-text-muted">
+              {isLoading ? (
+                <Loader2 className="w-3.5 h-3.5 text-primary animate-spin" />
+              ) : (
+                <span className={`w-2 h-2 rounded-full ${serverOnline ? "bg-success" : "bg-error animate-ping"}`} />
+              )}
+              <span className="hidden sm:inline">
+                {isLoading ? "Syncing..." : serverOnline ? "Cloud Sync Live" : "Offline"}
+              </span>
+            </div>
           </div>
           <p className="text-text-secondary text-xs sm:text-sm">
-            Welcome back, <span className="text-text-primary font-semibold">{greetingName}</span>. Here is your operational focus for today.
+            Welcome back, <span className="text-text-primary font-bold">{greetingName}</span>. Ready for today&apos;s consultations.
           </p>
         </div>
 
-        {/* Action Header Pill */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* 4 Prominent One-Click Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => router.push("/queue")}
-            className="flex items-center space-x-1.5 px-3.5 py-2 bg-primary hover:bg-primary-hover text-background font-bold text-xs rounded-xl shadow-md shadow-primary/20 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-primary hover:bg-primary-hover text-background font-bold text-xs rounded-xl shadow-md shadow-primary/20 transition-all cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
-            <span>Manage Queue</span>
+            <Volume2 className="w-4 h-4" />
+            <span>Call Next Token</span>
+          </button>
+          <button
+            onClick={() => router.push("/patients")}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-surface hover:bg-surface-hover border border-border text-text-primary font-semibold text-xs rounded-xl transition-all cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5 text-primary" />
+            <span>Register Patient</span>
           </button>
           <button
             onClick={() => router.push("/appointments?book=true")}
-            className="flex items-center space-x-1.5 px-3.5 py-2 bg-surface hover:bg-surface-hover border border-border text-text-primary font-semibold text-xs rounded-xl transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-surface hover:bg-surface-hover border border-border text-text-primary font-semibold text-xs rounded-xl transition-all cursor-pointer"
           >
-            <Calendar className="w-3.5 h-3.5 text-primary" />
+            <Calendar className="w-3.5 h-3.5 text-secondary" />
             <span>Book Visit</span>
           </button>
-        </div>
-      </div>
-
-      {/* 2. Focused Next-Patient Alert Callout */}
-      <div className="bg-gradient-to-r from-cyan-950/40 via-surface/80 to-slate-900/60 border border-cyan-500/30 p-4 sm:p-5 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-md shadow-lg shadow-cyan-950/10">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary font-black text-base flex-shrink-0">
-            {metrics.nextPatientToken}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-bold text-primary uppercase tracking-wider">
-                Next in Line
-              </span>
-              <span className="bg-success/15 text-success text-[10px] px-2 py-0.5 rounded-full font-semibold border border-success/20">
-                Ready to Call
-              </span>
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-text-primary mt-0.5">
-              {metrics.nextPatientName}
-            </h3>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2.5 w-full md:w-auto">
           <button
-            onClick={() => router.push("/consultations")}
-            className="flex-1 md:flex-none px-4 py-2 bg-primary hover:bg-primary-hover text-background text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm shadow-primary/20"
+            onClick={() => router.push("/billing")}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-surface hover:bg-surface-hover border border-border text-text-primary font-semibold text-xs rounded-xl transition-all cursor-pointer"
           >
-            <Stethoscope className="w-3.5 h-3.5" />
-            <span>Start Consultation</span>
-          </button>
-          <button
-            onClick={() => router.push("/queue")}
-            className="flex-1 md:flex-none px-3.5 py-2 bg-surface hover:bg-surface-hover border border-border text-text-secondary hover:text-text-primary text-xs font-semibold rounded-xl transition-all"
-          >
-            <span>View Full Queue</span>
+            <Receipt className="w-3.5 h-3.5 text-success" />
+            <span>New Bill</span>
           </button>
         </div>
       </div>
 
-      {/* 3. Streamlined KPI Stat Cards */}
+      {/* 2. Four Clear Metric KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((stat, i) => {
           const Icon = stat.icon;
@@ -364,100 +351,106 @@ export default function DashboardPage() {
         })}
       </div>
 
-      {/* 4. Tabbed Operational Console (Replaces cluttered vertical stacking) */}
-      <div className="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-        {/* Navigation Tabs Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-          <div className="flex items-center space-x-1.5 bg-surface/70 p-1 rounded-xl border border-border text-xs font-semibold">
-            <button
-              onClick={() => setActiveTab("queue")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "queue"
-                  ? "bg-primary text-background font-bold shadow-sm"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              Waiting Queue ({metrics.activeQueueCount})
-            </button>
-            <button
-              onClick={() => setActiveTab("schedule")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "schedule"
-                  ? "bg-primary text-background font-bold shadow-sm"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              Today&apos;s Schedule ({metrics.appointmentsCount})
-            </button>
-            <button
-              onClick={() => setActiveTab("modules")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activeTab === "modules"
-                  ? "bg-primary text-background font-bold shadow-sm"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              Clinic Modules
-            </button>
-          </div>
+      {/* 3. Intuitive 2-Column Command Center */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column (7/12): Live OPD Waiting Queue & Next Patient */}
+        <div className="lg:col-span-7 space-y-5">
+          {/* Next Patient Callout Card */}
+          <div className="bg-gradient-to-r from-primary/15 via-surface to-surface border border-primary/30 p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-xl bg-primary text-background flex items-center justify-center font-black text-lg shadow-sm shadow-primary/30 flex-shrink-0">
+                {metrics.nextPatientToken}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-primary uppercase tracking-wider">
+                    Next in Line
+                  </span>
+                  <span className="bg-success/15 text-success text-[10px] px-2 py-0.5 rounded-full font-semibold border border-success/20">
+                    Ready to Call
+                  </span>
+                </div>
+                <h3 className="text-base sm:text-lg font-bold text-text-primary mt-0.5">
+                  {metrics.nextPatientName}
+                </h3>
+              </div>
+            </div>
 
-          <div className="flex items-center space-x-3 text-xs text-text-muted">
-            {isLoading && (
-              <span className="flex items-center space-x-1.5 text-primary font-medium">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span className="hidden sm:inline">Syncing...</span>
-              </span>
-            )}
-            <div className="flex items-center space-x-1.5">
-              <span className={`w-2 h-2 rounded-full ${serverOnline ? "bg-success" : "bg-error animate-ping"}`} />
-              <span>{serverOnline ? "API Live" : "Offline"}</span>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <button
+                onClick={() => router.push("/consultations")}
+                className="flex-1 sm:flex-none px-4 py-2 bg-primary hover:bg-primary-hover text-background text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm shadow-primary/20 cursor-pointer"
+              >
+                <Stethoscope className="w-3.5 h-3.5" />
+                <span>Start Exam</span>
+              </button>
+              <button
+                onClick={() => router.push("/queue")}
+                className="flex-1 sm:flex-none px-3.5 py-2 bg-surface hover:bg-surface-hover border border-border text-text-secondary hover:text-text-primary text-xs font-semibold rounded-xl transition-all cursor-pointer"
+              >
+                <span>Full Queue</span>
+              </button>
             </div>
           </div>
-        </div>
 
-        {/* Tab 1: Waiting Queue */}
-        {activeTab === "queue" && (
-          <div className="space-y-3">
+          {/* Real-Time Live Waiting Queue Table */}
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-primary" />
+                <h3 className="text-sm font-bold text-text-primary">
+                  Live OPD Waiting List ({metrics.activeQueueCount})
+                </h3>
+              </div>
+              <button
+                onClick={() => router.push("/queue")}
+                className="text-xs text-primary font-bold hover:underline flex items-center gap-1"
+              >
+                <span>Queue Board</span>
+                <ChevronRight className="w-3 h-3" />
+              </button>
+            </div>
+
             {queueItems.length === 0 ? (
-              <div className="text-center py-12 text-text-muted space-y-2">
-                <Layers className="w-8 h-8 mx-auto text-text-muted/60" />
-                <p className="text-sm font-medium">No patients currently in the live queue.</p>
+              <div className="text-center py-10 text-text-muted space-y-2">
+                <Layers className="w-8 h-8 mx-auto text-text-muted/50" />
+                <p className="text-sm font-medium">No patients waiting in queue.</p>
                 <button
                   onClick={() => router.push("/queue")}
                   className="text-xs text-primary font-semibold hover:underline"
                 >
-                  Issue a walk-in token
+                  Issue walk-in token
                 </button>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-border text-text-muted text-[11px] uppercase tracking-wider">
-                      <th className="pb-2.5 font-bold">Token</th>
-                      <th className="pb-2.5 font-bold">Patient</th>
-                      <th className="pb-2.5 font-bold">Practitioner</th>
-                      <th className="pb-2.5 font-bold text-right">Status</th>
+                    <tr className="border-b border-border/60 text-text-muted text-[11px] uppercase tracking-wider">
+                      <th className="pb-2 font-bold">Token</th>
+                      <th className="pb-2 font-bold">Patient</th>
+                      <th className="pb-2 font-bold">Doctor</th>
+                      <th className="pb-2 font-bold text-right">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/60">
+                  <tbody className="divide-y divide-border/40">
                     {queueItems.map((item) => (
                       <tr
                         key={item.id}
                         onClick={() => router.push("/queue")}
                         className="hover:bg-surface/60 transition-colors cursor-pointer group"
                       >
-                        <td className="py-3 font-bold text-primary group-hover:underline">
+                        <td className="py-2.5 font-black text-primary group-hover:underline">
                           {item.token}
                         </td>
-                        <td className="py-3 font-semibold text-text-primary">
+                        <td className="py-2.5 font-bold text-text-primary">
                           {item.patientName}
                         </td>
-                        <td className="py-3 text-text-secondary">
+                        <td className="py-2.5 text-text-secondary text-xs">
                           {item.doctorName}
                         </td>
-                        <td className="py-3 text-right">
-                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${item.badgeClass}`}>
+                        <td className="py-2.5 text-right">
+                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.badgeClass}`}>
                             {item.status}
                           </span>
                         </td>
@@ -467,124 +460,102 @@ export default function DashboardPage() {
                 </table>
               </div>
             )}
-            <div className="flex justify-end pt-2">
-              <button
-                onClick={() => router.push("/queue")}
-                className="text-xs text-primary font-semibold hover:underline flex items-center gap-1"
-              >
-                <span>Open Full Queue Console</span>
-                <ChevronRight className="w-3 h-3" />
-              </button>
-            </div>
           </div>
-        )}
+        </div>
 
-        {/* Tab 2: Today's Schedule */}
-        {activeTab === "schedule" && (
-          <div className="space-y-3">
-            {todayAppointments.length === 0 ? (
-              <div className="text-center py-12 text-text-muted space-y-2">
-                <Calendar className="w-8 h-8 mx-auto text-text-muted/60" />
-                <p className="text-sm font-medium">No encounters scheduled for today yet.</p>
-                <button
-                  onClick={() => router.push("/appointments?book=true")}
-                  className="text-xs text-primary font-semibold hover:underline"
-                >
-                  Schedule an appointment
-                </button>
+        {/* Right Column (5/12): Today's Schedule & Quick Departments */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Today's Schedule List */}
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-secondary" />
+                <h3 className="text-sm font-bold text-text-primary">
+                  Today&apos;s Appointments ({metrics.appointmentsCount})
+                </h3>
               </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead>
-                    <tr className="border-b border-border text-text-muted text-[11px] uppercase tracking-wider">
-                      <th className="pb-2.5 font-bold">Time</th>
-                      <th className="pb-2.5 font-bold">Patient</th>
-                      <th className="pb-2.5 font-bold">Type</th>
-                      <th className="pb-2.5 font-bold text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60">
-                    {todayAppointments.slice(0, 6).map((item) => (
-                      <tr
-                        key={item.id}
-                        className="hover:bg-surface/60 transition-colors"
-                      >
-                        <td className="py-3 font-semibold text-text-primary flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-text-muted" />
-                          <span>
-                            {item.appointmentDate
-                              ? new Date(item.appointmentDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                              : "Scheduled"}
-                          </span>
-                        </td>
-                        <td className="py-3 font-medium text-text-primary">
-                          {item.patient ? `${item.patient.firstName} ${item.patient.lastName}` : "Patient"}
-                        </td>
-                        <td className="py-3 text-text-secondary text-xs">
-                          {item.type || "CONSULTATION"}
-                        </td>
-                        <td className="py-3 text-right">
-                          <button
-                            onClick={() => router.push(`/consultations`)}
-                            className="px-2.5 py-1 bg-surface hover:bg-surface-hover border border-border rounded-lg text-xs font-semibold text-primary transition-colors"
-                          >
-                            Open
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <div className="flex justify-end pt-2">
               <button
                 onClick={() => router.push("/appointments")}
-                className="text-xs text-primary font-semibold hover:underline flex items-center gap-1"
+                className="text-xs text-secondary font-bold hover:underline flex items-center gap-1"
               >
-                <span>View Full Schedule</span>
+                <span>Full Schedule</span>
                 <ChevronRight className="w-3 h-3" />
               </button>
             </div>
-          </div>
-        )}
 
-        {/* Tab 3: Quick Modules Directory */}
-        {activeTab === "modules" && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pt-1">
-            {[
-              { title: "Consultations", desc: "Digital Rx & Vitals", icon: Stethoscope, path: "/consultations", color: "text-primary" },
-              { title: "Billing & POS", desc: "Invoices & Receipts", icon: Receipt, path: "/billing", color: "text-success" },
-              { title: "Laboratory", desc: "Diagnostics & Reports", icon: FlaskConical, path: "/lab", color: "text-accent" },
-              { title: "Inpatient (IPD)", desc: "Beds & Admissions", icon: Bed, path: "/ipd", color: "text-purple-400" },
-              { title: "Revenue Control", desc: "Financial Audits", icon: ShieldAlert, path: "/revenue-control", color: "text-amber-400" },
-              { title: "Patients Directory", desc: "EMR & History", icon: Users, path: "/patients", color: "text-secondary" },
-              { title: "Live Queue", desc: "Patient Queue Flow", icon: Layers, path: "/queue", color: "text-cyan-400" },
-              { title: "Audit Trail", desc: "Compliance Logs", icon: ShieldCheck, path: "/audit-logs", color: "text-slate-400" },
-            ].map((mod) => {
-              const Icon = mod.icon;
-              return (
-                <div
-                  key={mod.title}
-                  onClick={() => router.push(mod.path)}
-                  className="p-3.5 rounded-xl border border-border bg-surface/40 hover:bg-surface-hover hover:border-primary/40 transition-all cursor-pointer group flex flex-col justify-between"
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <Icon className={`w-5 h-5 ${mod.color}`} />
-                    <ArrowUpRight className="w-3.5 h-3.5 text-text-muted group-hover:text-primary transition-colors" />
+            {todayAppointments.length === 0 ? (
+              <div className="text-center py-8 text-text-muted space-y-1">
+                <Calendar className="w-7 h-7 mx-auto text-text-muted/50" />
+                <p className="text-xs font-medium">No encounters scheduled today.</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {todayAppointments.slice(0, 4).map((item) => (
+                  <div
+                    key={item.id}
+                    onClick={() => router.push("/consultations")}
+                    className="p-2.5 rounded-xl border border-border/60 bg-surface/40 hover:bg-surface-hover hover:border-primary/40 transition-all cursor-pointer flex items-center justify-between group"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-surface border border-border flex items-center justify-center text-xs font-bold text-text-primary">
+                        {item.appointmentDate
+                          ? new Date(item.appointmentDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                          : "Today"}
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors">
+                          {item.patient ? `${item.patient.firstName} ${item.patient.lastName}` : "Patient"}
+                        </h4>
+                        <p className="text-[10px] text-text-muted">{item.type || "CONSULTATION"}</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-3.5 h-3.5 text-text-muted group-hover:text-primary transition-colors" />
                   </div>
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-text-primary group-hover:text-primary transition-colors">
-                      {mod.title}
-                    </h4>
-                    <p className="text-[11px] text-text-muted truncate mt-0.5">{mod.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
+                ))}
+              </div>
+            )}
           </div>
-        )}
+
+          {/* Quick Department Shortcuts Grid */}
+          <div className="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div className="flex items-center gap-2 pb-2 border-b border-border">
+              <Activity className="w-4 h-4 text-primary" />
+              <h3 className="text-sm font-bold text-text-primary">
+                Hospital Departments
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { title: "Consultations", desc: "EMR & Digital Rx", icon: Stethoscope, path: "/consultations", color: "text-primary", bg: "bg-primary/10" },
+                { title: "Pharmacy POS", desc: "Dispense & Stock", icon: Receipt, path: "/pharmacy", color: "text-emerald-400", bg: "bg-emerald-500/10" },
+                { title: "Inpatient Beds", desc: "Ward Matrix", icon: Bed, path: "/ipd", color: "text-purple-400", bg: "bg-purple-500/10" },
+                { title: "Diagnostics", desc: "Lab Reports", icon: FlaskConical, path: "/lab", color: "text-cyan-400", bg: "bg-cyan-500/10" },
+                { title: "Billing & TPA", desc: "Cash & Claims", icon: CreditCard, path: "/billing", color: "text-amber-400", bg: "bg-amber-500/10" },
+                { title: "Emergency", desc: "Trauma Triage", icon: ShieldAlert, path: "/emergency", color: "text-rose-400", bg: "bg-rose-500/10" },
+              ].map((dept) => {
+                const Icon = dept.icon;
+                return (
+                  <div
+                    key={dept.title}
+                    onClick={() => router.push(dept.path)}
+                    className="p-3 rounded-xl border border-border/70 bg-surface/40 hover:bg-surface-hover hover:border-primary/40 transition-all cursor-pointer group flex items-start gap-2.5"
+                  >
+                    <div className={`p-2 rounded-lg ${dept.bg} flex-shrink-0`}>
+                      <Icon className={`w-4 h-4 ${dept.color}`} />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors truncate">
+                        {dept.title}
+                      </h4>
+                      <p className="text-[10px] text-text-muted truncate">{dept.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
