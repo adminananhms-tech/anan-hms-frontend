@@ -25,7 +25,6 @@ import {
   Loader2,
   Lock,
   ArrowRight,
-  Sparkles,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -128,13 +127,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleFillAdmin = () => {
-    setIdentifier("admin.anan.hms@gmail.com");
-    setPassword("R@msita123");
-    setError("");
-    clearError();
-  };
-
   const displayError = error || authError;
 
   return (
@@ -182,20 +174,10 @@ export default function LoginPage() {
         <form className="space-y-5" onSubmit={handleSubmit}>
           {/* Email or Mobile Number field */}
           <div className="space-y-1.5">
-            <div className="flex justify-between items-center">
-              <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
-                <span>Email or Mobile Number</span>
-                <span className="text-[10px] text-text-muted lowercase font-normal">(or ID)</span>
-              </label>
-              <button
-                type="button"
-                onClick={handleFillAdmin}
-                className="text-xs text-primary hover:underline font-semibold flex items-center space-x-1 cursor-pointer"
-              >
-                <Sparkles className="w-3 h-3 inline text-primary" />
-                <span>Fill Admin</span>
-              </button>
-            </div>
+            <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
+              <span>Email or Mobile Number</span>
+              <span className="text-[10px] text-text-muted lowercase font-normal">(or ID)</span>
+            </label>
             <input
               type="text"
               autoCapitalize="none"
