@@ -543,7 +543,8 @@ export default function UserManagementPage() {
     const active = users.filter((u) => u.isActive).length;
     const clinicHeads = users.filter((u) => u.role === UserRole.CLINIC_ADMIN).length;
     const doctors = users.filter((u) => u.role === UserRole.DOCTOR).length;
-    return { total, active, clinicHeads, doctors };
+    const patients = users.filter((u) => u.role === UserRole.PATIENT).length;
+    return { total, active, clinicHeads, doctors, patients };
   }, [users]);
 
   return (
@@ -606,9 +607,9 @@ export default function UserManagementPage() {
         )}
 
         {/* KPI Metrics */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div className="glass-card p-4 rounded-2xl flex items-center space-x-3 border border-border/80">
-            <div className="p-3 rounded-xl bg-cyan-500/10 text-cyan-400">
+            <div className="p-3 rounded-xl bg-cyan-500/10 text-cyan-500">
               <Users className="w-5 h-5" />
             </div>
             <div>
@@ -618,7 +619,7 @@ export default function UserManagementPage() {
           </div>
 
           <div className="glass-card p-4 rounded-2xl flex items-center space-x-3 border border-border/80">
-            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-400">
+            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-500">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
@@ -628,7 +629,7 @@ export default function UserManagementPage() {
           </div>
 
           <div className="glass-card p-4 rounded-2xl flex items-center space-x-3 border border-border/80">
-            <div className="p-3 rounded-xl bg-purple-500/10 text-purple-400">
+            <div className="p-3 rounded-xl bg-purple-500/10 text-purple-500">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -638,12 +639,22 @@ export default function UserManagementPage() {
           </div>
 
           <div className="glass-card p-4 rounded-2xl flex items-center space-x-3 border border-border/80">
-            <div className="p-3 rounded-xl bg-blue-500/10 text-blue-400">
+            <div className="p-3 rounded-xl bg-blue-500/10 text-blue-500">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <div className="text-xl font-bold text-text-primary font-mono">{metrics.doctors}</div>
               <div className="text-xs text-text-secondary">Practitioners</div>
+            </div>
+          </div>
+
+          <div className="glass-card p-4 rounded-2xl flex items-center space-x-3 border border-border/80">
+            <div className="p-3 rounded-xl bg-teal-500/10 text-teal-600">
+              <Users className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xl font-bold text-text-primary font-mono">{metrics.patients}</div>
+              <div className="text-xs text-text-secondary">Patients</div>
             </div>
           </div>
         </div>
@@ -798,6 +809,8 @@ export default function UserManagementPage() {
                                     ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
                                     : u.role === UserRole.DOCTOR
                                     ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
+                                    : u.role === UserRole.PATIENT
+                                    ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/30"
                                     : "bg-primary/20 text-primary border border-primary/30"
                                 }`}
                               >
@@ -838,19 +851,21 @@ export default function UserManagementPage() {
                             <span
                               className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${
                                 u.role === UserRole.SUPER_ADMIN
-                                  ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                                  ? "bg-amber-500/15 text-amber-500 border border-amber-500/30"
                                   : u.role === UserRole.CLINIC_ADMIN
-                                  ? "bg-purple-500/15 text-purple-400 border border-purple-500/30"
+                                  ? "bg-purple-500/15 text-purple-500 border border-purple-500/30"
                                   : u.role === UserRole.DOCTOR
-                                  ? "bg-cyan-500/15 text-cyan-400 border border-cyan-500/30"
+                                  ? "bg-cyan-500/15 text-cyan-500 border border-cyan-500/30"
                                   : u.role === UserRole.LAB_STAFF
-                                  ? "bg-pink-500/15 text-pink-400 border border-pink-500/30"
+                                  ? "bg-pink-500/15 text-pink-500 border border-pink-500/30"
                                   : u.role === UserRole.RECEPTIONIST
-                                  ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                  ? "bg-blue-500/15 text-blue-500 border border-blue-500/30"
+                                  : u.role === UserRole.PATIENT
+                                  ? "bg-emerald-500/15 text-emerald-600 border border-emerald-500/30"
                                   : "bg-surface text-text-secondary border border-border"
                               }`}
                             >
-                              {u.role === UserRole.CLINIC_ADMIN ? "Clinic Head" : u.role}
+                              {u.role === UserRole.CLINIC_ADMIN ? "Clinic Head" : u.role === UserRole.PATIENT ? "Patient" : u.role}
                             </span>
                           </td>
 
@@ -923,17 +938,27 @@ export default function UserManagementPage() {
                               >
                                 <Edit2 className="w-4 h-4" />
                               </button>
-                              <button
-                                onClick={() => {
-                                  setSelectedUser(u);
-                                  setResetPasswordValue("");
-                                  setShowPasswordModal(true);
-                                }}
-                                className="p-1.5 hover:bg-surface text-text-secondary hover:text-amber-400 rounded-lg transition-colors cursor-pointer"
-                                title="Force Reset Password"
-                              >
-                                <KeyRound className="w-4 h-4" />
-                              </button>
+                              {u.role === UserRole.PATIENT ? (
+                                <a
+                                  href={`/patients/${u.id}`}
+                                  className="p-1.5 hover:bg-surface text-text-secondary hover:text-emerald-500 rounded-lg transition-colors cursor-pointer"
+                                  title="Open Patient Medical Record & Visits"
+                                >
+                                  <UserCheck className="w-4 h-4 text-emerald-500" />
+                                </a>
+                              ) : (
+                                <button
+                                  onClick={() => {
+                                    setSelectedUser(u);
+                                    setResetPasswordValue("");
+                                    setShowPasswordModal(true);
+                                  }}
+                                  className="p-1.5 hover:bg-surface text-text-secondary hover:text-amber-400 rounded-lg transition-colors cursor-pointer"
+                                  title="Force Reset Password"
+                                >
+                                  <KeyRound className="w-4 h-4" />
+                                </button>
+                              )}
                               {!isSelf && (
                                 <button
                                   onClick={() => handleToggleStatus(u)}
@@ -978,6 +1003,8 @@ export default function UserManagementPage() {
                               ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
                               : u.role === UserRole.DOCTOR
                               ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
+                              : u.role === UserRole.PATIENT
+                              ? "bg-emerald-500/20 text-emerald-500 border border-emerald-500/30"
                               : "bg-primary/20 text-primary border border-primary/30"
                           }`}
                         >
@@ -1010,7 +1037,7 @@ export default function UserManagementPage() {
 
                     <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60 text-xs">
                       <span className="px-2 py-0.5 rounded bg-surface border border-border text-text-primary font-medium">
-                        {u.role === UserRole.CLINIC_ADMIN ? "Clinic Head" : u.role}
+                        {u.role === UserRole.CLINIC_ADMIN ? "Clinic Head" : u.role === UserRole.PATIENT ? "Patient" : u.role}
                       </span>
                       <span className="text-text-secondary flex items-center space-x-1">
                         <Building2 className="w-3 h-3 text-text-secondary" />
@@ -1049,13 +1076,23 @@ export default function UserManagementPage() {
                         <Eye className="w-3.5 h-3.5" />
                         <span>View</span>
                       </button>
-                      <button
-                        onClick={() => handleOpenEdit(u)}
-                        className="px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-text-primary hover:text-cyan-400 flex items-center space-x-1"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
+                      {u.role === UserRole.PATIENT ? (
+                        <a
+                          href={`/patients/${u.id}`}
+                          className="px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-600 font-semibold flex items-center space-x-1"
+                        >
+                          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Medical Record</span>
+                        </a>
+                      ) : (
+                        <button
+                          onClick={() => handleOpenEdit(u)}
+                          className="px-3 py-1.5 rounded-lg bg-surface border border-border text-xs text-text-primary hover:text-cyan-400 flex items-center space-x-1"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                      )}
                       {!isSelf && (
                         <button
                           onClick={() => handleToggleStatus(u)}
