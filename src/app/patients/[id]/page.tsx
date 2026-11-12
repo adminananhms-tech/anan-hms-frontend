@@ -27,12 +27,15 @@ import {
   Plus,
   Printer,
   FlaskConical,
+  Calendar,
+  X,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import {
   Permission,
   TimelineEvent,
   PatientDetails,
+  AppointmentDetails,
   ConsultationDetails,
   FollowUpDetails,
   InvoiceDetails,
@@ -58,6 +61,20 @@ export default function PatientProfilePage() {
   const [patientLabOrders, setPatientLabOrders] = useState<LabOrderDetails[]>([]);
   const [patientAdmissions, setPatientAdmissions] = useState<AdmissionDetails[]>([]);
   const [isUpdatingFollowUp, setIsUpdatingFollowUp] = useState<string | null>(null);
+
+  // Dedicated Patient Visit Record States
+  const [visits, setVisits] = useState<AppointmentDetails[]>([]);
+  const [doctors, setDoctors] = useState<{ id: string; firstName: string; lastName: string; role: string }[]>([]);
+  const [showVisitModal, setShowVisitModal] = useState(false);
+  const [visitDoctorId, setVisitDoctorId] = useState("");
+  const [visitDate, setVisitDate] = useState("");
+  const [visitTime, setVisitTime] = useState("");
+  const [visitType, setVisitType] = useState<"NEW" | "FOLLOW_UP">("NEW");
+  const [visitReason, setVisitReason] = useState("General Consultation");
+  const [customVisitReason, setCustomVisitReason] = useState("");
+  const [issueTokenNow, setIssueTokenNow] = useState(true);
+  const [visitPriority, setVisitPriority] = useState<"STANDARD" | "URGENT" | "EMERGENCY">("STANDARD");
+  const [isSubmittingVisit, setIsSubmittingVisit] = useState(false);
 
   // Edit patient form state
   const [firstName, setFirstName] = useState("");
@@ -101,6 +118,10 @@ export default function PatientProfilePage() {
       const admissionsResponse = await api.get<AdmissionDetails[]>(
         `ipd/admissions?patientId=${id}`,
       );
+      const visitsResponse = await api.get<AppointmentDetails[]>(
+        `appointments?patientId=${id}`,
+      );
+      const usersRes = await api.get<{ id: string; firstName: string; lastName: string; role: string }[]>("users").catch(() => ({ data: [] }));
 
       const pData = patientResponse.data;
       setPatient(pData);
@@ -110,6 +131,13 @@ export default function PatientProfilePage() {
       setInvoices(invoicesResponse.data || []);
       setPatientLabOrders(labOrdersResponse.data || []);
       setPatientAdmissions(admissionsResponse.data || []);
+      setVisits(visitsResponse.data || []);
+
+      const activeDocs = usersRes.data?.filter((u) => u.role === "DOCTOR") || [];
+      setDoctors(activeDocs);
+      if (activeDocs.length > 0 && !visitDoctorId) {
+        setVisitDoctorId(activeDocs[0].id);
+      }
 
       // Populate edit states
       setFirstName(pData.firstName || "");
@@ -127,7 +155,64 @@ export default function PatientProfilePage() {
     } finally {
       setIsLoading(false);
     }
-  }, [id]);
+  }, [id, visitDoctorId]);
+
+  /**
+   * Function: handleCreateVisit
+   *
+   * Why:
+   * Creates an independent visit record for this patient.
+   *
+   * Business rule:
+   * Patient master record is preserved; each clinical encounter logs a distinct Visit record.
+   */
+  const handleCreateVisit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!patient || !visitDoctorId) return;
+
+    setIsSubmittingVisit(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    try {
+      const finalReason =
+        visitReason === "Other" && customVisitReason.trim()
+          ? customVisitReason.trim()
+          : visitReason;
+
+      const apptIso = new Date(`${visitDate}T${visitTime || "09:00"}:00.000Z`).toISOString();
+
+      const apptRes = await api.post<{ id: string; tokenNumber?: string }>("appointments", {
+        patientId: patient.id,
+        doctorId: visitDoctorId,
+        appointmentDate: apptIso,
+        type: visitType,
+        visitType,
+        visitReason: finalReason,
+        notes: `Encounter logged from patient profile. Reason: ${finalReason}`,
+      });
+
+      if (issueTokenNow && apptRes.data?.id) {
+        await api
+          .patch(`appointments/queue/${apptRes.data.id}/status`, {
+            queueStatus: "WAITING",
+            priority: visitPriority === "EMERGENCY" ? 2 : visitPriority === "URGENT" ? 1 : 0,
+          })
+          .catch(() => {});
+      }
+
+      const assignedDoc = doctors.find((d) => d.id === visitDoctorId);
+      const docName = assignedDoc ? `Dr. ${assignedDoc.firstName} ${assignedDoc.lastName}` : "Assigned Practitioner";
+
+      setSuccessMsg(`Visit record created successfully with ${docName}.`);
+      setShowVisitModal(false);
+      fetchPatientProfile();
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to create visit record.");
+    } finally {
+      setIsSubmittingVisit(false);
+    }
+  };
 
   const handleUpdateFollowUpStatus = async (followUpId: string, newStatus: string) => {
     setIsUpdatingFollowUp(followUpId);
@@ -357,6 +442,30 @@ export default function PatientProfilePage() {
               </p>
             </div>
           </div>
+
+          <div className="flex items-center gap-2.5 w-full md:w-auto">
+            <button
+              onClick={() => {
+                setShowVisitModal(true);
+                const now = new Date();
+                setVisitDate(now.toISOString().split("T")[0]);
+                setVisitTime(now.toTimeString().substring(0, 5));
+                if (doctors.length > 0 && !visitDoctorId) {
+                  setVisitDoctorId(doctors[0].id);
+                }
+              }}
+              className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-background text-xs font-bold rounded-xl shadow-md shadow-primary/20 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>+ Create Visit</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("edit")}
+              className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-surface hover:bg-surface-hover border border-border text-text-primary text-xs font-semibold rounded-xl transition-all cursor-pointer"
+            >
+              <span>Edit Profile</span>
+            </button>
+          </div>
         </div>
 
         {/* Unified Layout Details Panels */}
@@ -456,7 +565,7 @@ export default function PatientProfilePage() {
                     : "border-transparent text-text-secondary hover:text-text-primary"
                 }`}
               >
-                Appointments
+                Visit History ({visits.length})
               </button>
               <button
                 onClick={() => setActiveTab("prescriptions")}
@@ -842,22 +951,144 @@ export default function PatientProfilePage() {
               </div>
             )}
 
-            {/* Tab Body: Appointments Placeholder */}
+            {/* Tab Body: Comprehensive Patient Visit Records */}
             {activeTab === "appointments" && (
-              <div className="glass-card p-6 space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-base font-bold text-text-primary">
-                    Clinical Visit Bookings
-                  </h3>
-                  <button className="flex items-center space-x-1 text-xs text-primary font-semibold hover:underline">
+              <div className="glass-card p-6 space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
+                  <div>
+                    <h3 className="text-base font-bold text-text-primary">
+                      Clinic Visit History ({visits.length})
+                    </h3>
+                    <p className="text-xs text-text-secondary mt-0.5">
+                      Chronological encounters for this patient. Each encounter is maintained as an independent record.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setShowVisitModal(true);
+                      const now = new Date();
+                      setVisitDate(now.toISOString().split("T")[0]);
+                      setVisitTime(now.toTimeString().substring(0, 5));
+                      if (doctors.length > 0 && !visitDoctorId) {
+                        setVisitDoctorId(doctors[0].id);
+                      }
+                    }}
+                    className="flex items-center space-x-1.5 px-3 py-1.5 bg-primary hover:bg-primary-hover text-background text-xs font-bold rounded-lg transition-all shadow-sm cursor-pointer self-start sm:self-center"
+                  >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>New Appointment</span>
+                    <span>+ Log New Visit</span>
                   </button>
                 </div>
-                <p className="text-xs text-text-secondary">
-                  No upcoming appointments booked. Use Appointments tab to
-                  schedule slots.
-                </p>
+
+                {visits.length === 0 ? (
+                  <div className="p-8 text-center text-text-muted space-y-2">
+                    <Calendar className="w-8 h-8 mx-auto text-text-muted/50" />
+                    <p className="text-sm font-medium">No previous clinic visits recorded for this patient.</p>
+                    <button
+                      onClick={() => {
+                        setShowVisitModal(true);
+                        const now = new Date();
+                        setVisitDate(now.toISOString().split("T")[0]);
+                        setVisitTime(now.toTimeString().substring(0, 5));
+                        if (doctors.length > 0 && !visitDoctorId) {
+                          setVisitDoctorId(doctors[0].id);
+                        }
+                      }}
+                      className="text-xs text-primary font-bold hover:underline cursor-pointer"
+                    >
+                      Log first visit today
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {visits.map((v) => {
+                      const docName = v.doctor
+                        ? `Dr. ${v.doctor.firstName} ${v.doctor.lastName}`
+                        : "On-Duty Doctor";
+
+                      const vType = v.type || v.visitType || "NEW";
+                      const isFollowUp = vType === "FOLLOW_UP";
+                      const vReason = v.visitReason || v.chiefComplaint || "General Consultation";
+
+                      let statusBadge = "bg-primary/10 text-primary border-primary/20";
+                      if (v.status === "COMPLETED") {
+                        statusBadge = "bg-success/10 text-success border-success/20";
+                      } else if (v.status === "PENDING" || v.status === "WAITING") {
+                        statusBadge = "bg-amber-500/10 text-amber-500 border-amber-500/20";
+                      } else if (v.status === "CANCELLED") {
+                        statusBadge = "bg-error/10 text-error border-error/20";
+                      }
+
+                      return (
+                        <div
+                          key={v.id}
+                          className="p-4 rounded-xl border border-border bg-surface/30 hover:bg-surface/50 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+                        >
+                          <div className="space-y-1.5 flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs font-bold text-text-primary">
+                                #VISIT-{v.id.slice(0, 8).toUpperCase()}
+                              </span>
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                  isFollowUp
+                                    ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
+                                    : "bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
+                                }`}
+                              >
+                                {isFollowUp ? "Follow-up" : "New Visit"}
+                              </span>
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadge}`}>
+                                {v.status.replace("_", " ")}
+                              </span>
+                              {v.tokenNumber && (
+                                <span className="bg-primary/15 text-primary text-[10px] font-black px-2 py-0.5 rounded-full border border-primary/25">
+                                  Token #{v.tokenNumber}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2 text-xs">
+                              <span className="font-bold text-text-primary">{vReason}</span>
+                              <span className="text-text-muted">•</span>
+                              <span className="text-text-secondary">{docName}</span>
+                            </div>
+
+                            <div className="flex items-center gap-3 text-[11px] text-text-muted">
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {v.appointmentDate
+                                  ? new Date(v.appointmentDate).toLocaleString([], {
+                                      dateStyle: "medium",
+                                      timeStyle: "short",
+                                    })
+                                  : "Date not recorded"}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 flex-shrink-0 self-end md:self-center">
+                            {v.consultation ? (
+                              <button
+                                onClick={() => router.push(`/consultations/${v.consultation?.id}/prescription`)}
+                                className="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary font-bold text-xs rounded-lg transition-colors border border-primary/20 cursor-pointer"
+                              >
+                                View Prescription
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => router.push("/consultations")}
+                                className="px-3 py-1.5 bg-surface hover:bg-surface-hover text-text-primary font-semibold text-xs rounded-lg transition-colors border border-border cursor-pointer"
+                              >
+                                Clinical Notes
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1191,6 +1422,206 @@ export default function PatientProfilePage() {
             )}
           </div>
         </div>
+
+        {/* Create Visit Modal */}
+        {showVisitModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in">
+            <div className="w-full max-w-lg bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+              <div className="p-5 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-primary/10 border border-primary/20 rounded-xl text-primary">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-text-primary">
+                      Log Clinic Visit
+                    </h3>
+                    <p className="text-xs text-text-secondary">
+                      Creating separate visit record for{" "}
+                      <span className="font-bold text-text-primary">
+                        {patient.firstName} {patient.lastName}
+                      </span>{" "}
+                      ({patient.patientCode})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowVisitModal(false)}
+                  className="p-1.5 rounded-lg hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreateVisit} className="p-6 space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Attending Practitioner <span className="text-error">*</span>
+                  </label>
+                  <select
+                    value={visitDoctorId}
+                    onChange={(e) => setVisitDoctorId(e.target.value)}
+                    className="w-full bg-background border border-border focus:border-primary px-3.5 py-2.5 text-sm rounded-lg text-text-primary outline-none"
+                    required
+                  >
+                    {doctors.map((doc) => (
+                      <option key={doc.id} value={doc.id}>
+                        Dr. {doc.firstName} {doc.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Visit Date
+                    </label>
+                    <input
+                      type="date"
+                      value={visitDate}
+                      onChange={(e) => setVisitDate(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Visit Time
+                    </label>
+                    <input
+                      type="time"
+                      value={visitTime}
+                      onChange={(e) => setVisitTime(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Visit Type
+                    </label>
+                    <select
+                      value={visitType}
+                      onChange={(e) => setVisitType(e.target.value as "NEW" | "FOLLOW_UP")}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    >
+                      <option value="NEW">New Visit / Initial Consultation</option>
+                      <option value="FOLLOW_UP">Follow-up Visit</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Reason for Visit
+                    </label>
+                    <select
+                      value={visitReason}
+                      onChange={(e) => setVisitReason(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    >
+                      <option value="General Consultation">General Consultation</option>
+                      <option value="Fever & Flu Symptoms">Fever & Flu Symptoms</option>
+                      <option value="Hypertension / BP Check">Hypertension / BP Check</option>
+                      <option value="Diabetes Glucose Review">Diabetes Glucose Review</option>
+                      <option value="Post-Treatment Follow-up">Post-Treatment Follow-up</option>
+                      <option value="Prescription Refill">Prescription Refill</option>
+                      <option value="Routine Health Checkup">Routine Health Checkup</option>
+                      <option value="Other">Other Reason</option>
+                    </select>
+                  </div>
+                </div>
+
+                {visitReason === "Other" && (
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Specify Chief Complaint
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Chest tightness, Migraine..."
+                      value={customVisitReason}
+                      onChange={(e) => setCustomVisitReason(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      required
+                    />
+                  </div>
+                )}
+
+                {/* Queue Check-in & Priority */}
+                <div className="p-3.5 bg-surface rounded-xl border border-border space-y-3">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={issueTokenNow}
+                      onChange={(e) => setIssueTokenNow(e.target.checked)}
+                      className="w-4 h-4 text-primary rounded"
+                    />
+                    <span className="text-xs font-bold text-text-primary">
+                      Check-in patient to Live OPD Queue now (Issue Token)
+                    </span>
+                  </label>
+
+                  {issueTokenNow && (
+                    <div className="space-y-1.5 pl-6">
+                      <label className="text-[11px] font-semibold text-text-secondary uppercase">
+                        Triage Priority
+                      </label>
+                      <div className="grid grid-cols-3 gap-2 text-xs">
+                        {(["STANDARD", "URGENT", "EMERGENCY"] as const).map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => setVisitPriority(p)}
+                            className={`py-1.5 px-2 rounded-lg font-bold border transition-all text-center cursor-pointer ${
+                              visitPriority === p
+                                ? p === "EMERGENCY"
+                                  ? "bg-rose-500 text-white border-rose-600"
+                                  : p === "URGENT"
+                                  ? "bg-amber-500 text-white border-amber-600"
+                                  : "bg-primary text-background border-primary"
+                                : "bg-background border-border text-text-secondary hover:text-text-primary"
+                            }`}
+                          >
+                            {p === "STANDARD" ? "Standard" : p === "URGENT" ? "Priority" : "Emergency"}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowVisitModal(false)}
+                    className="px-4 py-2 border border-border hover:bg-surface-hover text-xs font-semibold rounded-lg text-text-secondary transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingVisit}
+                    className="px-5 py-2 bg-primary text-background hover:bg-primary-hover disabled:bg-primary/50 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-primary/20 cursor-pointer"
+                  >
+                    {isSubmittingVisit ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Logging Visit...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Confirm Visit Record</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     </AppLayout>
   );

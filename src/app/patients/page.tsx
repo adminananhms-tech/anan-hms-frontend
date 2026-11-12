@@ -103,6 +103,18 @@ export default function PatientsPage() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Dedicated Visit Creation Modal for any patient
+  const [visitModalPatient, setVisitModalPatient] = useState<Patient | null>(null);
+  const [visitDoctorId, setVisitDoctorId] = useState("");
+  const [visitDate, setVisitDate] = useState("");
+  const [visitTime, setVisitTime] = useState("");
+  const [visitType, setVisitType] = useState<"NEW" | "FOLLOW_UP">("NEW");
+  const [visitReason, setVisitReason] = useState("General Consultation");
+  const [customVisitReason, setCustomVisitReason] = useState("");
+  const [issueTokenNow, setIssueTokenNow] = useState(true);
+  const [visitPriority, setVisitPriority] = useState<"STANDARD" | "URGENT" | "EMERGENCY">("STANDARD");
+  const [isSubmittingVisit, setIsSubmittingVisit] = useState(false);
+
   const fetchPatients = useCallback(async (searchQuery?: string) => {
     setIsLoading(true);
     setHasError(false);
@@ -268,6 +280,82 @@ export default function PatientsPage() {
     }
   };
 
+  /**
+   * Function: handleOpenVisitModal
+   *
+   * Why:
+   * Enables receptionists to log a separate clinic visit for any existing registered patient.
+   *
+   * Business rule:
+   * Patient master record is preserved; each encounter creates a new Visit record.
+   */
+  const handleOpenVisitModal = (patient: Patient) => {
+    setVisitModalPatient(patient);
+    const now = new Date();
+    setVisitDate(now.toISOString().split("T")[0]);
+    setVisitTime(now.toTimeString().substring(0, 5));
+    if (doctors.length > 0 && !visitDoctorId) {
+      setVisitDoctorId(doctors[0].id);
+    }
+  };
+
+  /**
+   * Function: handleCreateVisit
+   *
+   * Why:
+   * Creates an independent Patient Visit Record (Appointment) linked by clinicId, patientId, and doctorId.
+   */
+  const handleCreateVisit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!visitModalPatient || !visitDoctorId) return;
+
+    setIsSubmittingVisit(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+
+    try {
+      const finalReason =
+        visitReason === "Other" && customVisitReason.trim()
+          ? customVisitReason.trim()
+          : visitReason;
+
+      const apptIso = new Date(`${visitDate}T${visitTime || "09:00"}:00.000Z`).toISOString();
+
+      const apptRes = await api.post<{ id: string; tokenNumber?: string }>("appointments", {
+        patientId: visitModalPatient.id,
+        doctorId: visitDoctorId,
+        appointmentDate: apptIso,
+        type: visitType,
+        visitType,
+        visitReason: finalReason,
+        notes: `Encounter logged by reception. Reason: ${finalReason}`,
+      });
+
+      if (issueTokenNow && apptRes.data?.id) {
+        await api
+          .patch(`appointments/queue/${apptRes.data.id}/status`, {
+            queueStatus: "WAITING",
+            priority: visitPriority === "EMERGENCY" ? 2 : visitPriority === "URGENT" ? 1 : 0,
+          })
+          .catch(() => {});
+      }
+
+      const assignedDoc = doctors.find((d) => d.id === visitDoctorId);
+      const docName = assignedDoc ? `Dr. ${assignedDoc.firstName} ${assignedDoc.lastName}` : "Assigned Practitioner";
+
+      setSuccessMsg(
+        `Visit record successfully logged for ${visitModalPatient.firstName} ${visitModalPatient.lastName} (${visitModalPatient.patientCode}) with ${docName}.`
+      );
+
+      setVisitModalPatient(null);
+      fetchPatients(search);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to create visit record.");
+    } finally {
+      setIsSubmittingVisit(false);
+    }
+  };
+
   return (
     <ProtectedRoute permission={Permission.PATIENT_VIEW}>
       <div className="space-y-6">
@@ -348,24 +436,29 @@ export default function PatientsPage() {
           !hasError &&
           (patients.length > 0 || search) && (
             <div className="space-y-4">
-              {/* Filters card */}
+              {/* Filters card with search-first duplicate prevention */}
               <div className="glass-card p-4 flex flex-col md:flex-row gap-4 items-center justify-between">
-                <div className="relative w-full md:w-80">
+                <div className="relative w-full md:w-96">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" />
                   <input
                     type="text"
-                    placeholder="Search patient name, phone, or ID..."
+                    placeholder="Search phone number, patient name, or UHID..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="w-full bg-surface border border-border focus:border-primary !pl-11 pr-4 py-2 text-sm rounded-lg text-text-primary outline-none transition-colors duration-150"
                   />
                 </div>
-                {isLoading && (
-                  <div className="text-xs text-text-secondary flex items-center space-x-1">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
-                    <span>Searching register...</span>
-                  </div>
-                )}
+                <div className="text-xs text-text-muted flex items-center gap-2">
+                  <span className="hidden sm:inline bg-primary/10 text-primary px-3 py-1 rounded-full font-medium border border-primary/20">
+                    💡 Front Desk: Search phone before creating new record
+                  </span>
+                  {isLoading && (
+                    <div className="text-xs text-text-secondary flex items-center space-x-1">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                      <span>Searching...</span>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Patients List Table */}
@@ -413,14 +506,24 @@ export default function PatientsPage() {
                                 : "N/A"}
                             </td>
                             <td className="p-4 text-right">
-                              <button
-                                onClick={() =>
-                                  router.push(`/patients/${patient.id}`)
-                                }
-                                className="text-xs font-semibold text-primary hover:underline px-3 py-1 cursor-pointer"
-                              >
-                                View File
-                              </button>
+                              <div className="flex items-center justify-end gap-2">
+                                <button
+                                  onClick={() => handleOpenVisitModal(patient)}
+                                  className="flex items-center gap-1.5 text-xs font-bold text-background bg-primary hover:bg-primary-hover px-3 py-1.5 rounded-lg shadow-sm shadow-primary/20 transition-all cursor-pointer"
+                                  title="Log a new visit record for this patient"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                  <span>Create Visit</span>
+                                </button>
+                                <button
+                                  onClick={() =>
+                                    router.push(`/patients/${patient.id}`)
+                                  }
+                                  className="text-xs font-semibold text-text-secondary hover:text-text-primary px-2.5 py-1.5 rounded-lg border border-border hover:bg-surface transition-colors cursor-pointer"
+                                >
+                                  View File
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -519,6 +622,41 @@ export default function PatientsPage() {
                         required
                       />
                     </div>
+
+                    {/* Instant Duplicate Check Banner */}
+                    {phone.trim().length >= 7 &&
+                      (() => {
+                        const dup = patients.find(
+                          (p) =>
+                            p.phone.replace(/\D/g, "") ===
+                            phone.replace(/\D/g, "")
+                        );
+                        if (!dup) return null;
+                        return (
+                          <div className="col-span-1 sm:col-span-2 p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-start justify-between gap-3 text-xs text-amber-500 animate-fade-in">
+                            <div className="space-y-0.5">
+                              <p className="font-bold flex items-center gap-1.5">
+                                <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                                <span>Patient Already Registered in this Clinic!</span>
+                              </p>
+                              <p className="text-text-secondary text-xs">
+                                {dup.firstName} {dup.lastName} (ID: {dup.patientCode}) is already on file with this phone.
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowModal(false);
+                                resetForm();
+                                handleOpenVisitModal(dup);
+                              }}
+                              className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-background font-bold rounded-lg transition-colors whitespace-nowrap cursor-pointer text-xs flex-shrink-0"
+                            >
+                              Create Visit Instead
+                            </button>
+                          </div>
+                        );
+                      })()}
 
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-text-secondary uppercase flex items-center space-x-1">
@@ -816,6 +954,206 @@ export default function PatientsPage() {
                 </button>
               </div>
 
+            </div>
+          </div>
+        )}
+
+        {/* Create Visit Modal for Existing Patient */}
+        {visitModalPatient && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in">
+            <div className="w-full max-w-lg bg-surface border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+              <div className="p-5 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-primary/10 border border-primary/20 rounded-xl text-primary">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-text-primary">
+                      Log Clinic Visit
+                    </h3>
+                    <p className="text-xs text-text-secondary">
+                      Creating separate visit record for{" "}
+                      <span className="font-bold text-text-primary">
+                        {visitModalPatient.firstName} {visitModalPatient.lastName}
+                      </span>{" "}
+                      ({visitModalPatient.patientCode})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setVisitModalPatient(null)}
+                  className="p-1.5 rounded-lg hover:bg-surface-hover text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreateVisit} className="p-6 space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Attending Practitioner <span className="text-error">*</span>
+                  </label>
+                  <select
+                    value={visitDoctorId}
+                    onChange={(e) => setVisitDoctorId(e.target.value)}
+                    className="w-full bg-background border border-border focus:border-primary px-3.5 py-2.5 text-sm rounded-lg text-text-primary outline-none"
+                    required
+                  >
+                    {doctors.map((doc) => (
+                      <option key={doc.id} value={doc.id}>
+                        Dr. {doc.firstName} {doc.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Visit Date
+                    </label>
+                    <input
+                      type="date"
+                      value={visitDate}
+                      onChange={(e) => setVisitDate(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Visit Time
+                    </label>
+                    <input
+                      type="time"
+                      value={visitTime}
+                      onChange={(e) => setVisitTime(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Visit Type
+                    </label>
+                    <select
+                      value={visitType}
+                      onChange={(e) => setVisitType(e.target.value as "NEW" | "FOLLOW_UP")}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    >
+                      <option value="NEW">New Visit / Initial Consultation</option>
+                      <option value="FOLLOW_UP">Follow-up Visit</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Reason for Visit
+                    </label>
+                    <select
+                      value={visitReason}
+                      onChange={(e) => setVisitReason(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                    >
+                      <option value="General Consultation">General Consultation</option>
+                      <option value="Fever & Flu Symptoms">Fever & Flu Symptoms</option>
+                      <option value="Hypertension / BP Check">Hypertension / BP Check</option>
+                      <option value="Diabetes Glucose Review">Diabetes Glucose Review</option>
+                      <option value="Post-Treatment Follow-up">Post-Treatment Follow-up</option>
+                      <option value="Prescription Refill">Prescription Refill</option>
+                      <option value="Routine Health Checkup">Routine Health Checkup</option>
+                      <option value="Other">Other Reason</option>
+                    </select>
+                  </div>
+                </div>
+
+                {visitReason === "Other" && (
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-text-secondary uppercase">
+                      Specify Chief Complaint
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Chest tightness, Migraine..."
+                      value={customVisitReason}
+                      onChange={(e) => setCustomVisitReason(e.target.value)}
+                      className="w-full bg-background border border-border focus:border-primary px-3 py-2 text-sm rounded-lg text-text-primary outline-none"
+                      required
+                    />
+                  </div>
+                )}
+
+                {/* Queue Check-in & Priority */}
+                <div className="p-3.5 bg-surface rounded-xl border border-border space-y-3">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={issueTokenNow}
+                      onChange={(e) => setIssueTokenNow(e.target.checked)}
+                      className="w-4 h-4 text-primary rounded"
+                    />
+                    <span className="text-xs font-bold text-text-primary">
+                      Check-in patient to Live OPD Queue now (Issue Token)
+                    </span>
+                  </label>
+
+                  {issueTokenNow && (
+                    <div className="space-y-1.5 pl-6">
+                      <label className="text-[11px] font-semibold text-text-secondary uppercase">
+                        Triage Priority
+                      </label>
+                      <div className="grid grid-cols-3 gap-2 text-xs">
+                        {(["STANDARD", "URGENT", "EMERGENCY"] as const).map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => setVisitPriority(p)}
+                            className={`py-1.5 px-2 rounded-lg font-bold border transition-all text-center cursor-pointer ${
+                              visitPriority === p
+                                ? p === "EMERGENCY"
+                                  ? "bg-rose-500 text-white border-rose-600"
+                                  : p === "URGENT"
+                                  ? "bg-amber-500 text-white border-amber-600"
+                                  : "bg-primary text-background border-primary"
+                                : "bg-background border-border text-text-secondary hover:text-text-primary"
+                            }`}
+                          >
+                            {p === "STANDARD" ? "Standard" : p === "URGENT" ? "Priority" : "Emergency"}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisitModalPatient(null)}
+                    className="px-4 py-2 border border-border hover:bg-surface-hover text-xs font-semibold rounded-lg text-text-secondary transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingVisit}
+                    className="px-5 py-2 bg-primary text-background hover:bg-primary-hover disabled:bg-primary/50 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-primary/20 cursor-pointer"
+                  >
+                    {isSubmittingVisit ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Logging Visit...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Confirm Visit Record</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}

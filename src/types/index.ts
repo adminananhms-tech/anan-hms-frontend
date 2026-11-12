@@ -703,6 +703,10 @@ export interface AppointmentDetails {
     firstName: string;
     lastName: string;
   };
+  consultation?: {
+    id: string;
+    status?: string;
+  } | null;
 }
 
 export interface ConsultationDetails {
@@ -763,6 +767,10 @@ export interface ConsultationDetails {
     firstName: string;
     lastName: string;
   };
+  consultation?: {
+    id: string;
+    status?: string;
+  } | null;
 }
 
 export interface FollowUpDetails {
@@ -789,6 +797,10 @@ export interface FollowUpDetails {
     firstName: string;
     lastName: string;
   };
+  consultation?: {
+    id: string;
+    status?: string;
+  } | null;
 }
 
 export interface InvoiceItem {
@@ -886,6 +898,10 @@ export interface LabOrderDetails {
     firstName: string;
     lastName: string;
   };
+  consultation?: {
+    id: string;
+    status?: string;
+  } | null;
 }
 
 export interface RoomDetails {
@@ -930,6 +946,10 @@ export interface IpdDailyLogDetails {
     firstName: string;
     lastName: string;
   };
+  consultation?: {
+    id: string;
+    status?: string;
+  } | null;
 }
 
 export interface DischargeSummaryDetails {
