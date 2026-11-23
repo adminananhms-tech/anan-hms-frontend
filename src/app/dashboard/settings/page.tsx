@@ -44,8 +44,6 @@ import {
   ShieldCheck,
   ToggleLeft,
   ToggleRight,
-  Palette,
-  Sparkles,
   Building2,
 } from "lucide-react";
 import { Permission, AvailabilitySlot } from "@clinic-management/types";
@@ -80,7 +78,7 @@ interface ClinicOption {
 export default function SettingsPage() {
   const { clinic, role } = useAuth();
   const [activeTab, setActiveTab] = useState<
-    "clinic" | "team" | "doctors" | "permissions" | "appearance"
+    "clinic" | "team" | "doctors" | "permissions"
   >("clinic");
   const [isLoading, setIsLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -599,18 +597,6 @@ export default function SettingsPage() {
           >
             <ShieldCheck className="w-4 h-4" />
             <span>Roles & Permissions</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("appearance")}
-            className={`pb-3 font-semibold text-sm transition-all duration-200 border-b-2 flex items-center space-x-2 cursor-pointer ${
-              activeTab === "appearance"
-                ? "border-primary text-primary"
-                : "border-transparent text-text-secondary hover:text-text-primary"
-            }`}
-          >
-            <Palette className="w-4 h-4" />
-            <span>Theme & Branding</span>
           </button>
         </div>
 
@@ -1343,62 +1329,6 @@ export default function SettingsPage() {
         {/* Tab Contents: Roles & Permissions */}
         {activeTab === "permissions" && (
           <RolesPermissionsManager clinicId={selectedClinicId} />
-        )}
-
-        {/* Tab Contents: Theme & Branding Customization */}
-        {activeTab === "appearance" && (
-          <div className="space-y-6 animate-fade-in">
-            {/* Theme Hero Card */}
-            <div className="glass-card p-6 border-l-4 border-primary space-y-4">
-              <div>
-                <h3 className="text-lg font-bold text-text-primary flex items-center space-x-2">
-                  <Sparkles className="w-5 h-5 text-primary" />
-                  <span>Clinic Appearance Standard</span>
-                </h3>
-                <p className="text-xs text-text-secondary mt-1">
-                  Permanently standardized on Classic Medical White & Light Blue for maximum clinical clarity, high contrast, and compliance across all devices.
-                </p>
-              </div>
-            </div>
-
-            {/* Standard Theme Preview */}
-            <div className="glass-card p-6 space-y-4">
-              <h4 className="text-sm font-bold text-text-primary uppercase tracking-wider text-text-muted">
-                Live Interface Preview (Classic Medical White & Light Blue)
-              </h4>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                {/* Sample Action Button */}
-                <div className="p-4 bg-surface border border-border rounded-xl space-y-2">
-                  <span className="text-xxs text-text-muted uppercase font-bold">Buttons & Badges</span>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button className="px-3 py-1.5 bg-primary text-background font-bold text-xs rounded-lg shadow">
-                      Primary Action
-                    </button>
-                    <button className="px-3 py-1.5 bg-primary/10 text-primary border border-primary/20 font-bold text-xs rounded-lg">
-                      Outlined Badge
-                    </button>
-                  </div>
-                </div>
-
-                {/* Sample Metric Highlight */}
-                <div className="p-4 bg-surface border border-border rounded-xl space-y-1 border-l-4 border-primary">
-                  <span className="text-xxs text-text-muted uppercase font-bold">Live Metric Widget</span>
-                  <p className="text-xl font-bold text-text-primary">1,480 Visits</p>
-                  <p className="text-xs text-primary font-semibold">+18.4% this month</p>
-                </div>
-
-                {/* Sample Input Focus */}
-                <div className="p-4 bg-surface border border-border rounded-xl space-y-2">
-                  <span className="text-xxs text-text-muted uppercase font-bold">Active Input Element</span>
-                  <input
-                    readOnly
-                    value="Dr. Alexander Wright"
-                    className="w-full bg-background border border-primary text-text-primary text-xs rounded-lg px-3 py-1.5 outline-none"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
         )}
       </div>
     </ProtectedRoute>
