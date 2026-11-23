@@ -432,64 +432,72 @@ export default function SuperAdminConsolePage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredClinics.map((clinic) => (
-                    <tr key={clinic.id} className="hover:bg-surface-hover/30 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="font-semibold text-text-primary text-sm flex items-center gap-2">
-                          <Building2 className="w-4 h-4 text-primary shrink-0" />
-                          {clinic.name}
-                        </div>
-                        <div className="text-[11px] text-text-muted font-mono flex items-center gap-1 mt-0.5">
-                          <Globe className="w-3 h-3 text-text-muted" />
-                          {clinic.subdomain}.ananhms.com
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4 text-text-secondary">
-                        <div>{clinic.email || "No email provided"}</div>
-                        <div className="text-[11px] text-text-muted">{clinic.phone || "-"}</div>
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-medium text-text-primary">
-                        {clinic.doctorsCount}
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-medium text-text-primary">
-                        {clinic.patientsCount}
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-medium text-text-primary">
-                        {clinic.appointmentsCount}
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-medium text-text-primary">
-                        {clinic.invoicesCount}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border ${
-                            clinic.isActive
-                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                              : "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                          }`}
-                        >
+                  filteredClinics.map((clinic) => {
+                    const isClinicActive = clinic.isActive !== false;
+                    const slug =
+                      clinic.subdomain ||
+                      clinic.name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 15) ||
+                      "clinic";
+
+                    return (
+                      <tr key={clinic.id} className="hover:bg-surface-hover/30 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <div className="font-semibold text-text-primary text-sm flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-primary shrink-0" />
+                            {clinic.name}
+                          </div>
+                          <div className="text-[11px] text-text-muted font-mono flex items-center gap-1 mt-0.5">
+                            <Globe className="w-3 h-3 text-text-muted" />
+                            {slug}.ananhms.com
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 text-text-secondary">
+                          <div>{clinic.email || "No email provided"}</div>
+                          <div className="text-[11px] text-text-muted">{clinic.phone || "-"}</div>
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-medium text-text-primary">
+                          {clinic.doctorsCount}
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-medium text-text-primary">
+                          {clinic.patientsCount}
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-medium text-text-primary">
+                          {clinic.appointmentsCount}
+                        </td>
+                        <td className="py-3.5 px-4 text-center font-medium text-text-primary">
+                          {clinic.invoicesCount}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              clinic.isActive ? "bg-emerald-400" : "bg-rose-400"
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border ${
+                              isClinicActive
+                                ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                                : "bg-rose-500/10 text-rose-500 border-rose-500/20"
                             }`}
-                          ></span>
-                          {clinic.isActive ? "ACTIVE" : "SUSPENDED"}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button
-                          onClick={() => handleToggleClinic(clinic.id, clinic.isActive)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                            clinic.isActive
-                              ? "border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
-                              : "border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
-                          }`}
-                        >
-                          {clinic.isActive ? "Suspend" : "Activate"}
-                        </button>
-                      </td>
-                    </tr>
-                  ))
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                isClinicActive ? "bg-emerald-500" : "bg-rose-500"
+                              }`}
+                            ></span>
+                            {isClinicActive ? "ACTIVE" : "SUSPENDED"}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <button
+                            onClick={() => handleToggleClinic(clinic.id, isClinicActive)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                              isClinicActive
+                                ? "border-rose-500/30 text-rose-500 hover:bg-rose-500/10"
+                                : "border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10"
+                            }`}
+                          >
+                            {isClinicActive ? "Suspend" : "Activate"}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
