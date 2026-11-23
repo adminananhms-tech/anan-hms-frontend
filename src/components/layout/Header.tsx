@@ -57,8 +57,11 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
   const [notifications, setNotifications] = useState<NotificationDetails[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [myDutyStatus, setMyDutyStatus] = useState<string>("AVAILABLE");
+  const [showDutyMenu, setShowDutyMenu] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
+  const dutyMenuRef = useRef<HTMLDivElement>(null);
 
   const getPageTitle = () => {
     const segments = pathname.split("/").filter(Boolean);
@@ -117,10 +120,23 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setShowUserMenu(false);
       }
+      if (dutyMenuRef.current && !dutyMenuRef.current.contains(event.target as Node)) {
+        setShowDutyMenu(false);
+      }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleUpdateDuty = async (newStatus: string) => {
+    setMyDutyStatus(newStatus);
+    setShowDutyMenu(false);
+    try {
+      await api.patch("staff-duty/my-status", { status: newStatus });
+    } catch {
+      // Graceful fallback
+    }
+  };
 
   const handleMarkAsRead = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -223,6 +239,82 @@ export function Header({ onToggleMobileNav }: HeaderProps) {
         >
           <Search className="w-5 h-5 text-text-muted" />
         </button>
+
+        {/* Live Staff Duty Presence Indicator & Switcher */}
+        <div className="relative" ref={dutyMenuRef}>
+          <button
+            type="button"
+            onClick={() => setShowDutyMenu(!showDutyMenu)}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-border bg-surface/80 hover:bg-surface-hover text-xs font-semibold transition-all shadow-sm cursor-pointer"
+            title="Click to toggle your live hospital duty presence"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                myDutyStatus === "AVAILABLE"
+                  ? "bg-success animate-pulse"
+                  : myDutyStatus === "IN_PROCEDURE"
+                  ? "bg-warning"
+                  : myDutyStatus === "ON_BREAK"
+                  ? "bg-amber-500"
+                  : myDutyStatus === "ON_CALL"
+                  ? "bg-cyan-400"
+                  : "bg-slate-400"
+              }`}
+            />
+            <span className="hidden lg:inline text-text-primary text-[11px] font-medium">
+              {myDutyStatus.replace(/_/g, " ")}
+            </span>
+            <ChevronDown className="w-3 h-3 text-text-muted" />
+          </button>
+
+          {showDutyMenu && (
+            <div className="absolute right-0 mt-2 w-48 bg-surface border border-border rounded-xl shadow-xl z-50 p-2 space-y-1 text-xs animate-fade-in">
+              <div className="px-2 py-1 text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                My Hospital Duty Status
+              </div>
+              <button
+                type="button"
+                onClick={() => handleUpdateDuty("AVAILABLE")}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 hover:bg-surface-hover text-text-primary font-medium"
+              >
+                <span className="w-2 h-2 rounded-full bg-success" />
+                <span>🟢 Available / On Duty</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateDuty("IN_PROCEDURE")}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 hover:bg-surface-hover text-text-primary font-medium"
+              >
+                <span className="w-2 h-2 rounded-full bg-warning" />
+                <span>🟡 In Procedure / Busy</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateDuty("ON_BREAK")}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 hover:bg-surface-hover text-text-primary font-medium"
+              >
+                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                <span>☕ On Break</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateDuty("ON_CALL")}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 hover:bg-surface-hover text-text-primary font-medium"
+              >
+                <span className="w-2 h-2 rounded-full bg-cyan-400" />
+                <span>📞 On Call</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateDuty("OFF_DUTY")}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 hover:bg-surface-hover text-text-muted font-medium"
+              >
+                <span className="w-2 h-2 rounded-full bg-slate-400" />
+                <span>⚪ Off Duty</span>
+              </button>
+            </div>
+          )}
+        </div>
 
         {/* Notifications Bell with Live Popover */}
         <div className="relative" ref={dropdownRef}>

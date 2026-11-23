@@ -23,6 +23,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/services/api-client";
 import {
@@ -502,6 +503,13 @@ export default function EmergencyTriagePage() {
             <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
             Sync
           </button>
+          <Link
+            href="/operations/duty"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+          >
+            <Activity className="w-4 h-4" />
+            <span>Staff Duty & Dispatch</span>
+          </Link>
           <button
             onClick={() => setActiveTab("MLC_REGISTER")}
             className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-lg border border-border bg-card text-foreground hover:bg-accent transition-colors"

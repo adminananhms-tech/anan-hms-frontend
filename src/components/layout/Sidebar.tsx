@@ -238,6 +238,12 @@ const MENU_CATEGORIES: MenuCategory[] = [
         newTabUrl: "/portal?fullscreen=true",
       },
       {
+        label: "Staff Duty & Operations",
+        icon: Activity,
+        path: "/operations/duty",
+        permission: Permission.CLINIC_SETTINGS,
+      },
+      {
         label: "Alerts & Triggers",
         icon: BellRing,
         path: "/notifications",

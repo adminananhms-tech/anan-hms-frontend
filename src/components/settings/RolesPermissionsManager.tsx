@@ -583,6 +583,10 @@ const ESSENTIAL_ADMIN_PERMS = [
   Permission.DASHBOARD_VIEW,
 ];
 
+export interface RolesPermissionsManagerProps {
+  clinicId?: string;
+}
+
 /**
  * Component: RolesPermissionsManager
  *
@@ -590,8 +594,9 @@ const ESSENTIAL_ADMIN_PERMS = [
  * Implements the centralized Menu Access matrix requested by clinic administrators,
  * rendering the exact 6-column matrix layout ("Edit | Add | View | Delete | Export | Select All")
  * with collapsible module accordions and top-right "Update" action.
+ * Supports multi-clinic scoping by passing the active clinicId context.
  */
-export function RolesPermissionsManager() {
+export function RolesPermissionsManager({ clinicId }: RolesPermissionsManagerProps = {}) {
   const { role: currentSessionRole, refreshPermissions } = useAuth();
   const [selectedRole, setSelectedRole] = useState<UserRole>(UserRole.DOCTOR);
 
@@ -631,7 +636,8 @@ export function RolesPermissionsManager() {
     setSuccessMsg(null);
     setErrorMsg(null);
     try {
-      const res = await api.get<RolePermissionsResponse>(`permissions/roles/${role}`);
+      const clinicParam = clinicId ? `?clinicId=${clinicId}` : "";
+      const res = await api.get<RolePermissionsResponse>(`permissions/roles/${role}${clinicParam}`);
       setActivePermissions(res.data.permissions || []);
       setActiveScopes(res.data.scopes || {});
       setIsCustomized(res.data.isCustomized || false);
@@ -642,7 +648,7 @@ export function RolesPermissionsManager() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [clinicId]);
 
   useEffect(() => {
     loadRolePermissions(selectedRole);
@@ -840,7 +846,8 @@ export function RolesPermissionsManager() {
     setSuccessMsg(null);
 
     try {
-      await api.put(`permissions/roles/${selectedRole}`, {
+      const clinicParam = clinicId ? `?clinicId=${clinicId}` : "";
+      await api.put(`permissions/roles/${selectedRole}${clinicParam}`, {
         permissions: activePermissions,
         scopes: activeScopes,
       });
@@ -879,7 +886,8 @@ export function RolesPermissionsManager() {
     setSuccessMsg(null);
 
     try {
-      await api.post(`permissions/roles/${selectedRole}/reset`, {});
+      const clinicParam = clinicId ? `?clinicId=${clinicId}` : "";
+      await api.post(`permissions/roles/${selectedRole}/reset${clinicParam}`, {});
       await loadRolePermissions(selectedRole);
       setSuccessMsg(`Permissions for "${selectedRole}" restored to system defaults.`);
       setHasUnsavedChanges(false);
@@ -920,12 +928,12 @@ export function RolesPermissionsManager() {
   return (
     <div className="space-y-6">
       {/* TOP HEADER SECTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-2xl font-bold text-text-primary tracking-tight">
             Menu Access
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-text-muted">
             Define menu visibility and granular operation privileges (Edit, Add, View, Delete, Export) per user role.
           </p>
         </div>
@@ -934,64 +942,64 @@ export function RolesPermissionsManager() {
           <button
             onClick={handleReset}
             disabled={isResetting || isLoading}
-            className="px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            className="px-4 py-2 bg-surface hover:bg-surface-hover border border-border text-text-secondary rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm disabled:opacity-50"
             title="Restore standard system default permissions for this role"
           >
-            {isResetting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
+            {isResetting ? <Loader2 className="w-3.5 h-3.5 animate-spin text-text-muted" /> : <RotateCcw className="w-3.5 h-3.5 text-text-muted" />}
             <span>Restore Defaults</span>
           </button>
 
-          {/* Primary Update Button matching reference screenshot */}
+          {/* Primary Save Changes Button */}
           <button
             onClick={handleSave}
             disabled={isSaving || isLoading}
-            className="px-7 py-2 bg-[#c2410c] hover:bg-[#ea580c] active:bg-[#9a3412] text-white rounded-md text-sm font-bold flex items-center gap-2 shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-6 py-2 bg-primary hover:bg-primary-hover active:opacity-95 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-            <span>Update</span>
+            {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+            <span>Save Changes</span>
           </button>
         </div>
       </div>
 
       {/* ALERTS */}
       {successMsg && (
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2 animate-fadeIn">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{successMsg}</span>
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200/80 rounded-xl text-xs text-emerald-800 flex items-center gap-2.5 animate-fadeIn shadow-sm">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span className="font-medium">{successMsg}</span>
         </div>
       )}
       {errorMsg && (
-        <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2 animate-fadeIn">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
-          <span>{errorMsg}</span>
+        <div className="p-3.5 bg-rose-50 border border-rose-200/80 rounded-xl text-xs text-rose-800 flex items-center gap-2.5 animate-fadeIn shadow-sm">
+          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+          <span className="font-medium">{errorMsg}</span>
         </div>
       )}
 
       {/* ROLE SWITCHER TABS */}
-      <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            Select Role to Configure:
+      <div className="bg-surface p-4 rounded-2xl border border-border shadow-sm space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider">
+            Select Role to Configure
           </span>
           <div className="flex items-center gap-2">
             {isCustomized ? (
-              <span className="px-2 py-0.5 bg-orange-100 text-orange-800 dark:bg-orange-950/50 dark:text-orange-300 rounded text-[11px] font-medium border border-orange-200 dark:border-orange-900">
+              <span className="px-2.5 py-1 bg-blue-50 text-primary rounded-lg text-[11px] font-semibold border border-blue-200/60">
                 Clinic Custom Overrides Active
               </span>
             ) : (
-              <span className="px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded text-[11px] font-medium">
+              <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-[11px] font-medium border border-slate-200">
                 System Defaults
               </span>
             )}
             {hasUnsavedChanges && (
-              <span className="px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 rounded text-[11px] font-bold animate-pulse">
+              <span className="px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg text-[11px] font-bold border border-amber-200 animate-pulse">
                 Unsaved Changes
               </span>
             )}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
           {ROLE_OPTIONS.map((opt) => {
             const isSelected = selectedRole === opt.role;
             return (
@@ -1005,18 +1013,18 @@ export function RolesPermissionsManager() {
                   }
                   setSelectedRole(opt.role);
                 }}
-                className={`px-3 py-2.5 rounded-md border text-left transition-all flex items-center gap-2 ${
+                className={`p-3 rounded-xl border text-left transition-all flex items-center gap-3 ${
                   isSelected
-                    ? "bg-white dark:bg-slate-900 border-[#c2410c] text-slate-900 dark:text-slate-100 shadow-sm ring-1 ring-[#c2410c]"
-                    : "bg-white/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-white hover:text-slate-900"
+                    ? "bg-primary/5 border-primary text-primary font-bold shadow-sm ring-1 ring-primary/30"
+                    : "bg-surface border-border text-text-secondary hover:border-primary/40 hover:bg-surface-hover"
                 }`}
               >
-                <span className="text-lg">{opt.icon}</span>
+                <span className="text-xl shrink-0">{opt.icon}</span>
                 <div className="overflow-hidden">
-                  <div className={`text-xs font-bold truncate ${isSelected ? "text-[#c2410c]" : ""}`}>
+                  <div className={`text-xs font-bold truncate ${isSelected ? "text-primary" : "text-text-primary"}`}>
                     {opt.label}
                   </div>
-                  <div className="text-[10px] text-slate-400 truncate">{opt.role}</div>
+                  <div className="text-[10px] text-text-muted truncate uppercase tracking-wider">{opt.role}</div>
                 </div>
               </button>
             );
@@ -1025,15 +1033,15 @@ export function RolesPermissionsManager() {
       </div>
 
       {/* SEARCH TOOLBAR */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Search feature or submenu..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full !pl-9 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-md text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#c2410c]"
+            className="w-full !pl-9 pr-3.5 py-2 bg-surface border border-border rounded-xl text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 shadow-sm transition-all"
           />
         </div>
 
@@ -1044,18 +1052,17 @@ export function RolesPermissionsManager() {
               MENU_ACCESS_SCHEMA.forEach((g) => (allOpen[g.id] = false));
               setCollapsedModules(allOpen);
             }}
-            className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 underline decoration-slate-300"
+            className="px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg transition-colors shadow-sm"
           >
             Expand All
           </button>
-          <span className="text-slate-300">|</span>
           <button
             onClick={() => {
               const allClosed: Record<string, boolean> = {};
               MENU_ACCESS_SCHEMA.forEach((g) => (allClosed[g.id] = true));
               setCollapsedModules(allClosed);
             }}
-            className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 underline decoration-slate-300"
+            className="px-3 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg transition-colors shadow-sm"
           >
             Collapse All
           </button>
@@ -1064,28 +1071,28 @@ export function RolesPermissionsManager() {
 
       {/* LOADING SPINNER */}
       {isLoading ? (
-        <div className="p-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg flex flex-col items-center justify-center space-y-3">
-          <Loader2 className="w-7 h-7 animate-spin text-[#c2410c]" />
-          <p className="text-xs text-slate-500">Loading Menu Access matrix for {selectedRole}...</p>
+        <div className="p-16 bg-surface border border-border rounded-2xl flex flex-col items-center justify-center space-y-3 shadow-sm">
+          <Loader2 className="w-7 h-7 animate-spin text-primary" />
+          <p className="text-xs text-text-muted">Loading Menu Access matrix for {selectedRole}...</p>
         </div>
       ) : (
         /* MENU ACCESS MATRIX TABLE */
-        <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
+        <div className="w-full bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
           {/* TABLE HEADER ROW */}
-          <div className="grid grid-cols-12 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 py-3.5 px-6 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <div className="col-span-12 sm:col-span-5 md:col-span-6 font-bold text-slate-700 dark:text-slate-200">
+          <div className="grid grid-cols-12 bg-slate-50/80 border-b border-border py-3 px-6 text-xs font-semibold text-text-secondary">
+            <div className="col-span-12 sm:col-span-5 md:col-span-6 font-bold text-text-primary">
               Feature / Submenu Name
             </div>
-            <div className="col-span-2 sm:col-span-1 text-center">Edit</div>
-            <div className="col-span-2 sm:col-span-1 text-center">Add</div>
-            <div className="col-span-2 sm:col-span-1 text-center">View</div>
-            <div className="col-span-2 sm:col-span-1 text-center">Delete</div>
-            <div className="col-span-2 sm:col-span-1 text-center">Export</div>
-            <div className="col-span-2 sm:col-span-2 md:col-span-1 text-center font-bold">Select All</div>
+            <div className="col-span-2 sm:col-span-1 text-center font-medium">Edit</div>
+            <div className="col-span-2 sm:col-span-1 text-center font-medium">Add</div>
+            <div className="col-span-2 sm:col-span-1 text-center font-medium">View</div>
+            <div className="col-span-2 sm:col-span-1 text-center font-medium">Delete</div>
+            <div className="col-span-2 sm:col-span-1 text-center font-medium">Export</div>
+            <div className="col-span-2 sm:col-span-2 md:col-span-1 text-center font-bold text-text-primary">Select All</div>
           </div>
 
           {/* ACCORDION MODULE GROUPS */}
-          <div className="divide-y divide-slate-200 dark:divide-slate-800">
+          <div className="divide-y divide-border">
             {filteredSchema.map((group) => {
               const isCollapsed = Boolean(collapsedModules[group.id]);
               const groupFullyChecked = isModuleFullyChecked(group);
@@ -1094,11 +1101,11 @@ export function RolesPermissionsManager() {
                 <div key={group.id} className="transition-colors">
                   {/* MODULE HEADER ROW */}
                   <div
-                    className="w-full bg-slate-100/70 hover:bg-slate-100 dark:bg-slate-800/40 dark:hover:bg-slate-800/70 py-3 px-6 flex items-center justify-between transition-colors cursor-pointer select-none"
+                    className="w-full bg-slate-50/50 hover:bg-slate-100/60 py-3 px-6 flex items-center justify-between transition-colors cursor-pointer select-none border-b border-border/40"
                     onClick={() => toggleCollapse(group.id)}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                      <span className="text-xs font-bold text-text-primary uppercase tracking-wider">
                         {group.name}
                       </span>
                       <div
@@ -1113,14 +1120,14 @@ export function RolesPermissionsManager() {
                           type="checkbox"
                           checked={groupFullyChecked}
                           onChange={() => handleToggleModule(group)}
-                          className="w-4 h-4 rounded border-slate-300 text-[#c2410c] focus:ring-[#c2410c] cursor-pointer accent-[#c2410c]"
+                          className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 cursor-pointer accent-primary"
                         />
                       </div>
                     </div>
 
                     <button
                       type="button"
-                      className="text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 p-1 rounded"
+                      className="text-text-muted hover:text-text-primary p-1 rounded transition-colors"
                     >
                       {isCollapsed ? (
                         <ChevronDown className="w-4 h-4" />
@@ -1132,7 +1139,7 @@ export function RolesPermissionsManager() {
 
                   {/* SUBMENU FEATURE ROWS */}
                   {!isCollapsed && (
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800/60 bg-white dark:bg-slate-900">
+                    <div className="divide-y divide-border/50 bg-surface">
                       {group.features.map((feature) => {
                         const rowFullyChecked = isRowFullyChecked(feature);
                         const isEssentialAdmin =
@@ -1143,30 +1150,30 @@ export function RolesPermissionsManager() {
                         return (
                           <div
                             key={feature.id}
-                            className="grid grid-cols-12 items-center py-3 px-6 hover:bg-slate-50/70 dark:hover:bg-slate-800/20 transition-colors"
+                            className="grid grid-cols-12 items-center py-3.5 px-6 hover:bg-surface-hover/50 transition-colors"
                           >
                             {/* Feature Title & Optional Scope Config */}
                             <div className="col-span-12 sm:col-span-5 md:col-span-6 pr-4 space-y-0.5">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                                <span className="text-xs font-semibold text-text-primary">
                                   {feature.name}
                                 </span>
                                 {isEssentialAdmin && (
-                                  <span className="text-[10px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 px-1.5 py-0.2 rounded flex items-center gap-0.5 font-semibold">
+                                  <span className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded-md flex items-center gap-0.5 font-semibold">
                                     <Lock className="w-2.5 h-2.5" /> Essential Admin
                                   </span>
                                 )}
                               </div>
                               {feature.description && (
-                                <p className="text-[11px] text-slate-400 dark:text-slate-500 line-clamp-1">
+                                <p className="text-[11px] text-text-muted line-clamp-1">
                                   {feature.description}
                                 </p>
                               )}
 
                               {/* Data Scope dropdown if supported and active */}
                               {feature.supportsScope && isActionActive(feature.actions.view) && (
-                                <div className="pt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
-                                  <SlidersHorizontal className="w-3 h-3 text-[#c2410c]" />
+                                <div className="pt-1 flex items-center gap-1.5 text-[11px] text-text-secondary">
+                                  <SlidersHorizontal className="w-3 h-3 text-primary" />
                                   <span>Data Scope:</span>
                                   <select
                                     value={activeScopes[feature.actions.view as string] || "ALL"}
@@ -1176,7 +1183,7 @@ export function RolesPermissionsManager() {
                                         e.target.value as PermissionScope
                                       )
                                     }
-                                    className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-800 dark:text-slate-200 focus:outline-none focus:border-[#c2410c]"
+                                    className="bg-surface border border-border rounded-lg px-2 py-0.5 text-[10px] text-text-secondary focus:outline-none focus:border-primary shadow-xs"
                                   >
                                     <option value="ALL">All Clinic Records</option>
                                     <option value="OWN">Own Records Only</option>
@@ -1192,11 +1199,11 @@ export function RolesPermissionsManager() {
                                   type="checkbox"
                                   checked={isActionActive(feature.actions.edit)}
                                   onChange={() => handleTogglePermission(feature.actions.edit)}
-                                  className="w-4 h-4 rounded border-slate-300 text-[#c2410c] focus:ring-[#c2410c] cursor-pointer accent-[#c2410c]"
+                                  className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 cursor-pointer accent-primary"
                                   title={`Toggle Edit permission for ${feature.name}`}
                                 />
                               ) : (
-                                <span className="w-4 h-4 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 opacity-30 cursor-not-allowed" />
+                                <span className="w-4 h-4 rounded border border-dashed border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed" />
                               )}
                             </div>
 
@@ -1207,11 +1214,11 @@ export function RolesPermissionsManager() {
                                   type="checkbox"
                                   checked={isActionActive(feature.actions.add)}
                                   onChange={() => handleTogglePermission(feature.actions.add)}
-                                  className="w-4 h-4 rounded border-slate-300 text-[#c2410c] focus:ring-[#c2410c] cursor-pointer accent-[#c2410c]"
+                                  className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 cursor-pointer accent-primary"
                                   title={`Toggle Add permission for ${feature.name}`}
                                 />
                               ) : (
-                                <span className="w-4 h-4 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 opacity-30 cursor-not-allowed" />
+                                <span className="w-4 h-4 rounded border border-dashed border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed" />
                               )}
                             </div>
 
@@ -1222,11 +1229,11 @@ export function RolesPermissionsManager() {
                                   type="checkbox"
                                   checked={isActionActive(feature.actions.view)}
                                   onChange={() => handleTogglePermission(feature.actions.view)}
-                                  className="w-4 h-4 rounded border-slate-300 text-[#c2410c] focus:ring-[#c2410c] cursor-pointer accent-[#c2410c]"
+                                  className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 cursor-pointer accent-primary"
                                   title={`Toggle View permission for ${feature.name}`}
                                 />
                               ) : (
-                                <span className="w-4 h-4 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 opacity-30 cursor-not-allowed" />
+                                <span className="w-4 h-4 rounded border border-dashed border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed" />
                               )}
                             </div>
 
@@ -1237,11 +1244,11 @@ export function RolesPermissionsManager() {
                                   type="checkbox"
                                   checked={isActionActive(feature.actions.delete)}
                                   onChange={() => handleTogglePermission(feature.actions.delete)}
-                                  className="w-4 h-4 rounded border-slate-300 text-[#c2410c] focus:ring-[#c2410c] cursor-pointer accent-[#c2410c]"
+                                  className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 cursor-pointer accent-primary"
                                   title={`Toggle Delete permission for ${feature.name}`}
                                 />
                               ) : (
-                                <span className="w-4 h-4 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 opacity-30 cursor-not-allowed" />
+                                <span className="w-4 h-4 rounded border border-dashed border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed" />
                               )}
                             </div>
 
@@ -1252,11 +1259,11 @@ export function RolesPermissionsManager() {
                                   type="checkbox"
                                   checked={isActionActive(feature.actions.export)}
                                   onChange={() => handleTogglePermission(feature.actions.export)}
-                                  className="w-4 h-4 rounded border-slate-300 text-[#c2410c] focus:ring-[#c2410c] cursor-pointer accent-[#c2410c]"
+                                  className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 cursor-pointer accent-primary"
                                   title={`Toggle Export permission for ${feature.name}`}
                                 />
                               ) : (
-                                <span className="w-4 h-4 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 opacity-30 cursor-not-allowed" />
+                                <span className="w-4 h-4 rounded border border-dashed border-slate-200 bg-slate-50 opacity-40 cursor-not-allowed" />
                               )}
                             </div>
 
@@ -1266,7 +1273,7 @@ export function RolesPermissionsManager() {
                                 type="checkbox"
                                 checked={rowFullyChecked}
                                 onChange={() => handleToggleRow(feature)}
-                                className="w-4 h-4 rounded border-slate-300 text-[#c2410c] focus:ring-[#c2410c] cursor-pointer accent-[#c2410c]"
+                                className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary/20 cursor-pointer accent-primary"
                                 title={`Select / Deselect all actions for ${feature.name}`}
                               />
                             </div>

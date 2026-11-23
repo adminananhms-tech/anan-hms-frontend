@@ -1,3 +1,23 @@
+/**
+ * File: page.tsx (Dashboard Settings)
+ *
+ * Purpose:
+ * Central Clinic Control Center view for managing clinic workspace profile,
+ * medical staff roster directory, practitioner schedules, and RBAC matrix.
+ *
+ * Why this file exists:
+ * Provides administrators and multi-clinic operators a unified console to configure
+ * clinic details, provision staff members, adjust operating hours/schedules,
+ * and seamlessly filter/switch between clinics in a multi-clinic healthcare network.
+ *
+ * Important:
+ * - Scoped to selected clinic workspace filter with tenant isolation.
+ * - Team Directory strictly displays clinical staff members (excludes patients and global super admins).
+ * - Direct staff registration and invitations bind to the selected clinic ID.
+ *
+ * Related features:
+ * Clinic Settings, Staff Directory, Practitioner Schedules, Roles & Permissions, Multi-Tenancy.
+ */
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
@@ -26,6 +46,7 @@ import {
   ToggleRight,
   Palette,
   Sparkles,
+  Building2,
 } from "lucide-react";
 import { Permission, AvailabilitySlot } from "@clinic-management/types";
 import { ProtectedRoute } from "@/components/common/ProtectedRoute";
@@ -50,6 +71,12 @@ interface TeamMember {
   } | null;
 }
 
+interface ClinicOption {
+  id: string;
+  name: string;
+  address?: string;
+}
+
 export default function SettingsPage() {
   const { clinic, role } = useAuth();
   const [activeTab, setActiveTab] = useState<
@@ -58,6 +85,11 @@ export default function SettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Clinic selection & multi-clinic filter state
+  const [clinics, setClinics] = useState<ClinicOption[]>([]);
+  const [selectedClinicId, setSelectedClinicId] = useState<string>("");
+  const [isLoadingClinics, setIsLoadingClinics] = useState(false);
 
   // Clinic profile form state
   const [clinicName, setClinicName] = useState("");
@@ -99,10 +131,59 @@ export default function SettingsPage() {
   const [consultationFee, setConsultationFee] = useState(0);
   const [availSlots, setAvailSlots] = useState<AvailabilitySlot[]>([]);
 
-  const fetchClinicDetails = useCallback(async () => {
-    if (!clinic) return;
+  /**
+   * Function: fetchClinicsList
+   *
+   * Why:
+   * Retrieves all clinics accessible to the current user (all platform clinics for Super Admin,
+   * or user's assigned clinics) to populate the workspace clinic filter.
+   *
+   * Business rule:
+   * Enables seamless tenant switching across multiple clinics.
+   */
+  const fetchClinicsList = useCallback(async () => {
+    setIsLoadingClinics(true);
     try {
-      const response = await api.get(`clinics/${clinic.id}`);
+      const res = await api.get<ClinicOption[]>("clinics");
+      if (res.data && res.data.length > 0) {
+        setClinics(res.data);
+        setSelectedClinicId((prev) => {
+          if (prev && res.data.some((c) => c.id === prev)) {
+            return prev;
+          }
+          if (clinic?.id && res.data.some((c) => c.id === clinic.id)) {
+            return clinic.id;
+          }
+          return res.data[0].id;
+        });
+      } else if (clinic?.id) {
+        setClinics([{ id: clinic.id, name: clinic.name || "Main Clinic" }]);
+        setSelectedClinicId(clinic.id);
+      }
+    } catch (err: unknown) {
+      console.error("Failed to load clinics list:", err);
+      if (clinic?.id) {
+        setClinics([{ id: clinic.id, name: clinic.name || "Main Clinic" }]);
+        setSelectedClinicId(clinic.id);
+      }
+    } finally {
+      setIsLoadingClinics(false);
+    }
+  }, [clinic]);
+
+  /**
+   * Function: fetchClinicDetails
+   *
+   * Why:
+   * Retrieves configuration parameters (contact, timezone, address) for the currently selected clinic.
+   *
+   * Business rule:
+   * Scoped strictly to the selected clinic tenant context.
+   */
+  const fetchClinicDetails = useCallback(async (targetClinicId: string) => {
+    if (!targetClinicId) return;
+    try {
+      const response = await api.get(`clinics/${targetClinicId}`);
       const data = response.data;
       setClinicName(data.name || "");
       setClinicPhone(data.phone || "");
@@ -112,7 +193,7 @@ export default function SettingsPage() {
     } catch (err: unknown) {
       console.error("Error fetching clinic details:", err);
     }
-  }, [clinic]);
+  }, []);
 
   const selectDoctorForEdit = useCallback((doc: TeamMember) => {
     setSelectedDoctorId(doc.id);
@@ -122,22 +203,40 @@ export default function SettingsPage() {
     setAvailSlots(doc.doctorProfile?.availability || []);
   }, []);
 
-  const fetchTeam = useCallback(async () => {
+  /**
+   * Function: fetchTeam
+   *
+   * Why:
+   * Retrieves active staff members for the selected clinic's team roster and practitioner schedule.
+   *
+   * Business rule:
+   * - Only returns clinic staff members (Clinic Admins, Doctors, Receptionists, Lab Staff).
+   * - Strips out platform Super Admins and Patients from the team roster table.
+   * - Scoped strictly to targetClinicId.
+   */
+  const fetchTeam = useCallback(async (targetClinicId: string) => {
+    if (!targetClinicId) return;
     try {
-      const response = await api.get("users");
-      setTeamMembers(response.data || []);
+      const response = await api.get(`users?clinicId=${targetClinicId}&staffOnly=true`);
+      // Filter out PATIENT and SUPER_ADMIN explicitly to safeguard clinic team roster
+      const clinicStaff = (response.data || []).filter(
+        (u: TeamMember) => u.role !== "PATIENT" && u.role !== "SUPER_ADMIN"
+      );
+      setTeamMembers(clinicStaff);
 
       // Auto select first doctor for schedule edits if available
-      const firstDoc = response.data?.find(
+      const firstDoc = clinicStaff.find(
         (u: TeamMember) => u.role === "DOCTOR",
       );
-      if (firstDoc && !selectedDoctorId) {
+      if (firstDoc) {
         selectDoctorForEdit(firstDoc);
+      } else {
+        setSelectedDoctorId(null);
       }
     } catch (err: unknown) {
       console.error("Error fetching team list:", err);
     }
-  }, [selectedDoctorId, selectDoctorForEdit]);
+  }, [selectDoctorForEdit]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -155,20 +254,24 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    if (clinic) {
-      fetchClinicDetails();
-      fetchTeam();
+    fetchClinicsList();
+  }, [fetchClinicsList]);
+
+  useEffect(() => {
+    if (selectedClinicId) {
+      fetchClinicDetails(selectedClinicId);
+      fetchTeam(selectedClinicId);
     }
-  }, [clinic, fetchClinicDetails, fetchTeam]);
+  }, [selectedClinicId, fetchClinicDetails, fetchTeam]);
 
   const handleUpdateClinic = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clinic) return;
+    if (!selectedClinicId) return;
     setIsLoading(true);
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
-      await api.patch(`clinics/${clinic.id}`, {
+      await api.patch(`clinics/${selectedClinicId}`, {
         name: clinicName,
         phone: clinicPhone,
         email: clinicEmail,
@@ -176,6 +279,7 @@ export default function SettingsPage() {
         timezone: clinicTimezone,
       });
       setSuccessMsg("Clinic configuration details saved successfully.");
+      fetchClinicsList();
     } catch (err: unknown) {
       const errorMsgText =
         err instanceof Error ? err.message : "Failed to save clinic details.";
@@ -190,18 +294,19 @@ export default function SettingsPage() {
     setErrorMsg(null);
     setSuccessMsg(null);
     setGeneratedInviteToken(null);
-    if (!inviteEmail) return;
+    if (!inviteEmail || !selectedClinicId) return;
 
     setIsLoading(true);
     try {
       const response = await api.post<{ token: string }>("users/invite", {
         email: inviteEmail,
         role: inviteRole,
+        clinicId: selectedClinicId,
       });
       setSuccessMsg("Invitation token successfully generated.");
       setGeneratedInviteToken(response.data?.token || "");
       setInviteEmail("");
-      fetchTeam();
+      fetchTeam(selectedClinicId);
     } catch (err: unknown) {
       const errorMsgText =
         err instanceof Error ? err.message : "Failed to send invitation.";
@@ -220,13 +325,13 @@ export default function SettingsPage() {
    *
    * Business rule:
    * - Enforces minimum 6-character password and valid email format.
-   * - Automatically binds the newly created staff member to the current clinic context.
+   * - Automatically binds the newly created staff member to the currently selected clinic.
    */
   const handleCreateStaffUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setSuccessMsg(null);
-    if (!createEmail || !createPassword || !createFirstName || !createLastName) {
+    if (!createEmail || !createPassword || !createFirstName || !createLastName || !selectedClinicId) {
       setErrorMsg("Please fill in all mandatory user registration fields.");
       return;
     }
@@ -239,6 +344,7 @@ export default function SettingsPage() {
         email: createEmail,
         password: createPassword,
         role: createRole,
+        clinicId: selectedClinicId,
         specialization: createRole === "DOCTOR" ? createSpecialization : undefined,
         consultationFee: createRole === "DOCTOR" ? Number(createConsultationFee) : undefined,
         department:
@@ -252,13 +358,13 @@ export default function SettingsPage() {
       });
 
       setSuccessMsg(
-        `Staff member "${createFirstName} ${createLastName}" (${createRole}) successfully registered and linked.`
+        `Staff member "${createFirstName} ${createLastName}" (${createRole}) successfully registered and linked to clinic.`
       );
       setCreateFirstName("");
       setCreateLastName("");
       setCreateEmail("");
       setCreatePassword("");
-      fetchTeam();
+      fetchTeam(selectedClinicId);
     } catch (err: unknown) {
       const errorMsgText =
         err instanceof Error ? err.message : "Failed to register staff account.";
@@ -279,7 +385,9 @@ export default function SettingsPage() {
         isActive: !currentStatus,
       });
       setSuccessMsg(`User status updated successfully.`);
-      fetchTeam();
+      if (selectedClinicId) {
+        fetchTeam(selectedClinicId);
+      }
     } catch (err: unknown) {
       const errorMsgText =
         err instanceof Error ? err.message : "Failed to update user status.";
@@ -293,9 +401,12 @@ export default function SettingsPage() {
     try {
       await api.patch(`users/${memberId}/role`, {
         role: newRole,
+        clinicId: selectedClinicId,
       });
       setSuccessMsg("User role updated successfully.");
-      fetchTeam();
+      if (selectedClinicId) {
+        fetchTeam(selectedClinicId);
+      }
     } catch (err: unknown) {
       const errorMsgText =
         err instanceof Error ? err.message : "Failed to change role.";
@@ -341,7 +452,9 @@ export default function SettingsPage() {
         availability: availSlots,
       });
       setSuccessMsg("Practitioner clinical settings updated successfully.");
-      fetchTeam();
+      if (selectedClinicId) {
+        fetchTeam(selectedClinicId);
+      }
     } catch (err: unknown) {
       const errorMsgText =
         err instanceof Error
@@ -386,6 +499,42 @@ export default function SettingsPage() {
             Modify clinic details, organize your medical staff roster, and set
             practitioner schedules.
           </p>
+        </div>
+
+        {/* Multi-Clinic Workspace Filter / Selector */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-surface/50 backdrop-blur-sm shadow-sm">
+          <div className="flex items-center space-x-3.5">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
+                Active Clinic Workspace
+              </div>
+              <div className="text-base font-bold text-text-primary flex items-center gap-2">
+                <span>{clinics.find((c) => c.id === selectedClinicId)?.name || clinicName || "Selected Clinic"}</span>
+                {isLoadingClinics && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <label htmlFor="clinic-select-filter" className="text-xs font-semibold text-text-secondary whitespace-nowrap">
+              Select Clinic:
+            </label>
+            <select
+              id="clinic-select-filter"
+              value={selectedClinicId}
+              onChange={(e) => setSelectedClinicId(e.target.value)}
+              className="bg-surface border border-border focus:border-primary text-text-primary text-xs font-semibold rounded-xl px-3.5 py-2 outline-none cursor-pointer min-w-[220px] shadow-sm transition-all"
+            >
+              {clinics.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Success/Error Alerts */}
@@ -643,6 +792,14 @@ export default function SettingsPage() {
 
               {/* Roster List Table */}
               <div className="glass-card overflow-hidden">
+                <div className="p-4 border-b border-border flex items-center justify-between bg-surface/30">
+                  <div className="text-xs font-semibold text-text-secondary">
+                    Staff roster for: <span className="font-bold text-text-primary">{clinics.find((c) => c.id === selectedClinicId)?.name || clinicName || "Current Clinic"}</span>
+                  </div>
+                  <div className="text-xs text-text-muted">
+                    {teamMembers.length} {teamMembers.length === 1 ? "staff member" : "staff members"}
+                  </div>
+                </div>
                 <div className="overflow-x-auto table-responsive-container">
                   <table className="w-full text-left text-sm border-collapse min-w-[550px]">
                   <thead>
@@ -654,64 +811,72 @@ export default function SettingsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {teamMembers.map((member) => (
-                      <tr
-                        key={member.id}
-                        className="hover:bg-surface/20 transition-colors"
-                      >
-                        <td className="p-4">
-                          <div className="flex flex-col">
-                            <span className="font-bold text-text-primary">{`${member.firstName} ${member.lastName}`}</span>
-                            <span className="text-xs text-text-secondary">
-                              {member.email}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="p-4">
-                          <select
-                            value={member.role}
-                            onChange={(e) =>
-                              handleChangeUserRole(member.id, e.target.value)
-                            }
-                            className="bg-surface border border-border text-text-secondary text-xs rounded px-2 py-1"
-                          >
-                            <option value="CLINIC_ADMIN">Clinic Admin</option>
-                            <option value="DOCTOR">
-                              Practitioner (Doctor)
-                            </option>
-                            <option value="RECEPTIONIST">Receptionist</option>
-                            <option value="LAB_STAFF">Lab Staff</option>
-                          </select>
-                        </td>
-                        <td className="p-4 text-center">
-                          <button
-                            onClick={() =>
-                              handleToggleUserStatus(member.id, member.isActive)
-                            }
-                          >
-                            {member.isActive ? (
-                              <span className="inline-flex items-center text-xs text-success font-semibold space-x-1">
-                                <ToggleRight className="w-5 h-5" />
-                                <span>Active</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center text-xs text-text-muted space-x-1">
-                                <ToggleLeft className="w-5 h-5 text-text-muted" />
-                                <span>Disabled</span>
-                              </span>
-                            )}
-                          </button>
-                        </td>
-                        <td className="p-4 text-right">
-                          <button
-                            onClick={() => setSelectedResetUser(member.id)}
-                            className="text-xs font-semibold text-primary hover:underline px-2"
-                          >
-                            Reset Password
-                          </button>
+                    {teamMembers.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="p-8 text-center text-text-muted text-xs">
+                          No clinic staff members registered for this clinic workspace yet. Use the Staff Provisioning form to register doctors, receptionists, or clinic admins.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      teamMembers.map((member) => (
+                        <tr
+                          key={member.id}
+                          className="hover:bg-surface/20 transition-colors"
+                        >
+                          <td className="p-4">
+                            <div className="flex flex-col">
+                              <span className="font-bold text-text-primary">{`${member.firstName} ${member.lastName}`}</span>
+                              <span className="text-xs text-text-secondary">
+                                {member.email}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="p-4">
+                            <select
+                              value={member.role}
+                              onChange={(e) =>
+                                handleChangeUserRole(member.id, e.target.value)
+                              }
+                              className="bg-surface border border-border text-text-secondary text-xs rounded px-2 py-1"
+                            >
+                              <option value="CLINIC_ADMIN">Clinic Admin</option>
+                              <option value="DOCTOR">
+                                Practitioner (Doctor)
+                              </option>
+                              <option value="RECEPTIONIST">Receptionist</option>
+                              <option value="LAB_STAFF">Lab Staff</option>
+                            </select>
+                          </td>
+                          <td className="p-4 text-center">
+                            <button
+                              onClick={() =>
+                                handleToggleUserStatus(member.id, member.isActive)
+                              }
+                            >
+                              {member.isActive ? (
+                                <span className="inline-flex items-center text-xs text-success font-semibold space-x-1">
+                                  <ToggleRight className="w-5 h-5" />
+                                  <span>Active</span>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center text-xs text-text-muted space-x-1">
+                                  <ToggleLeft className="w-5 h-5 text-text-muted" />
+                                  <span>Disabled</span>
+                                </span>
+                              )}
+                            </button>
+                          </td>
+                          <td className="p-4 text-right">
+                            <button
+                              onClick={() => setSelectedResetUser(member.id)}
+                              className="text-xs font-semibold text-primary hover:underline px-2"
+                            >
+                              Reset Password
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
                 </div>
@@ -1176,7 +1341,9 @@ export default function SettingsPage() {
         )}
 
         {/* Tab Contents: Roles & Permissions */}
-        {activeTab === "permissions" && <RolesPermissionsManager />}
+        {activeTab === "permissions" && (
+          <RolesPermissionsManager clinicId={selectedClinicId} />
+        )}
 
         {/* Tab Contents: Theme & Branding Customization */}
         {activeTab === "appearance" && (
