@@ -217,7 +217,7 @@ export default function DashboardPage() {
     ? `${role === "DOCTOR" ? "Dr. " : ""}${user.firstName} ${user.lastName || ""}`.trim()
     : "Practitioner";
 
-  const clinicDisplayName = clinic?.name || "Apex Medical Center";
+  const clinicDisplayName = clinic?.name || null;
 
   const stats = [
     {
@@ -267,9 +267,11 @@ export default function DashboardPage() {
             <h1 className="text-xl sm:text-2xl font-black text-text-primary tracking-tight font-sans">
               Clinical Workspace
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-              {clinicDisplayName}
-            </span>
+            {clinicDisplayName && (
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary border border-primary/20">
+                {clinicDisplayName}
+              </span>
+            )}
             <div className="flex items-center gap-1.5 ml-2 text-xs text-text-muted">
               {isLoading ? (
                 <Loader2 className="w-3.5 h-3.5 text-primary animate-spin" />
