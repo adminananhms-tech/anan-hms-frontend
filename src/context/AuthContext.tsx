@@ -119,9 +119,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem("access_token");
       localStorage.removeItem("refresh_token");
       localStorage.removeItem("user_context");
+      localStorage.removeItem("had_session");
       sessionStorage.removeItem("access_token");
       sessionStorage.removeItem("refresh_token");
       sessionStorage.removeItem("user_context");
+      sessionStorage.removeItem("had_session");
     }
   }, []);
 
@@ -169,10 +171,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!refreshToken || !storedContext) {
       clearSession();
       setIsLoading(false);
-      // WHY: Allow unauthenticated visitors to stay on the home page ('/') and public routes
-      // without forcing redirection to login. Only protected routes enforce authentication via ProtectedRoute.
+      // WHY: Allow unauthenticated visitors to stay on public routes without redirection.
+      // If visiting a protected route without any prior tokens, route cleanly to /login without spurious notices.
       if (!isPublicRoute(window.location.pathname)) {
-        router.push("/login?notice=session_expired");
+        router.push("/login");
       }
       return;
     }

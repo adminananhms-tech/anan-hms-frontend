@@ -71,18 +71,8 @@ export function ProtectedRoute({
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       // WHY: If user attempts to access any protected clinical view without authentication,
-      // demand credentials by redirecting to /login. If they previously had a session that expired,
-      // notify them with session_expired; otherwise, display auth_required.
-      const hadSession =
-        typeof window !== "undefined" &&
-        (sessionStorage.getItem("had_session") ||
-          localStorage.getItem("remembered_email"));
-
-      router.push(
-        hadSession
-          ? "/login?notice=session_expired"
-          : "/login?notice=auth_required"
-      );
+      // redirect cleanly to /login without displaying spurious session-expired banners.
+      router.push("/login");
     }
   }, [isLoading, isAuthenticated, router]);
 

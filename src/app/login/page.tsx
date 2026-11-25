@@ -26,6 +26,8 @@ import {
   Lock,
   ArrowRight,
   CheckCircle2,
+  Clock,
+  X,
   Eye,
   EyeOff,
 } from "lucide-react";
@@ -40,7 +42,11 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    type: "warning" | "success";
+    title?: string;
+    message: string;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   // WHY: If user already has an active authenticated session, immediately route to dashboard
@@ -59,17 +65,32 @@ export default function LoginPage() {
         setRememberMe(true);
       }
 
-      // Check query parameter for security notices (e.g. password changed or session expired)
+      // Check query parameter for security notices (only when a session genuinely expired or password changed)
       const urlParams = new URLSearchParams(window.location.search);
       const noticeParam = urlParams.get("notice");
       if (noticeParam === "password_changed") {
-        setNotice("Password changed successfully. Please sign in with your new credentials.");
+        setNotice({
+          type: "success",
+          title: "Password Updated",
+          message: "Your password was changed successfully. Please sign in with your new credentials.",
+        });
       } else if (noticeParam === "session_expired") {
-        setNotice("Your session has expired after 24 hours. Please sign in again to continue.");
+        setNotice({
+          type: "warning",
+          title: "Session Timed Out",
+          message: "For your security and patient privacy, your session has timed out. Please sign in again to continue.",
+        });
       } else if (noticeParam === "password_expired") {
-        setNotice("Your session or password has expired. Please sign in again to continue.");
-      } else if (noticeParam === "auth_required") {
-        setNotice("Authentication required. Please sign in to access this clinic workspace.");
+        setNotice({
+          type: "warning",
+          title: "Password Expired",
+          message: "Your credentials have expired. Please sign in to update your password.",
+        });
+      }
+
+      // Clean the query parameter from the address bar so it does not persist on page refresh or bookmark
+      if (noticeParam && window.history?.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
       }
     }
   }, []);
@@ -156,9 +177,34 @@ export default function LoginPage() {
 
         {/* Security / Session Notice Banner */}
         {notice && (
-          <div className="flex items-start space-x-3 p-3.5 bg-primary/10 border border-primary/20 rounded-lg text-primary text-sm animate-fade-in font-medium">
-            <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5 text-primary" />
-            <span>{notice}</span>
+          <div
+            className={`flex items-start justify-between gap-3 p-3.5 rounded-xl border text-xs animate-fade-in ${
+              notice.type === "success"
+                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-800"
+                : "bg-amber-500/10 border-amber-500/25 text-amber-900"
+            }`}
+          >
+            <div className="flex items-start gap-2.5">
+              {notice.type === "success" ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              ) : (
+                <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              )}
+              <div className="space-y-0.5">
+                {notice.title && (
+                  <p className="font-semibold text-xs tracking-tight">{notice.title}</p>
+                )}
+                <p className="text-text-secondary leading-relaxed">{notice.message}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="text-text-muted hover:text-text-primary p-0.5 rounded transition-colors shrink-0"
+              title="Dismiss notice"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
 
