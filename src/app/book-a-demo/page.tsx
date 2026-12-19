@@ -161,30 +161,31 @@ export default function BookDemoPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans overflow-x-hidden">
       {/* Clean Minimal Top Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
-              <HeartPulse className="w-5 h-5" />
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+              <HeartPulse className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <span className="text-lg font-black tracking-tight text-slate-900">
+            <span className="text-base sm:text-lg font-black tracking-tight text-slate-900">
               Anan<span className="text-sky-600">HMS</span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Home</span>
+              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">Back to Home</span>
+              <span className="sm:hidden">Home</span>
             </Link>
             <Link
               href="/login"
-              className="px-4 py-2 rounded-xl text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition-colors"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition-colors"
             >
               Sign In
             </Link>
@@ -193,25 +194,36 @@ export default function BookDemoPage() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-5 sm:px-8 py-12 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <main className="mx-auto max-w-7xl px-4 sm:px-8 py-8 sm:py-12 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-16 items-start">
           {/* LEFT COLUMN: Value Prop & Session Agenda */}
-          <div className="lg:col-span-5 space-y-10">
-            <div className="space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-3.5 py-1.5 text-xs font-bold text-sky-700">
-                <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+          <div className="lg:col-span-5 min-w-0 space-y-8 sm:space-y-10">
+            <div className="space-y-4 sm:space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-3 py-1.5 text-[11px] sm:text-xs font-bold text-sky-700">
+                <Sparkles className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                 <span>30-Minute Personalized Walkthrough</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.15]">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.15]">
                 See Anan HMS built around{" "}
                 <span className="text-sky-600">your hospital workflow.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              <p className="text-sm sm:text-base lg:text-lg text-slate-600 leading-relaxed">
                 No generic slide decks. Our healthcare solutions specialist will configure a live
                 walkthrough tailored to your OPD volume, bed count, lab integrations, and billing setup.
               </p>
+
+              {/* Mobile-only quick jump to form so mweb users reach the booking form in 1 tap */}
+              <div className="pt-1 lg:hidden">
+                <a
+                  href="#demo-form"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-md shadow-sky-600/20 transition-colors"
+                >
+                  <span>Book Your Demo Slot</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
             </div>
 
             {/* What Happens in the Session */}
@@ -260,7 +272,7 @@ export default function BookDemoPage() {
             </div>
 
             {/* Deployment & Compliance Highlights */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-2xl bg-white border border-slate-200/80 space-y-1.5">
                 <Cloud className="w-5 h-5 text-sky-600" />
                 <p className="text-sm font-bold text-slate-900">Cloud SaaS</p>
@@ -274,21 +286,21 @@ export default function BookDemoPage() {
             </div>
 
             {/* Direct Contact */}
-            <div className="pt-4 border-t border-slate-200/80 flex flex-wrap items-center gap-6 text-xs text-slate-500">
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-sky-600" />
-                <span className="font-medium text-slate-700">admin.anan.hms@gmail.com</span>
+            <div className="pt-4 border-t border-slate-200/80 flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-slate-500">
+              <div className="flex items-center gap-2 min-w-0">
+                <Mail className="w-4 h-4 text-sky-600 shrink-0" />
+                <span className="font-medium text-slate-700 truncate">admin.anan.hms@gmail.com</span>
               </div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-2 shrink-0">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span className="font-medium text-slate-700">Response within 2 hours</span>
               </div>
             </div>
           </div>
 
           {/* RIGHT COLUMN: Booking Form Card */}
-          <div className="lg:col-span-7">
-            <div className="bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/5 p-6 sm:p-10">
+          <div id="demo-form" className="lg:col-span-7 min-w-0 scroll-mt-24">
+            <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl shadow-xl shadow-slate-900/5 p-5 sm:p-8 lg:p-10">
               {isSuccess ? (
                 <div className="py-10 text-center space-y-5">
                   <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
@@ -454,7 +466,7 @@ export default function BookDemoPage() {
                         type="date"
                         value={preferredDate}
                         onChange={(e) => setPreferredDate(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-sky-500 text-sm text-slate-900 outline-none transition-all"
+                        className="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-sky-500 text-sm text-slate-900 outline-none transition-all"
                       />
                     </div>
                     <div className="space-y-1.5">

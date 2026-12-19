@@ -276,7 +276,7 @@ export default function HospitalManagementSoftwarePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans selection:bg-sky-600 selection:text-white">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans selection:bg-sky-600 selection:text-white overflow-x-hidden">
       {/* 1. CLEAN GLASSMORPHIC HEADER */}
       <header
         className="fixed inset-x-0 top-0 z-50 transition-colors"
@@ -449,15 +449,13 @@ export default function HospitalManagementSoftwarePage() {
                   Doctor / Staff Login
                 </Link>
               )}
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setIsModalOpen(true);
-                }}
-                className="w-full text-center py-3.5 text-base font-bold text-white rounded-xl bg-sky-600 hover:bg-sky-700 shadow-md shadow-sky-600/20 transition cursor-pointer"
+              <Link
+                href="/book-a-demo"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-3.5 text-base font-bold text-white rounded-xl bg-sky-600 hover:bg-sky-700 shadow-md shadow-sky-600/20 transition"
               >
                 Book Live Demo
-              </button>
+              </Link>
               <div className="grid grid-cols-2 gap-2.5 pt-1 text-sm">
                 <a
                   href="https://wa.me/918828056288"
@@ -485,17 +483,17 @@ export default function HospitalManagementSoftwarePage() {
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-100/60 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-10 w-80 h-80 bg-blue-50/70 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 relative z-10">
-          <div className="grid items-center gap-12 lg:gap-16 lg:grid-cols-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 relative z-10">
+          <div className="grid items-center gap-10 sm:gap-12 lg:gap-16 lg:grid-cols-12">
             {/* Left Hero Pitch */}
-            <div className="lg:col-span-6 space-y-6">
+            <div className="lg:col-span-6 min-w-0 space-y-5 sm:space-y-6">
               {/* Trust Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200/80 px-3.5 py-1.5 text-xs font-bold text-sky-800 shadow-xs">
+              <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200/80 px-3 py-1.5 text-[11px] sm:text-xs font-bold text-sky-800 shadow-xs max-w-full">
                 <Sparkles className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                <span>ABDM M1–M3 Ready · NABH Compliant · 99.99% SLA</span>
+                <span className="truncate">ABDM M1–M3 Ready · NABH Compliant · 99.99% SLA</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
                 The Modern Hospital OS for{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-blue-600">
                   Zero Clinical Friction.
@@ -528,34 +526,34 @@ export default function HospitalManagementSoftwarePage() {
               </div>
 
               {/* Hero Key Metrics Bar */}
-              <div className="pt-6 grid grid-cols-3 gap-6 border-t border-slate-200/70 max-w-md">
+              <div className="pt-6 grid grid-cols-3 gap-3 sm:gap-6 border-t border-slate-200/70 max-w-md">
                 <div>
-                  <p className="text-2xl sm:text-3xl font-black text-sky-600">1,800+</p>
-                  <p className="mt-1 text-xs font-semibold text-slate-500">Healthcare Facilities</p>
+                  <p className="text-xl sm:text-3xl font-black text-sky-600">1,800+</p>
+                  <p className="mt-1 text-[11px] sm:text-xs font-semibold text-slate-500">Healthcare Facilities</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-black text-sky-600">48 hrs</p>
-                  <p className="mt-1 text-xs font-semibold text-slate-500">Hospital Onboarding</p>
+                  <p className="text-xl sm:text-3xl font-black text-sky-600">48 hrs</p>
+                  <p className="mt-1 text-[11px] sm:text-xs font-semibold text-slate-500">Hospital Onboarding</p>
                 </div>
                 <div>
-                  <p className="text-2xl sm:text-3xl font-black text-sky-600">₹0</p>
-                  <p className="mt-1 text-xs font-semibold text-slate-500">Per-Seat Fees</p>
+                  <p className="text-xl sm:text-3xl font-black text-sky-600">₹0</p>
+                  <p className="mt-1 text-[11px] sm:text-xs font-semibold text-slate-500">Per-Seat Fees</p>
                 </div>
               </div>
             </div>
 
             {/* Right Hero Visual: Bespoke Live Clinical Telemetry Preview */}
-            <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-2xl shadow-slate-900/5 relative">
+            <div className="lg:col-span-6 min-w-0">
+              <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-7 shadow-2xl shadow-slate-900/5 relative">
                 {/* Console Bar Header */}
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                    <span className="text-xs font-mono font-semibold text-slate-500 ml-2">anan.hospital.telemetry</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-mono font-semibold text-slate-500 ml-1 sm:ml-2 truncate">anan.hospital.telemetry</span>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     Live Cloud Sync
                   </span>
