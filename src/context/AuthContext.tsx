@@ -27,7 +27,7 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
-import { api, isJwtExpired } from "@/services/api-client";
+import { api, isJwtExpired, isPublicRoute } from "@/services/api-client";
 import {
   AuthResponse,
   UserRole,
@@ -37,23 +37,7 @@ import {
 } from "@clinic-management/types";
 import { useRouter } from "next/navigation";
 
-/**
- * Helper function to determine whether a given pathname is a publicly accessible route.
- *
- * WHY:
- * The root home page ('/'), marketing routes, login, and registration pages
- * must remain fully accessible to prospective clients and unauthenticated visitors.
- * Redirection to '/login' must only occur when unauthenticated users attempt to navigate
- * to protected clinical workspace routes (e.g. /dashboard, /appointments, /patients).
- */
-function isPublicRoute(pathname: string): boolean {
-  return (
-    pathname === "/" ||
-    pathname.startsWith("/hospital-management-software") ||
-    pathname.startsWith("/login") ||
-    pathname.startsWith("/register")
-  );
-}
+// Public routes are centralized in `@/services/api-client` via `isPublicRoute`.
 
 interface AuthContextType {
   isAuthenticated: boolean;

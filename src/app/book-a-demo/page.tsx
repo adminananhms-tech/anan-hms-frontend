@@ -125,6 +125,18 @@ export default function BookDemoPage() {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      setErrorMessage("Please enter a valid work email address.");
+      return;
+    }
+
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      setErrorMessage("Please enter a valid 10-digit phone or WhatsApp number.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const res = await fetch("/api/book-demo", {
@@ -464,6 +476,7 @@ export default function BookDemoPage() {
                       </label>
                       <input
                         type="date"
+                        min={new Date().toISOString().split("T")[0]}
                         value={preferredDate}
                         onChange={(e) => setPreferredDate(e.target.value)}
                         className="w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-sky-500 text-sm text-slate-900 outline-none transition-all"

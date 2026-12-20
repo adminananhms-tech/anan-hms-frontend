@@ -21,6 +21,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { dataCache } from "./data-cache";
 
+/**
+ * Function: isPublicRoute
+ *
+ * Why:
+ * Centralizes public route matching so AuthContext and API error handlers never
+ * force-redirect unauthenticated visitors away from marketing, demo, or legal pages.
+ */
+export function isPublicRoute(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname.startsWith("/hospital-management-software") ||
+    pathname.startsWith("/book-a-demo") ||
+    pathname.startsWith("/privacy") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register")
+  );
+}
+
 export interface ApiRequestOptions extends RequestInit {
   timeout?: number;
   params?: Record<string, string>;
@@ -201,15 +219,9 @@ export async function apiClient<T = any>(
             ? "password_expired"
             : "session_expired";
 
-          const isPublicRoute =
-            window.location.pathname === "/" ||
-            window.location.pathname.startsWith("/hospital-management-software") ||
-            window.location.pathname.startsWith("/login") ||
-            window.location.pathname.startsWith("/register");
-
           // WHY: Only redirect unauthenticated/expired sessions if they are on protected views.
-          // Public landing visitors on '/' should never be force-routed to login.
-          if (!isPublicRoute) {
+          // Public landing/demo/legal visitors should never be force-routed to login.
+          if (!isPublicRoute(window.location.pathname)) {
             window.location.href = `/login?notice=${noticeCode}`;
           } else {
             isRedirectingToLogin = false;

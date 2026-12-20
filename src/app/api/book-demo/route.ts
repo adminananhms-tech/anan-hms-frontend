@@ -109,11 +109,20 @@ function createTransporter() {
  * Side effects / Dependencies:
  * Outbound SMTP network socket connections to AWS SES.
  */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body: DemoBookingRequest = await req.json();
 
-    // 1. Mandatory Input Validation
+    // 1. Mandatory Input & Format Validation
     if (!body.fullName?.trim() || !body.email?.trim() || !body.phone?.trim()) {
       return NextResponse.json(
         { error: "Full name, email address, and phone number are required." },
@@ -121,15 +130,36 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const hospital = body.hospitalName?.trim() || "Healthcare Facility";
-    const city = body.city?.trim() || "India";
-    const beds = body.bedsCount || "10 - 50 beds";
-    const doctors = body.doctorsCount || "1 - 5 Doctors";
-    const prefDate = body.preferredDate || new Date().toISOString().split("T")[0];
-    const prefTime = body.preferredTime || "11:00 AM IST";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(body.email.trim())) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    const phoneDigits = body.phone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      return NextResponse.json(
+        { error: "Please provide a valid phone number (at least 10 digits)." },
+        { status: 400 }
+      );
+    }
+
+    const safeName = escapeHtml(body.fullName.trim());
+    const safeEmail = escapeHtml(body.email.trim());
+    const safePhone = escapeHtml(body.phone.trim());
+    const hospital = escapeHtml(body.hospitalName?.trim() || "Healthcare Facility");
+    const city = escapeHtml(body.city?.trim() || "India");
+    const safeState = body.state ? escapeHtml(body.state.trim()) : "";
+    const beds = escapeHtml(body.bedsCount || "10 - 50 beds");
+    const doctors = escapeHtml(body.doctorsCount || "1 - 5 Doctors");
+    const prefDate = escapeHtml(body.preferredDate || new Date().toISOString().split("T")[0]);
+    const prefTime = escapeHtml(body.preferredTime || "11:00 AM IST");
     const modulesSelected = body.modules?.length
-      ? body.modules.join(", ")
+      ? escapeHtml(body.modules.join(", "))
       : "Complete Hospital OS (OPD, IPD, OT, Lab, Pharmacy, Billing)";
+    const safeNotes = body.notes?.trim() ? escapeHtml(body.notes.trim()) : "";
 
     const transporter = createTransporter();
 
@@ -174,7 +204,7 @@ export async function POST(req: NextRequest) {
             <table class="grid">
               <tr>
                 <td class="label">Client Name:</td>
-                <td class="val">${body.fullName}</td>
+                <td class="val">${safeName}</td>
               </tr>
               <tr>
                 <td class="label">Hospital / Clinic:</td>
@@ -182,20 +212,20 @@ export async function POST(req: NextRequest) {
               </tr>
               <tr>
                 <td class="label">Email Address:</td>
-                <td class="val"><a href="mailto:${body.email}" style="color: #0d7377;">${body.email}</a></td>
+                <td class="val"><a href="mailto:${safeEmail}" style="color: #0d7377;">${safeEmail}</a></td>
               </tr>
               <tr>
                 <td class="label">Phone / WhatsApp:</td>
                 <td class="val">
-                  <a href="tel:${body.phone}" style="color: #0d7377; font-weight: 700;">${body.phone}</a>
-                  <a href="https://wa.me/${body.phone.replace(/[^0-9]/g, '')}" target="_blank" style="margin-left: 10px; display: inline-block; background-color: #25D366; color: #ffffff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-decoration: none;">
+                  <a href="tel:${safePhone}" style="color: #0d7377; font-weight: 700;">${safePhone}</a>
+                  <a href="https://wa.me/${phoneDigits}" target="_blank" style="margin-left: 10px; display: inline-block; background-color: #25D366; color: #ffffff; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-decoration: none;">
                     WhatsApp Chat
                   </a>
                 </td>
               </tr>
               <tr>
                 <td class="label">Location:</td>
-                <td class="val">${city}${body.state ? `, ${body.state}` : ""}</td>
+                <td class="val">${city}${safeState ? `, ${safeState}` : ""}</td>
               </tr>
               <tr>
                 <td class="label">Bed Capacity:</td>
@@ -210,14 +240,14 @@ export async function POST(req: NextRequest) {
                 <td class="val">${modulesSelected}</td>
               </tr>
               ${
-                body.notes
-                  ? `<tr><td class="label">Special Notes:</td><td class="val">${body.notes}</td></tr>`
+                safeNotes
+                  ? `<tr><td class="label">Special Notes:</td><td class="val">${safeNotes}</td></tr>`
                   : ""
               }
             </table>
 
             <div style="text-align: center;">
-              <a href="mailto:${body.email}?subject=Confirming%20Your%20Anan%20HMS%20Live%20Demo%20(${encodeURIComponent(hospital)})" class="btn">
+              <a href="mailto:${safeEmail}?subject=Confirming%20Your%20Anan%20HMS%20Live%20Demo%20(${encodeURIComponent(body.hospitalName?.trim() || "Healthcare Facility")})" class="btn">
                 Reply & Confirm Demo Meeting
               </a>
             </div>
@@ -255,11 +285,11 @@ export async function POST(req: NextRequest) {
         <div class="container">
           <div class="header">
             <span class="badge">Demo Scheduled</span>
-            <h1 class="title">Thank You, ${body.fullName}!</h1>
+            <h1 class="title">Thank You, ${safeName}!</h1>
             <p class="subtitle">Your customized walkthrough of Anan HMS is confirmed.</p>
           </div>
           <div class="content">
-            <p>Dear ${body.fullName},</p>
+            <p>Dear ${safeName},</p>
             <p>We received your request to explore <strong>Anan HMS</strong> for <strong>${hospital}</strong>. A dedicated healthcare solution specialist is reviewing your facility profile (${beds}, ${doctors}) to tailor the demonstration.</p>
 
             <div class="slot-card">

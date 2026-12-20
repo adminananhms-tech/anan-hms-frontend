@@ -34,52 +34,17 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import {
   HeartPulse,
-  CheckCircle2,
   ChevronDown,
   MessageCircle,
   X,
   TrendingUp,
   WifiOff,
   Layers,
-  AlertCircle,
   Sparkles,
   ArrowRight,
   CheckCircle,
   Menu,
 } from "lucide-react";
-
-/**
- * Interface: BookingFormState
- * Form state model capturing prospect hospital specifications for live demo scheduling.
- */
-interface BookingFormState {
-  fullName: string;
-  email: string;
-  phone: string;
-  hospitalName: string;
-  city: string;
-  bedsCount: string;
-  doctorsCount: string;
-  preferredDate: string;
-  preferredTime: string;
-  modules: string[];
-  notes: string;
-}
-
-/**
- * Constant: MODULE_OPTIONS
- * Core modules available for hospital evaluation during live walkthroughs.
- */
-const MODULE_OPTIONS = [
-  "Smart OPD & Token Queue",
-  "IPD Wards & ICU Bed Matrix",
-  "Modular OT Scheduling",
-  "LIS Pathology Analyzer Sync",
-  "Radiology RIS & PACS Link",
-  "In-house Pharmacy ERP",
-  "GST Billing & Cashless TPA",
-  "ABDM M1-M3 Health ID",
-];
 
 /**
  * Constant: FAQ_ITEMS
@@ -164,103 +129,6 @@ export default function HospitalManagementSoftwarePage() {
 
   // FAQ Accordion Open State
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  // Demo Booking Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [bookingSuccess, setBookingSuccess] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Demo Booking Form State
-  const [formData, setFormData] = useState<BookingFormState>({
-    fullName: "",
-    email: "",
-    phone: "",
-    hospitalName: "",
-    city: "",
-    bedsCount: "30 - 80 beds",
-    doctorsCount: "6 - 15 Doctors",
-    preferredDate: new Date(Date.now() + 86400000).toISOString().split("T")[0],
-    preferredTime: "11:30 AM IST",
-    modules: ["Smart OPD & Token Queue", "IPD Wards & ICU Bed Matrix", "GST Billing & Cashless TPA"],
-    notes: "",
-  });
-
-  /**
-   * Function: handleModuleToggle
-   *
-   * Why:
-   * Handles multi-select for requested modules in the booking dialog.
-   */
-  const handleModuleToggle = (moduleName: string) => {
-    setFormData((prev) => {
-      const exists = prev.modules.includes(moduleName);
-      return {
-        ...prev,
-        modules: exists
-          ? prev.modules.filter((m) => m !== moduleName)
-          : [...prev.modules, moduleName],
-      };
-    });
-  };
-
-  /**
-   * Function: handleBookingSubmit
-   *
-   * Why:
-   * Dispatches live demo details to `/api/book-demo` via AWS SES SMTP.
-   */
-  const handleBookingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-
-    if (!formData.fullName || !formData.email || !formData.phone) {
-      setErrorMessage("Please fill in your name, work email, and contact phone number.");
-      return;
-    }
-
-    try {
-      setIsSubmitting(true);
-      const res = await fetch("/api/book-demo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to submit demo schedule.");
-      }
-
-      setBookingSuccess(true);
-    } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : "Failed to schedule demo. Please try again.";
-      console.error("Booking submission error:", err);
-      setErrorMessage(errMsg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const resetForm = () => {
-    setBookingSuccess(false);
-    setErrorMessage(null);
-    setIsModalOpen(false);
-    setFormData({
-      fullName: "",
-      email: "",
-      phone: "",
-      hospitalName: "",
-      city: "",
-      bedsCount: "30 - 80 beds",
-      doctorsCount: "6 - 15 Doctors",
-      preferredDate: new Date(Date.now() + 86400000).toISOString().split("T")[0],
-      preferredTime: "11:30 AM IST",
-      modules: ["Smart OPD & Token Queue", "IPD Wards & ICU Bed Matrix", "GST Billing & Cashless TPA"],
-      notes: "",
-    });
-  };
 
   /**
    * Smoothly scrolls to target section on landing page while accounting for sticky header offset
@@ -1100,12 +968,12 @@ export default function HospitalManagementSoftwarePage() {
                   </div>
                 </div>
 
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="w-full mt-6 py-4 rounded-xl bg-white hover:bg-sky-50 text-sky-700 font-bold text-base shadow-md transition cursor-pointer"
+                <Link
+                  href="/book-a-demo"
+                  className="block w-full text-center mt-6 py-4 rounded-xl bg-white hover:bg-sky-50 text-sky-700 font-bold text-base shadow-md transition"
                 >
                   Lock In Flat Pricing Today →
-                </button>
+                </Link>
               </div>
             </div>
           </div>
@@ -1144,12 +1012,12 @@ export default function HospitalManagementSoftwarePage() {
                   <li className="flex items-center gap-2 font-bold text-slate-900">✓ Unlimited Staff Logins</li>
                 </ul>
               </div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="w-full mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer"
+              <Link
+                href="/book-a-demo"
+                className="block w-full text-center mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition"
               >
                 Start Free Trial
-              </button>
+              </Link>
             </div>
 
             {/* Plan 2: FEATURED / RECOMMENDED */}
@@ -1173,12 +1041,12 @@ export default function HospitalManagementSoftwarePage() {
                   <li className="flex items-center gap-2 font-bold text-sky-600">✓ Ayushman Bharat (ABDM M1-M3)</li>
                 </ul>
               </div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="w-full mt-8 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-md shadow-sky-600/20 transition cursor-pointer"
+              <Link
+                href="/book-a-demo"
+                className="block w-full text-center mt-8 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm sm:text-base shadow-md shadow-sky-600/20 transition"
               >
                 Book Hospital Pro Demo
-              </button>
+              </Link>
             </div>
 
             {/* Plan 3 */}
@@ -1198,12 +1066,12 @@ export default function HospitalManagementSoftwarePage() {
                   <li className="flex items-center gap-2">✓ 24/7 Dedicated Priority Phone SLA</li>
                 </ul>
               </div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="w-full mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer"
+              <Link
+                href="/book-a-demo"
+                className="block w-full text-center mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition"
               >
                 Explore Enterprise
-              </button>
+              </Link>
             </div>
 
             {/* Plan 4 */}
@@ -1222,12 +1090,12 @@ export default function HospitalManagementSoftwarePage() {
                   <li className="flex items-center gap-2">✓ Dedicated Solution Architect</li>
                 </ul>
               </div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="w-full mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer"
+              <Link
+                href="/book-a-demo"
+                className="block w-full text-center mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition"
               >
                 Talk to Solution Architect
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -1357,212 +1225,6 @@ export default function HospitalManagementSoftwarePage() {
           <p className="font-semibold text-slate-600">Flat Rate Hospital Licensing · Zero Per-User Penalty</p>
         </div>
       </footer>
-
-      {/* 11. DEMO BOOKING MODAL WITH AWS SES SMTP INTEGRATION */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
-          <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-7 md:p-8 shadow-2xl relative my-6 sm:my-8 max-h-[92vh] overflow-y-auto">
-            {/* Close Button */}
-            <button
-              onClick={resetForm}
-              className="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {bookingSuccess ? (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Demo Request Confirmed!</h3>
-                <p className="text-base text-slate-600 max-w-sm mx-auto leading-relaxed">
-                  Thank you, <strong>{formData.fullName}</strong>. A specialized clinical solution architect has received your request for <strong>{formData.hospitalName || "your hospital"}</strong>.
-                </p>
-
-                <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sm text-sky-900 max-w-sm mx-auto text-left space-y-2">
-                  <p>📅 <strong>Scheduled Slot:</strong> {formData.preferredDate} at {formData.preferredTime}</p>
-                  <p>✉️ <strong>Confirmation Sent:</strong> Dispatched to {formData.email}.</p>
-                  <p>💬 <strong>WhatsApp Priority Line:</strong> <a href="https://wa.me/918828056288" target="_blank" rel="noopener noreferrer" className="underline font-bold hover:text-sky-950">+91 88280 56288</a></p>
-                </div>
-
-                <div className="pt-3">
-                  <button
-                    onClick={resetForm}
-                    className="px-8 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shadow-md shadow-sky-600/20 transition cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleBookingSubmit} className="space-y-4">
-                <div>
-                  <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800 uppercase tracking-wider border border-sky-200">
-                    VIP Live Walkthrough
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2.5">
-                    Schedule Anan HMS Demo
-                  </h3>
-                  <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                    See live OPD queues, IPD bed allocations, OT suites, and GST billing tailored to your hospital size.
-                  </p>
-                </div>
-
-                {errorMessage && (
-                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700 flex items-center gap-2">
-                    <AlertCircle className="w-5 h-5 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                <div className="space-y-3.5">
-                  <div>
-                    <label className="block text-sm font-bold text-slate-800 mb-1.5">Your Full Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Doctor / Administrator Name"
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Work Email *</label>
-                      <input
-                        type="email"
-                        required
-                        placeholder="doctor@hospital.com"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Mobile / WhatsApp *</label>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98765 43210"
-                        value={formData.phone}
-                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Hospital / Clinic Name</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. City Life Hospital"
-                        value={formData.hospitalName}
-                        onChange={(e) => setFormData({ ...formData, hospitalName: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-bold text-slate-800 mb-1.5">City / State</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Mumbai, Maharashtra"
-                        value={formData.city}
-                        onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Bed Count</label>
-                      <select
-                        value={formData.bedsCount}
-                        onChange={(e) => setFormData({ ...formData, bedsCount: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
-                      >
-                        <option value="10 - 30 beds">10 - 30 beds</option>
-                        <option value="30 - 80 beds">30 - 80 beds</option>
-                        <option value="80 - 150 beds">80 - 150 beds</option>
-                        <option value="150+ beds">150+ beds</option>
-                        <option value="Hospital Chain / Group">Hospital Chain / Group</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-slate-800 mb-1.5">Doctors on Staff</label>
-                      <select
-                        value={formData.doctorsCount}
-                        onChange={(e) => setFormData({ ...formData, doctorsCount: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 text-base text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:bg-white"
-                      >
-                        <option value="1 - 5 Doctors">1 - 5 Doctors</option>
-                        <option value="6 - 15 Doctors">6 - 15 Doctors</option>
-                        <option value="16 - 30 Doctors">16 - 30 Doctors</option>
-                        <option value="30+ Doctors">30+ Doctors</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Modules of Interest Multi-Select Chips */}
-                  <div>
-                    <label className="block text-sm font-bold text-slate-800 mb-1.5">
-                      Departments to Preview
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-xl">
-                      {MODULE_OPTIONS.map((moduleName) => {
-                        const isSelected = formData.modules.includes(moduleName);
-                        return (
-                          <button
-                            key={moduleName}
-                            type="button"
-                            onClick={() => handleModuleToggle(moduleName)}
-                            className={`flex items-center gap-2 text-left px-3 py-2 rounded-xl text-sm transition cursor-pointer ${
-                              isSelected
-                                ? "bg-sky-600 text-white font-bold shadow-xs"
-                                : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
-                            }`}
-                          >
-                            <span
-                              className={`w-4 h-4 shrink-0 rounded flex items-center justify-center text-xs ${
-                                isSelected ? "bg-white text-sky-600 font-bold" : "border border-slate-400"
-                              }`}
-                            >
-                              {isSelected ? "✓" : ""}
-                            </span>
-                            <span className="truncate">{moduleName}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-3">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shadow-lg shadow-sky-600/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        <span>Scheduling Live Demo...</span>
-                      </>
-                    ) : (
-                      <span>Schedule Live Demo →</span>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

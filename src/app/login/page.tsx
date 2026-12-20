@@ -313,14 +313,14 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Register footer link */}
+        {/* Demo / New Clinic footer link */}
         <div className="pt-3 border-t border-border text-center text-xs text-text-secondary flex items-center justify-center space-x-1">
-          <span>Don&apos;t have a clinic instance?</span>
+          <span>New hospital or clinic?</span>
           <Link
-            href="/register"
+            href="/book-a-demo"
             className="text-primary font-bold hover:underline flex items-center space-x-1"
           >
-            <span>Register Clinic</span>
+            <span>Request a Demo</span>
             <ArrowRight className="w-3 h-3 inline" />
           </Link>
         </div>
