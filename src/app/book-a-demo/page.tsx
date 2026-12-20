@@ -31,11 +31,9 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  ShieldCheck,
   Cloud,
   Server,
   Calendar,
-  Mail,
   Sparkles,
   Loader2,
   AlertCircle,
@@ -296,18 +294,6 @@ export default function BookDemoPage() {
                 <p className="text-xs text-slate-500">Isolated DB &amp; ABDM / NABH compliance</p>
               </div>
             </div>
-
-            {/* Direct Contact */}
-            <div className="pt-4 border-t border-slate-200/80 flex flex-wrap items-center gap-4 sm:gap-6 text-xs text-slate-500">
-              <div className="flex items-center gap-2 min-w-0">
-                <Mail className="w-4 h-4 text-sky-600 shrink-0" />
-                <span className="font-medium text-slate-700 truncate">admin.anan.hms@gmail.com</span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span className="font-medium text-slate-700">Response within 2 hours</span>
-              </div>
-            </div>
           </div>
 
           {/* RIGHT COLUMN: Booking Form Card */}
@@ -375,7 +361,7 @@ export default function BookDemoPage() {
                       <input
                         type="text"
                         required
-                        placeholder="Dr. Rajesh Sharma"
+                        placeholder="Enter your name"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 text-sm text-slate-900 outline-none transition-all"
@@ -388,7 +374,7 @@ export default function BookDemoPage() {
                       <input
                         type="email"
                         required
-                        placeholder="director@hospital.com"
+                        placeholder="Enter your email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 text-sm text-slate-900 outline-none transition-all"
@@ -405,7 +391,7 @@ export default function BookDemoPage() {
                       <input
                         type="tel"
                         required
-                        placeholder="+91 98765 43210"
+                        placeholder="Enter phone number"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 text-sm text-slate-900 outline-none transition-all"
@@ -418,7 +404,7 @@ export default function BookDemoPage() {
                       <input
                         type="text"
                         required
-                        placeholder="Apex Multispecialty Hospital"
+                        placeholder="Enter hospital or clinic name"
                         value={hospitalName}
                         onChange={(e) => setHospitalName(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 text-sm text-slate-900 outline-none transition-all"
