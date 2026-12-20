@@ -360,7 +360,7 @@ export async function POST(req: NextRequest) {
           </div>
           <div class="footer">
             © ${new Date().getFullYear()} Anan HMS • Cloud Operating System for Indian Healthcare Facilities<br/>
-            NABH-Compliant • ABDM M1/M2/M3 Ready • 99.9% Uptime SLA
+            NABH-Compliant • ABDM M1/M2/M3 Ready
           </div>
         </div>
       </body>

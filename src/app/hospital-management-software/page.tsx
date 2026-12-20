@@ -358,7 +358,7 @@ export default function HospitalManagementSoftwarePage() {
               {/* Trust Badge */}
               <div className="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200/80 px-3 py-1.5 text-[11px] sm:text-xs font-bold text-sky-800 shadow-xs max-w-full">
                 <Sparkles className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                <span className="truncate">ABDM M1–M3 Ready · NABH Compliant · 99.99% SLA</span>
+                <span className="truncate">ABDM M1–M3 &amp; NABH Ready</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
@@ -396,8 +396,8 @@ export default function HospitalManagementSoftwarePage() {
               {/* Hero Key Metrics Bar */}
               <div className="pt-6 grid grid-cols-3 gap-3 sm:gap-6 border-t border-slate-200/70 max-w-md">
                 <div>
-                  <p className="text-xl sm:text-3xl font-black text-sky-600">1,800+</p>
-                  <p className="mt-1 text-[11px] sm:text-xs font-semibold text-slate-500">Healthcare Facilities</p>
+                  <p className="text-xl sm:text-3xl font-black text-sky-600">100%</p>
+                  <p className="mt-1 text-[11px] sm:text-xs font-semibold text-slate-500">Cloud &amp; Mobile Ready</p>
                 </div>
                 <div>
                   <p className="text-xl sm:text-3xl font-black text-sky-600">48 hrs</p>
@@ -1063,7 +1063,7 @@ export default function HospitalManagementSoftwarePage() {
                   <li className="flex items-center gap-2">✓ Dedicated Patient Mobile App (Flutter)</li>
                   <li className="flex items-center gap-2">✓ Hospital Brand White-Labeling</li>
                   <li className="flex items-center gap-2">✓ REST API &amp; Tally ERP Connector</li>
-                  <li className="flex items-center gap-2">✓ 24/7 Dedicated Priority Phone SLA</li>
+                  <li className="flex items-center gap-2">✓ 24/7 Dedicated Priority Support</li>
                 </ul>
               </div>
               <Link
