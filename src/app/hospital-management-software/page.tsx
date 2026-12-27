@@ -363,7 +363,7 @@ export default function HospitalManagementSoftwarePage() {
 
               <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
                 The Modern Hospital OS for{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-blue-600">
+                <span className="text-sky-700">
                   Zero Clinical Friction.
                 </span>
               </h1>
@@ -1148,19 +1148,19 @@ export default function HospitalManagementSoftwarePage() {
       </section>
 
       {/* 9. BOTTOM CONVERSION CTA BANNER */}
-      <section className="bg-gradient-to-r from-sky-600 via-sky-500 to-blue-600 py-20 sm:py-24 text-white text-center shadow-inner">
+      <section className="bg-slate-900 py-20 sm:py-24 text-white text-center border-t border-slate-800">
         <div className="mx-auto max-w-4xl px-5 sm:px-8">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
             Ready to Upgrade Your Hospital to Anan HMS?
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-sky-100 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Experience the clinical platform that eliminates software frustration, stops revenue leakages,
             and requires zero per-user seat fees.
           </p>
           <div className="mt-9 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
             <Link
               href="/book-a-demo"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-white hover:bg-sky-50 text-sky-700 px-8 py-4 text-base shadow-xl transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-sky-600 hover:bg-sky-500 text-white px-8 py-4 text-base shadow-lg shadow-sky-900/30 transition-colors"
             >
               <span>Schedule Your Free 30-Min Demo</span>
               <ArrowRight className="w-4 h-4" />
@@ -1169,9 +1169,9 @@ export default function HospitalManagementSoftwarePage() {
               href="https://wa.me/918828056288"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-7 py-4 text-base shadow-lg transition cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 px-7 py-4 text-base transition cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 text-emerald-400" />
               <span>WhatsApp: +91 88280 56288</span>
             </a>
           </div>

@@ -95,6 +95,6 @@ describe("DashboardPage", () => {
     render(<DashboardPage />);
 
     expect(screen.getByText(/Book Visit/i)).toBeInTheDocument();
-    expect(screen.getByText(/Manage Queue/i)).toBeInTheDocument();
+    expect(screen.getByText(/Full Queue/i)).toBeInTheDocument();
   });
 });

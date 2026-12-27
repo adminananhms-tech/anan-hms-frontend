@@ -79,17 +79,14 @@ describe("RootHomePage (Bespoke Anan HMS Clean & Posh Landing)", () => {
   });
 
   /**
-   * Test: Opens the interactive demo booking modal when clicking Book Live Demo.
+   * Test: Links Book a Demo CTAs directly to /book-a-demo.
    */
-  it("opens the demo booking modal when clicking Book Live Demo", () => {
+  it("links demo CTAs to /book-a-demo", () => {
     render(<RootHomePage />);
 
-    const bookDemoButtons = screen.getAllByRole("button", { name: /Book Live Demo/i });
-    fireEvent.click(bookDemoButtons[0]);
-
-    expect(screen.getByText(/Schedule Anan HMS Demo/i)).toBeInTheDocument();
-    expect(screen.getByText(/Your Full Name \*/i)).toBeInTheDocument();
-    expect(screen.getByText(/Work Email \*/i)).toBeInTheDocument();
+    const demoLinks = screen.getAllByRole("link", { name: /Book a Demo|Book 1-on-1 Hospital Demo/i });
+    expect(demoLinks.length).toBeGreaterThanOrEqual(1);
+    expect(demoLinks[0]).toHaveAttribute("href", "/book-a-demo");
   });
 
   /**

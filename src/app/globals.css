@@ -197,14 +197,13 @@ a {
     background-color: var(--primary);
     color: #ffffff;
     border-color: var(--primary);
-    box-shadow: 0 2px 8px var(--primary-glow);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
   .btn-primary:hover:not(:disabled) {
     background-color: var(--primary-hover);
     border-color: var(--primary-hover);
-    box-shadow: 0 4px 14px var(--primary-glow);
-    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.18);
   }
 
   .btn-secondary {
@@ -279,26 +278,27 @@ textarea {
 }
 
 [data-mode="light"] .glass {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
 }
 
 .glass-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.25);
-  transition: var(--transition-normal);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 [data-mode="light"] .glass-card {
-  box-shadow: 0 4px 15px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
 }
 
 .glass-card:hover {
-  border-color: var(--border-focus);
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 6px 16px -4px rgba(15, 23, 42, 0.05);
 }
 
 .glow-primary {
@@ -329,6 +329,7 @@ html,
 body {
   overflow-x: hidden;
   max-width: 100vw;
+  font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
 }
 

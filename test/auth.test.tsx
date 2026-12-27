@@ -62,7 +62,7 @@ describe("LoginPage", () => {
     expect(screen.getByPlaceholderText(/admin\.anan\.hms/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/••••••••/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sign In/i })).toBeInTheDocument();
-    expect(screen.getByText(/Register Clinic/i)).toBeInTheDocument();
+    expect(screen.getByText(/Request a Demo/i)).toBeInTheDocument();
   });
 
   it("calls login with entered credentials upon form submission", async () => {
