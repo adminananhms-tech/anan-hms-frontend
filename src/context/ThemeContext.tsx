@@ -14,7 +14,7 @@
  * - Manages HTML attribute synchronization on client hydration.
  *
  * Related features:
- * ThemeSelector, AppLayout, RootLayout, SettingsPage.
+ * AppLayout, RootLayout, SettingsPage.
  */
 
 "use client";
