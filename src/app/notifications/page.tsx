@@ -215,7 +215,7 @@ export default function NotificationsPage() {
             <button
               onClick={fetchLogsAndTelemetry}
               className="p-2.5 bg-surface border border-border hover:border-primary text-text-secondary hover:text-text-primary rounded-xl transition-all duration-200"
-              title="Refresh queue telemetry"
+              title="Refresh status"
             >
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -238,7 +238,7 @@ export default function NotificationsPage() {
                 <span className="text-2xl font-black text-emerald-400 font-mono">
                   {queueStatus.workersOnline > 0 ? "ONLINE" : "STANDBY"}
                 </span>
-                <span className="text-xxs text-text-muted">BullMQ + Redis</span>
+                <span className="text-xxs text-text-muted">Auto-sender</span>
               </div>
               <p className="text-xxs text-text-secondary mt-1 flex items-center gap-1">
                 <Activity className="w-3 h-3 text-emerald-400 animate-pulse" />
@@ -470,7 +470,7 @@ export default function NotificationsPage() {
                     <tr>
                       <td colSpan={5} className="p-8 text-center text-text-secondary">
                         <RefreshCw className="w-6 h-6 text-primary mx-auto mb-2 animate-spin" />
-                        <p className="font-semibold text-text-primary">Loading automated logs & queue telemetry...</p>
+                        <p className="font-semibold text-text-primary">Loading message history and status...</p>
                       </td>
                     </tr>
                   ) : logs.length === 0 ? (
@@ -565,7 +565,7 @@ export default function NotificationsPage() {
                       Notification Dispatch Simulator
                     </h3>
                     <p className="text-xxs text-text-secondary">
-                      Test-fire an automated alert to verify payload formatting & channel delivery.
+                      Send a test alert to check how the message looks and delivers.
                     </p>
                   </div>
                 </div>

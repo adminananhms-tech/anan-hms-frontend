@@ -229,14 +229,14 @@ export default function SuperAdminConsolePage() {
               <Server className="w-4 h-4" />
               <span>SaaS Platform Governance</span>
               <span className="bg-blue-500/20 text-blue-300 text-[10px] px-2 py-0.5 rounded-full border border-blue-500/30">
-                Multi-Tenant HQ
+                All Clinics
               </span>
             </div>
             <h1 className="text-2xl md:text-3xl font-bold text-text-primary tracking-tight">
               Super Admin Console
             </h1>
             <p className="text-sm text-text-secondary mt-1">
-              Platform-wide clinic management, tenant health monitoring, and system metrics.
+              Manage all clinics, track activity, and monitor system health.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -269,7 +269,7 @@ export default function SuperAdminConsolePage() {
               className="btn btn-secondary flex items-center gap-2 text-xs"
             >
               <Users className="w-4 h-4 text-primary" />
-              <span>Provision Staff / Doctor</span>
+              <span>Add Staff / Doctor</span>
             </button>
             <button
               onClick={() => {
@@ -295,8 +295,8 @@ export default function SuperAdminConsolePage() {
         <div className="p-4 rounded-xl bg-surface/40 border border-border flex items-start gap-3 text-xs text-text-secondary">
           <Lock className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <div>
-            <span className="font-semibold text-text-primary">HIPAA & Tenant Isolation Protocol: </span>
-            Super Admins manage tenant lifecycles, billing limits, and system availability. Under privacy compliance (PRD Section 5A), detailed confidential medical notes and diagnostic charts remain encrypted and strictly isolated within each tenant&#39;s designated clinic boundaries.
+            <span className="font-semibold text-text-primary">Privacy & Data Separation: </span>
+            Super Admins manage clinic accounts, billing limits, and availability. Patient notes and lab records stay private and strictly separated for each clinic.
           </div>
         </div>
 
@@ -407,7 +407,7 @@ export default function SuperAdminConsolePage() {
             <table className="w-full text-left text-sm min-w-[800px]">
               <thead className="bg-surface-hover/50 text-text-muted text-xs uppercase tracking-wider border-b border-border">
                 <tr>
-                  <th className="py-3 px-4">Clinic & Subdomain</th>
+                  <th className="py-3 px-4">Clinic & Web Address</th>
                   <th className="py-3 px-4">Contact Info</th>
                   <th className="py-3 px-4 text-center">Doctors</th>
                   <th className="py-3 px-4 text-center">Patients</th>
@@ -555,7 +555,7 @@ export default function SuperAdminConsolePage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-text-secondary mb-1">
-                        Subdomain *
+                        Clinic Web Address *
                       </label>
                       <input
                         required
@@ -705,7 +705,7 @@ export default function SuperAdminConsolePage() {
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Users className="w-5 h-5 text-primary" />
-                  <h3 className="font-bold text-text-primary text-base">Provision Staff / Doctor</h3>
+                  <h3 className="font-bold text-text-primary text-base">Add Staff / Doctor</h3>
                 </div>
                 <button
                   onClick={() => setShowStaffModal(false)}

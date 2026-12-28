@@ -508,7 +508,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <div className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                  Active Clinic Workspace
+                  Selected Clinic
                 </div>
                 <div className="text-base font-bold text-text-primary flex items-center gap-2">
                   <span>{clinics.find((c) => c.id === selectedClinicId)?.name || clinicName || "Selected Clinic"}</span>
@@ -802,7 +802,7 @@ export default function SettingsPage() {
                     {teamMembers.length === 0 ? (
                       <tr>
                         <td colSpan={4} className="p-8 text-center text-text-muted text-xs">
-                          No clinic staff members registered for this clinic workspace yet. Use the Staff Provisioning form to register doctors, receptionists, or clinic admins.
+                          No staff members added to this clinic yet. Use the Add Staff form to add doctors, receptionists, or clinic admins.
                         </td>
                       </tr>
                     ) : (
@@ -877,7 +877,7 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between pb-2 border-b border-border">
                   <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
                     <UserPlus className="w-4 h-4 text-primary" />
-                    <span>Staff Provisioning</span>
+                    <span>Add Staff Member</span>
                   </span>
                   <Link
                     href="/dashboard/team/create"
@@ -995,7 +995,7 @@ export default function SettingsPage() {
                       </select>
                       {role !== "SUPER_ADMIN" && (
                         <p className="text-[10px] text-text-muted mt-0.5">
-                          🔒 Only Super Administrators can provision Clinic Administrators.
+                          🔒 Only Super Admins can add Clinic Admins.
                         </p>
                       )}
                     </div>

@@ -34,7 +34,7 @@ interface ErrorStateProps {
 
 export function ErrorState({
   title = "System Connection Error",
-  message = "Failed to fetch data from the backend services. Please check your network connection.",
+  message = "Could not load your data. Please check your internet connection and try again.",
   onRetry,
   backHref,
   backLabel = "Go Back",

@@ -79,7 +79,7 @@ export function ProtectedRoute({
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <LoadingState message="Verifying session credentials..." />
+        <LoadingState message="Checking your login..." />
       </div>
     );
   }

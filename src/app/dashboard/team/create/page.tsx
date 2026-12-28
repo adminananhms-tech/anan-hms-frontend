@@ -196,7 +196,7 @@ export default function CreateTeamMemberPage() {
             </Link>
             <h1 className="text-2xl md:text-3xl font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
               <UserPlus className="w-7 h-7 text-primary" />
-              <span>Provision Clinic Staff</span>
+              <span>Add Clinic Staff</span>
             </h1>
             <p className="text-xs md:text-sm text-text-secondary mt-1">
               Add Doctors, Practitioners, Receptionists, and Laboratory Technicians to <strong>{clinic?.name || "your clinic"}</strong>.
@@ -219,9 +219,9 @@ export default function CreateTeamMemberPage() {
               Clinic Administrator Operational Scope
             </p>
             <p className="text-text-secondary leading-relaxed">
-              As Clinic Administrator, you have complete authority to provision and manage all operational roles for your facility: 
+              As Clinic Admin, you can add and manage all staff roles for your clinic: 
               <strong> Doctors</strong>, <strong>Receptionists</strong>, <strong>Lab Staff</strong>, and <strong>Patients</strong>. 
-              (Clinic Administrator credentials are strictly provisioned by Super Administrators to maintain platform security).
+              (Clinic Admin accounts can only be created by Super Admins).
             </p>
           </div>
         </div>
@@ -285,7 +285,7 @@ export default function CreateTeamMemberPage() {
             }`}
           >
             <UserPlus className="w-4 h-4" />
-            <span>Direct Account Registration (Immediate Credentials)</span>
+            <span>Create Account Now (Set Password)</span>
           </button>
           <button
             type="button"
@@ -313,7 +313,7 @@ export default function CreateTeamMemberPage() {
                 <span>Account Profile Details</span>
               </h2>
               <p className="text-xs text-text-secondary mt-0.5">
-                Set credentials and role permissions for the new staff member.
+                Set login details and role access for the new staff member.
               </p>
             </div>
 
@@ -362,7 +362,7 @@ export default function CreateTeamMemberPage() {
                     className="input w-full text-xs rounded-l-none"
                   />
                 </div>
-                <p className="text-[10px] text-text-muted">Unique login handle for instant username authentication.</p>
+                <p className="text-[10px] text-text-muted">Short username for quick sign-in.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -452,7 +452,7 @@ export default function CreateTeamMemberPage() {
                 <option value="LAB_STAFF">Laboratory Staff / Diagnostics Technician</option>
               </select>
               <p className="text-[11px] text-text-muted mt-1">
-                🔒 Clinic Administrators can provision Doctors, Receptionists, and Lab Staff.
+                🔒 Clinic Admins can add Doctors, Receptionists, and Lab Staff.
               </p>
             </div>
 
@@ -527,7 +527,7 @@ export default function CreateTeamMemberPage() {
                 className="btn btn-primary text-xs flex items-center gap-2"
               >
                 {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>Provision Team Member</span>
+                <span>Add Team Member</span>
               </button>
             </div>
           </form>

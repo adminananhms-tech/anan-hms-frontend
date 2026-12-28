@@ -440,8 +440,8 @@ export default function AppointmentsPage() {
 
         {hasError && (
           <ErrorState
-            title="Registry Lookup Failed"
-            message="Could not communicate with appointment registry database. Please try again."
+            title="Could Not Load Appointments"
+            message="We could not load appointments right now. Please try again."
             onRetry={fetchAppointments}
           />
         )}
@@ -648,7 +648,7 @@ export default function AppointmentsPage() {
 
                   {patients.length === 0 && (
                     <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs text-amber-500 flex items-center justify-between">
-                      <span>No patients found in database yet.</span>
+                      <span>No patients added yet.</span>
                       <button
                         type="button"
                         onClick={() => setShowQuickRegister(true)}

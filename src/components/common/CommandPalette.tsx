@@ -97,7 +97,7 @@ export function CommandPalette() {
         id: "action-profile",
         type: "action",
         title: "My User Profile",
-        subtitle: "View credentials, personal information, and active permissions",
+        subtitle: "View your login details, personal info, and access level",
         badge: "Account",
         icon: <UserCheck className="w-4 h-4 text-amber-400" />,
         url: "/dashboard/profile",

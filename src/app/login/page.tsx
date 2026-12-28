@@ -72,7 +72,7 @@ export default function LoginPage() {
         setNotice({
           type: "success",
           title: "Password Updated",
-          message: "Your password was changed successfully. Please sign in with your new credentials.",
+          message: "Your password was changed successfully. Please sign in with your new password.",
         });
       } else if (noticeParam === "session_expired") {
         setNotice({
@@ -84,7 +84,7 @@ export default function LoginPage() {
         setNotice({
           type: "warning",
           title: "Password Expired",
-          message: "Your credentials have expired. Please sign in to update your password.",
+          message: "Your password has expired. Please sign in to update it.",
         });
       }
 
@@ -141,7 +141,7 @@ export default function LoginPage() {
       const errorMsg =
         err instanceof Error
           ? err.message
-          : "Invalid credentials or connection error.";
+          : "Incorrect email, mobile number, or password. Please try again.";
       setError(errorMsg);
     } finally {
       setIsLoading(false);
@@ -288,7 +288,7 @@ export default function LoginPage() {
                 className="rounded bg-surface border-border text-primary focus:ring-primary h-4 w-4 cursor-pointer accent-primary"
               />
               <span className="text-xs font-medium text-text-secondary">
-                Remember my credentials on this device
+                Remember me on this device
               </span>
             </label>
           </div>
@@ -302,7 +302,7 @@ export default function LoginPage() {
             {isLoading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Verifying credentials...</span>
+                <span>Signing in...</span>
               </>
             ) : (
               <>

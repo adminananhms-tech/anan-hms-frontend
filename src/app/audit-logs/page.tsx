@@ -154,7 +154,7 @@ export default function AuditLogsPage() {
                   Audit Logs & Security Command Center
                 </h1>
                 <p className="text-xs text-text-secondary">
-                  Complete traceability of all clinical actions, rate limiting status, tenant isolation & disaster recovery.
+                  Track all staff actions, clinic data privacy, and backups.
                 </p>
               </div>
             </div>
@@ -216,7 +216,7 @@ export default function AuditLogsPage() {
                   {posture.overallScore}% HARDENED
                 </span>
                 <p className="text-xxs text-text-muted mt-0.5">
-                  Tenant Isolation & Helmet Headers Active
+                  Clinic data separation &amp; security checks active
                 </p>
               </div>
             </div>
@@ -289,7 +289,7 @@ export default function AuditLogsPage() {
                 <span>Audit Trail Records</span>
               </h2>
               <p className="text-xs text-text-secondary">
-                Immutable trace logs capturing user identity, entity mutations, IP address, and payload diffs.
+                Tamper-proof history showing who made each change, when, and what changed.
               </p>
             </div>
 
@@ -316,7 +316,7 @@ export default function AuditLogsPage() {
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
             <input
               type="text"
-              placeholder="Search audit trail by user, entity, action, or IP address..."
+              placeholder="Search history by user, record, action, or IP address..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-background border border-border focus:border-primary !pl-11 pr-4 py-2.5 text-xs rounded-xl text-text-primary outline-none transition-colors"
@@ -412,7 +412,7 @@ export default function AuditLogsPage() {
                             <button
                               onClick={() => setInspectingLog(log)}
                               className="p-1.5 hover:bg-primary/20 text-primary border border-primary/30 rounded-lg text-xxs font-bold transition-all inline-flex items-center space-x-1"
-                              title="Inspect JSON Value Diff"
+                              title="View changes"
                             >
                               <Eye className="w-3 h-3" />
                               <span>View Diff</span>

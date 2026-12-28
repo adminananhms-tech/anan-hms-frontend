@@ -213,7 +213,7 @@ export default function ProfilePage() {
       });
       // WHY: Business rule requires re-authentication immediately after password update
       // to ensure all active sessions verify new credentials securely.
-      setPasswordSuccess("Password changed successfully! Signing out to authenticate with new credentials...");
+      setPasswordSuccess("Password changed successfully! Signing you out so you can sign in with your new password...");
       setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
       setTimeout(async () => {
         await logout();

@@ -405,8 +405,8 @@ export default function PatientsPage() {
 
         {hasError && (
           <ErrorState
-            title="Clinical API Connection Failed"
-            message="We could not establish connection to the backend patient microservice database. Please verify your connection status."
+            title="Could Not Load Patients"
+            message="We could not load patient records right now. Please check your internet connection and try again."
             onRetry={() => fetchPatients(search)}
           />
         )}
@@ -414,7 +414,7 @@ export default function PatientsPage() {
         {!isLoading && !hasError && patients.length === 0 && !search && (
           <EmptyState
             title="No Patients Registered"
-            message="No records found in this clinic workspace. Register your first patient to start logging clinical files."
+            message="No patient records yet. Add your first patient to get started."
             icon={<Users className="w-8 h-8 text-primary" />}
             action={
               <button

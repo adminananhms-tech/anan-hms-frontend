@@ -619,7 +619,7 @@ describe("AppointmentsPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/Registry Lookup Failed/i)).toBeInTheDocument();
+      expect(screen.getByText("Could Not Load Appointments")).toBeInTheDocument();
     });
   });
 
@@ -668,7 +668,7 @@ describe("AppointmentsPage", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/No patients found in database yet\./i)).toBeInTheDocument();
+      expect(screen.getByText(/No patients added yet\./i)).toBeInTheDocument();
     });
 
     const registerPatientNowBtn = screen.getByRole("button", { name: /Register Patient Now/i });

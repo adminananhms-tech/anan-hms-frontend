@@ -419,7 +419,7 @@ export default function HospitalManagementSoftwarePage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0" />
                     <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
-                    <span className="text-[11px] sm:text-xs font-mono font-semibold text-slate-500 ml-1 sm:ml-2 truncate">anan.hospital.telemetry</span>
+                    <span className="text-[11px] sm:text-xs font-mono font-semibold text-slate-500 ml-1 sm:ml-2 truncate">anan.hospital.live</span>
                   </div>
                   <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -531,7 +531,7 @@ export default function HospitalManagementSoftwarePage() {
               </p>
               <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2 text-sm font-bold text-sky-700">
                 <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
-                <span>Anan Solution: Single Unified Database</span>
+                <span>Anan Solution: One Connected System</span>
               </div>
             </div>
           </div>
@@ -636,7 +636,7 @@ export default function HospitalManagementSoftwarePage() {
                   <span className="text-xs sm:text-sm font-extrabold text-sky-600 uppercase tracking-wider">Inpatient Care</span>
                   <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Real-time Ward &amp; ICU Bed Matrix</h3>
                   <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
-                    Visual telemetry for every bed in General Wards, Semi-Private, Deluxe Rooms, and ICUs. Track admissions,
+                    Live view of every bed in General Wards, Semi-Private, Deluxe Rooms, and ICUs. Track admissions,
                     nursing charts, doctor rounds, medication administration, and calculate automatic room tariff accruals.
                   </p>
                   <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-700 font-medium">
@@ -702,7 +702,7 @@ export default function HospitalManagementSoftwarePage() {
                     </li>
                     <li className="flex items-center gap-2.5">
                       <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
-                      <span>Post-op recovery room transfer and telemetry handoff</span>
+                      <span>Post-op recovery room transfer and status handoff</span>
                     </li>
                   </ul>
                 </div>
@@ -1033,7 +1033,7 @@ export default function HospitalManagementSoftwarePage() {
 
                 <ul className="mt-6 space-y-3 text-sm sm:text-base text-slate-700 font-medium">
                   <li className="flex items-center gap-2 font-semibold">✓ Everything in Clinic Starter</li>
-                  <li className="flex items-center gap-2">✓ Complete Ward &amp; ICU Bed Telemetry</li>
+                  <li className="flex items-center gap-2">✓ Live Ward &amp; ICU Bed Status</li>
                   <li className="flex items-center gap-2">✓ Modular OT Suite &amp; PAC Checklist</li>
                   <li className="flex items-center gap-2">✓ LIS Lab Analyzer Integration</li>
                   <li className="flex items-center gap-2">✓ In-house Pharmacy POS &amp; FEFO</li>

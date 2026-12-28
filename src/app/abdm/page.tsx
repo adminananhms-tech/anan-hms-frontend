@@ -200,7 +200,7 @@ export default function AbdmGatewayPage() {
       loadData();
     } catch (err: unknown) {
       const apiErr = err as { response?: { data?: { message?: string } } };
-      setError(apiErr?.response?.data?.message || "OTP verification failed. Check credentials.");
+      setError(apiErr?.response?.data?.message || "OTP verification failed. Please check the code and try again.");
     } finally {
       setEnrolling(false);
     }

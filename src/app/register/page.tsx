@@ -37,7 +37,7 @@ export default function RegisterPage() {
           </h1>
           <p className="text-sm text-text-secondary leading-relaxed">
             Public user registration is disabled for security and regulatory compliance.
-            Clinical instances and staff user accounts are provisioned exclusively by authorized
+            Clinic accounts and staff logins are created only by authorized
             Platform Super Administrators and Clinic Heads.
           </p>
         </div>
@@ -45,12 +45,12 @@ export default function RegisterPage() {
         <div className="p-4 bg-surface border border-border rounded-xl text-left space-y-2 text-xs text-text-secondary">
           <div className="flex items-center space-x-2 font-semibold text-text-primary">
             <Building2 className="w-4 h-4 text-primary" />
-            <span>How to access your workspace:</span>
+            <span>How to access your clinic account:</span>
           </div>
           <ul className="list-disc list-inside space-y-1 pl-1">
             <li>If you are a practitioner or staff member, contact your Clinic Head.</li>
-            <li>If you are requesting a new clinic instance, contact your organization&apos;s Super Admin.</li>
-            <li>If you already have credentials, please sign in below.</li>
+            <li>If you need a new clinic account, contact your organization&apos;s Super Admin.</li>
+            <li>If you already have an account, please sign in below.</li>
           </ul>
         </div>
 

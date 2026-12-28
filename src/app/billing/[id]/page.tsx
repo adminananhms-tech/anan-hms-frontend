@@ -205,8 +205,8 @@ export default function InvoiceDetailsPage() {
         setGatewayStep('SUCCESS');
         await new Promise((resolve) => setTimeout(resolve, 1000));
         setShowGateway(false);
-        setSuccessMsg('Online transaction verified successfully via gateway webhook!');
-        toast.success('Payment Verified', 'Online transaction authorized and verified via secure webhook.');
+        setSuccessMsg('Online payment received and verified!');
+        toast.success('Payment Verified', 'Online payment confirmed securely.');
         fetchInvoice();
       } else {
         setGatewayStep('FAILED');
@@ -712,7 +712,7 @@ export default function InvoiceDetailsPage() {
                       <span>Online Payment Gateway</span>
                     </div>
                     <p className="text-xs text-text-muted">
-                      Generate a UPI, NetBanking or Credit Card checkout session with webhook validation.
+                      Let patients pay securely via UPI, NetBanking, or Card.
                     </p>
                     <button
                       onClick={handleInitiateOnline}
@@ -863,7 +863,7 @@ export default function InvoiceDetailsPage() {
                 {gatewayStep === 'SELECT' && (
                   <div className="space-y-4 pt-2">
                     <p className="text-xs text-text-muted">
-                      Select mock gateway transaction result to trigger server-side HMAC webhook callback.
+                      Choose a test payment result below to simulate checkout.
                     </p>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -889,7 +889,7 @@ export default function InvoiceDetailsPage() {
                   <div className="space-y-3 py-6 flex flex-col items-center">
                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
                     <p className="font-bold text-text-primary">Processing payment session...</p>
-                    <p className="text-xs text-text-muted">Dispatching signature-verified webhook payload...</p>
+                    <p className="text-xs text-text-muted">Confirming payment securely...</p>
                   </div>
                 )}
 

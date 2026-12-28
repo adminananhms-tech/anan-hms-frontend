@@ -98,7 +98,7 @@ const MENU_ACCESS_SCHEMA: MenuModuleGroup[] = [
       {
         id: "staff_management",
         name: "Staff & User Directory",
-        description: "Employee onboarding, provider credentials, and system user accounts",
+        description: "Staff onboarding, login details, and user accounts",
         actions: {
           edit: Permission.STAFF_UPDATE,
           add: Permission.STAFF_INVITE,
@@ -122,7 +122,7 @@ const MENU_ACCESS_SCHEMA: MenuModuleGroup[] = [
       {
         id: "audit_compliance",
         name: "Audit Trail & Compliance Logs",
-        description: "Immutable activity tracking, data modification history, and security events",
+        description: "Permanent activity history, change tracking, and security events",
         actions: {
           edit: Permission.SECURITY_MANAGE,
           add: Permission.SECURITY_MANAGE,

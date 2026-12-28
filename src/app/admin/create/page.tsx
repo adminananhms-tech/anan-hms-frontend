@@ -213,7 +213,7 @@ export default function SuperAdminCreationPage() {
       setExistAdminPassword("");
     } catch (err: unknown) {
       const msg =
-        err instanceof Error ? err.message : "Failed to provision clinic administrator.";
+        err instanceof Error ? err.message : "Failed to create Clinic Admin account.";
       setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
@@ -246,7 +246,7 @@ export default function SuperAdminCreationPage() {
               <span>Clinic & Admin Creation Center</span>
             </h1>
             <p className="text-xs md:text-sm text-text-secondary mt-1">
-              Authoritative provisioning engine. Only Super Administrators can create Clinic Administrators.
+              Only Super Admins can create new clinics and Clinic Admin accounts.
             </p>
           </div>
 
@@ -266,8 +266,8 @@ export default function SuperAdminCreationPage() {
               Strict Role Hierarchy Governance
             </p>
             <p className="leading-relaxed">
-              <strong className="text-primary font-semibold">Super Administrator</strong> is the sole role authorized to create Clinic Administrators and deploy new clinics. 
-              Once provisioned, the <strong className="text-text-primary font-semibold">Clinic Administrator</strong> has sovereign rights within their workspace to create everything else:
+              <strong className="text-primary font-semibold">Super Admin</strong> is the only role allowed to create Clinic Admins and add new clinics. 
+              Once added, the <strong className="text-text-primary font-semibold">Clinic Admin</strong> can manage everything inside their clinic:
               Doctors, Receptionists, Lab Staff, and Patients. Clinic Admins cannot create or invite other Clinic Admins.
             </p>
           </div>
@@ -288,7 +288,7 @@ export default function SuperAdminCreationPage() {
           <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-text-primary space-y-3 animate-scale-in">
             <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
               <CheckCircle2 className="w-5 h-5" />
-              <span>Clinic Administrator Successfully Provisioned!</span>
+              <span>Clinic Admin Account Created!</span>
             </div>
             <p className="text-xs text-text-secondary">
               The new administrator account has been bound to <strong>{successData.clinicName}</strong> with full operational privileges.
@@ -324,7 +324,7 @@ export default function SuperAdminCreationPage() {
                 className="btn btn-secondary text-xs flex items-center gap-1.5"
               >
                 <Copy className="w-3.5 h-3.5" />
-                <span>{copiedKey ? "Copied to Clipboard!" : "Copy Credentials"}</span>
+                <span>{copiedKey ? "Copied to Clipboard!" : "Copy Login Details"}</span>
               </button>
               <button
                 type="button"
@@ -352,7 +352,7 @@ export default function SuperAdminCreationPage() {
             }`}
           >
             <Building2 className="w-4 h-4" />
-            <span>Option 1: Deploy New Clinic & Clinic Admin</span>
+            <span>Option 1: Add New Clinic & Clinic Admin</span>
           </button>
           <button
             type="button"
@@ -383,7 +383,7 @@ export default function SuperAdminCreationPage() {
                 <span>Clinic Facility Information</span>
               </h2>
               <p className="text-xs text-text-secondary mt-0.5">
-                Establish the physical or digital clinic workspace and operational parameters.
+                Enter your clinic&apos;s name, contact details, and location.
               </p>
             </div>
 
@@ -558,7 +558,7 @@ export default function SuperAdminCreationPage() {
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border">
               <span className="text-[11px] text-text-muted">
-                🛡️ Super Admin Authorization: Generates tenant schema & binds Clinic Administrator.
+                🛡️ Super Admin only: Creates the clinic and links its Clinic Admin.
               </span>
               <button
                 type="submit"
@@ -568,12 +568,12 @@ export default function SuperAdminCreationPage() {
                 {isSubmitting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Deploying Clinic & Admin...</span>
+                    <span>Creating Clinic & Admin...</span>
                   </>
                 ) : (
                   <>
                     <PlusCircle className="w-4 h-4" />
-                    <span>Deploy Clinic & Clinic Administrator</span>
+                    <span>Create Clinic & Clinic Admin</span>
                   </>
                 )}
               </button>
@@ -593,13 +593,13 @@ export default function SuperAdminCreationPage() {
                 <span>Assign Administrator to Existing Clinic</span>
               </h2>
               <p className="text-xs text-text-secondary mt-0.5">
-                Assign an additional Clinic Administrator to a clinic workspace.
+                Add another Clinic Admin to an existing clinic.
               </p>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-text-secondary uppercase">
-                Select Target Clinic Workspace *
+                Select Clinic *
               </label>
               <select
                 required
@@ -703,12 +703,12 @@ export default function SuperAdminCreationPage() {
                 {isSubmitting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Provisioning Admin...</span>
+                    <span>Adding Admin...</span>
                   </>
                 ) : (
                   <>
                     <UserCheck className="w-4 h-4" />
-                    <span>Provision Clinic Administrator</span>
+                    <span>Add Clinic Admin</span>
                   </>
                 )}
               </button>

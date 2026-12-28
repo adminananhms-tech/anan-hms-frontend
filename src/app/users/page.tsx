@@ -361,14 +361,14 @@ export default function UserManagementPage() {
 
       const res = await api.post("users", payload);
       if (res.data) {
-        setSuccessMsg(`User "${createFirstName} ${createLastName}" provisioned successfully.`);
+        setSuccessMsg(`Account for "${createFirstName} ${createLastName}" created successfully.`);
         setShowCreateModal(false);
         resetCreateForm();
         fetchUsers();
       }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setErrorMsg(msg || "Failed to provision user.");
+      setErrorMsg(msg || "Could not create user account.");
     } finally {
       setIsSubmitting(false);
     }
@@ -562,7 +562,7 @@ export default function UserManagementPage() {
                   Users &amp; Staff Management
                 </h1>
                 <p className="text-text-secondary text-sm">
-                  Provision clinic practitioners, clinic heads, and team members with classification tags and RBAC access.
+                  Add and manage doctors, clinic heads, and staff members with roles and tags.
                 </p>
               </div>
             </div>
@@ -755,7 +755,7 @@ export default function UserManagementPage() {
         ) : hasError ? (
           <ErrorState
             title="Failed to Load Users"
-            message="An error occurred while communicating with the User Management API."
+            message="Could not load users right now. Please try again."
             onRetry={fetchUsers}
           />
         ) : users.length === 0 ? (
@@ -764,7 +764,7 @@ export default function UserManagementPage() {
             message={
               search || roleFilter !== "ALL" || tagFilter !== "ALL" || statusFilter !== "ALL"
                 ? "No users match your applied search and filtering criteria."
-                : "No users provisioned in this clinic workspace yet."
+                : "No users added to this clinic yet."
             }
             action={
               <button
@@ -1127,7 +1127,7 @@ export default function UserManagementPage() {
                   <div>
                     <h2 className="text-lg font-bold text-text-primary">Create New User</h2>
                     <p className="text-xs text-text-secondary">
-                      Provision a new staff member or practitioner with role and classification tags.
+                      Add a new doctor or staff member with a role and tags.
                     </p>
                   </div>
                 </div>
@@ -1144,7 +1144,7 @@ export default function UserManagementPage() {
                 {isSuperAdmin && (
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
-                      Target Clinic / Tenant
+                      Clinic
                     </label>
                     <select
                       value={createClinicId}
@@ -1416,7 +1416,7 @@ export default function UserManagementPage() {
                     })}
                   </div>
                   <p className="text-[11px] text-text-secondary">
-                    Tags are classifications for scheduling, triage, and departments. Permissions are governed by RBAC.
+                    Tags help organize staff by department and scheduling. Access rights are controlled by each person&apos;s role.
                   </p>
                 </div>
 
@@ -1493,7 +1493,7 @@ export default function UserManagementPage() {
                 <div className="flex items-center justify-between p-3 rounded-xl bg-surface border border-border">
                   <div>
                     <div className="text-xs font-semibold text-text-primary">Activate Account Immediately</div>
-                    <div className="text-[11px] text-text-secondary">User can immediately log in with provisioned credentials.</div>
+                    <div className="text-[11px] text-text-secondary">User can sign in right away with their email and password.</div>
                   </div>
                   <input
                     type="checkbox"
@@ -1520,7 +1520,7 @@ export default function UserManagementPage() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Provisioning...</span>
+                        <span>Creating...</span>
                       </>
                     ) : (
                       <span>Create Account</span>

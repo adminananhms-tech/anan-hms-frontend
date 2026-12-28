@@ -20,8 +20,7 @@ export default function NotFound() {
             Page Not Found
           </h2>
           <p className="text-text-secondary text-sm leading-relaxed">
-            The clinical module or dashboard panel you are trying to access does
-            not exist or has not been provisioned in Phase 1.
+            The page you are looking for does not exist or is not available yet.
           </p>
         </div>
 
