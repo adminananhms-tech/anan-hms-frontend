@@ -18,7 +18,7 @@ import {
   PieChart,
   FileSpreadsheet,
 } from "lucide-react";
-import { api } from "@/services/api-client";
+import { api, BASE_URL } from "@/services/api-client";
 import {
   ComprehensiveClinicReport,
   AnalyticsPeriod,
@@ -54,8 +54,11 @@ export default function ReportsPage() {
   const handleDownloadCsv = async (reportType: "FINANCIALS" | "PATIENTS" | "APPOINTMENTS" | "DOCTORS" | "LEAKAGE") => {
     setIsExporting(true);
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
-      const url = `http://localhost:4000/api/reports/export/csv?reportType=${reportType}&period=${period}`;
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("access_token") || sessionStorage.getItem("access_token")
+          : "";
+      const url = `${BASE_URL}/reports/export/csv?reportType=${reportType}&period=${period}`;
       
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },

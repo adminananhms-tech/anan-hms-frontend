@@ -709,7 +709,7 @@ export default function LaboratoryHubPage() {
                     onChange={(e) => setReportFileName(e.target.value)}
                     className="w-full bg-background border border-border focus:border-primary px-3 py-2 rounded-lg outline-none text-text-primary font-mono"
                   />
-                  <span className="text-xxs text-text-secondary block">Report PDF download link is auto-simulated from filename.</span>
+                  <span className="text-xxs text-text-secondary block">Enter a hosted PDF link or filename for reference (direct cloud upload coming soon).</span>
                 </div>
 
                 <div className="space-y-1">

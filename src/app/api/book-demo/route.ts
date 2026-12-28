@@ -12,9 +12,8 @@
  * to the sales & solutions team while delivering an automated confirmation to the lead.
  *
  * Important:
- * - Relies on AWS SES SMTP credentials configured via environment variables.
- * - Always falls back to the user-provided SES IAM credentials if environment variables
- *   are missing, ensuring seamless out-of-the-box reliability.
+ * - Relies strictly on AWS SES SMTP credentials configured via environment variables.
+ * - Never embeds IAM credentials in source code.
  * - In AWS SES Sandbox environments, outbound emails to unverified recipients may trigger
  *   verification restrictions. The customer confirmation email is handled gracefully
  *   so delivery failures to unverified customer addresses never fail the overall booking.
@@ -27,24 +26,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
-// AWS SES SMTP configuration (ap-south-1)
-// Fallback credentials referenced from private-offline-vault ensuring seamless execution across Vercel serverless
+// WARNING: Never commit AWS SES IAM credentials in source code. Configure SMTP_USER and SMTP_PASSWORD in deployment environment variables.
 const DEFAULT_SES_HOST = "email-smtp.ap-south-1.amazonaws.com";
 const DEFAULT_SES_PORT = 465;
-const DEFAULT_SES_USER = "AKIAQACNK6WHDOR5Z6AR";
-const DEFAULT_SES_PASS = "BHKlqIhX/OmmEHG6KtqsHDez0H7PO1ygrEatHqvg1jbn";
 
-const SMTP_CONFIG = {
-  host: process.env.SMTP_HOST || DEFAULT_SES_HOST,
-  port: Number(process.env.SMTP_PORT) || DEFAULT_SES_PORT,
-  secure: process.env.SMTP_SECURE !== "false", // SSL on 465
-  auth: {
-    user: process.env.SMTP_USER || DEFAULT_SES_USER,
-    pass: process.env.SMTP_PASSWORD || DEFAULT_SES_PASS,
-  },
-};
+const SMTP_HOST = process.env.SMTP_HOST || DEFAULT_SES_HOST;
+const SMTP_PORT = Number(process.env.SMTP_PORT) || DEFAULT_SES_PORT;
+const SMTP_SECURE = process.env.SMTP_SECURE !== "false"; // SSL on 465
+const SMTP_USER = process.env.SMTP_USER || "";
+const SMTP_PASSWORD = process.env.SMTP_PASSWORD || "";
 
-const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || "raunakagrahari15@gmail.com";
+const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || "admin.anan.hms@gmail.com";
 const FROM_NAME = process.env.SMTP_FROM_NAME || "Anan HMS";
 const ADMIN_EMAIL = process.env.ADMIN_NOTIFICATION_EMAIL || "admin.anan.hms@gmail.com";
 
@@ -81,8 +73,17 @@ export interface DemoBookingRequest {
  * Connection timeouts are enforced to prevent serverless function hangs.
  */
 function createTransporter() {
+  if (!SMTP_USER || !SMTP_PASSWORD) {
+    return null;
+  }
   return nodemailer.createTransport({
-    ...SMTP_CONFIG,
+    host: SMTP_HOST,
+    port: SMTP_PORT,
+    secure: SMTP_SECURE,
+    auth: {
+      user: SMTP_USER,
+      pass: SMTP_PASSWORD,
+    },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 15000,
@@ -162,6 +163,14 @@ export async function POST(req: NextRequest) {
     const safeNotes = body.notes?.trim() ? escapeHtml(body.notes.trim()) : "";
 
     const transporter = createTransporter();
+    if (!transporter) {
+      // WHY: Fail fast when SMTP secrets are absent instead of sending with hardcoded credentials.
+      console.error("[Book Demo] SMTP_USER / SMTP_PASSWORD environment variables are not configured.");
+      return NextResponse.json(
+        { error: "Demo booking email service is temporarily unavailable. Please try again later." },
+        { status: 503 }
+      );
+    }
 
     // 2. Format Admin Notification HTML Email
     const adminEmailHtml = `
@@ -193,7 +202,7 @@ export async function POST(req: NextRequest) {
           <div class="header">
             <span class="badge">🔥 New Priority Demo Request</span>
             <h1 class="title">${hospital}</h1>
-            <p class="subtitle">Requested by ${body.fullName} (${city})</p>
+            <p class="subtitle">Requested by ${safeName} (${city})</p>
           </div>
           <div class="content">
             <div class="highlight-box">

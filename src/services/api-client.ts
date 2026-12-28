@@ -65,7 +65,7 @@ export class ApiError extends Error {
   }
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
 // WHY: Mutex flag preventing concurrent 401/403 responses from triggering redundant storage wipes and window redirect loops.
 let isRedirectingToLogin = false;
@@ -132,7 +132,8 @@ export async function apiClient<T = any>(
   endpoint: string,
   options: ApiRequestOptions = {},
 ): Promise<ApiResponse<T>> {
-  const { timeout = 10000, params, headers, ...restOptions } = options;
+  // WHY: 30s default prevents false "Request timed out" failures when serverless API + DB wake from idle.
+  const { timeout = 30000, params, headers, ...restOptions } = options;
 
   // Build URL with query params
   let url = `${BASE_URL}/${endpoint.replace(/^\//, "")}`;

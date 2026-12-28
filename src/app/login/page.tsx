@@ -20,6 +20,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { BASE_URL } from "@/services/api-client";
 import {
   AlertCircle,
   Loader2,
@@ -55,6 +56,13 @@ export default function LoginPage() {
       router.replace("/dashboard");
     }
   }, [authLoading, isAuthenticated, router]);
+
+  // WHY: Silently wake the serverless API and database while the user types so Sign In does not cold-start timeout.
+  useEffect(() => {
+    if (typeof fetch === "function") {
+      fetch(`${BASE_URL}/health`, { method: "GET", cache: "no-store" }).catch(() => {});
+    }
+  }, []);
 
   // Load remembered credentials and notice on mount
   useEffect(() => {

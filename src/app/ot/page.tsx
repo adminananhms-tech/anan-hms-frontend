@@ -12,9 +12,9 @@
  * This console provides real-time surgical progression tracking and digital sign-off of the WHO 3-stage safety checklist.
  *
  * Important:
- * - Scoped strictly to the authenticated clinic workspace.
+ * - Scoped strictly to the authenticated clinic.
  * - Enforces WHO 3-stage checklist milestones (Sign-in, Time-out, Sign-out) for surgical safety compliance.
- * - Provides realistic fallback records during transient network drops to prevent surgical desk lockouts.
+ * - Never substitutes fake surgery or room records during API outages.
  *
  * Related features:
  * Inpatient (IPD) Admissions, Nursing MAR, Billing & POS, Surgeon Productivity.
@@ -60,6 +60,8 @@ export default function OperationTheatrePage() {
   const [bookings, setBookings] = useState<OtBookingDetails[]>([]);
   const [rooms, setRooms] = useState<OtRoomDetails[]>([]);
   const [summary, setSummary] = useState<OtSummaryDetails | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -117,146 +119,46 @@ export default function OperationTheatrePage() {
   const fetchOtData = useCallback(async () => {
     try {
       setRefreshing(true);
+      setLoadError(null);
       const [bookingsRes, roomsRes, summaryRes] = await Promise.allSettled([
         api.get<OtBookingDetails[]>("/ot/bookings", { skipCache: true }),
         api.get<OtRoomDetails[]>("/ot/rooms", { skipCache: true }),
         api.get<OtSummaryDetails>("/ot/summary", { skipCache: true }),
       ]);
 
+      let failed = false;
+
       if (bookingsRes.status === "fulfilled" && Array.isArray(bookingsRes.value.data)) {
         setBookings(bookingsRes.value.data);
       } else {
-        // Fallback realistic demo dataset
-        setBookings([
-          {
-            id: "ot-mock-1",
-            clinicId: "demo-clinic",
-            bookingNumber: "OT-992144-102",
-            otRoomId: "room-1",
-            patientId: "pat-1",
-            admissionId: "adm-1",
-            leadSurgeonId: "doc-1",
-            procedureName: "Laparoscopic Cholecystectomy",
-            surgeryType: "ELECTIVE",
-            scheduledDate: new Date().toISOString(),
-            startTime: "09:00",
-            endTime: "11:00",
-            status: "IN_SURGERY",
-            anaesthesiaType: "GENERAL",
-            preOpNotes: "NPO for 8 hours. Pre-op blood typing cross-matched 2 units PRBC.",
-            createdAt: new Date().toISOString(),
-            otRoom: { id: "room-1", name: "Major OT 1 (Laparoscopy)", roomType: "MAJOR", hasVentilator: true },
-            patient: { id: "pat-1", firstName: "Anita", lastName: "Deshmukh", patientCode: "P-10045", phone: "+91 98765 11223" },
-            leadSurgeon: { id: "doc-1", firstName: "Dr. Arvind", lastName: "Mehta" },
-            anaesthetist: { id: "doc-2", firstName: "Dr. Priya", lastName: "Nair" },
-            checklist: {
-              id: "chk-1",
-              bookingId: "ot-mock-1",
-              signInCompleted: true,
-              timeOutCompleted: true,
-              signOutCompleted: false,
-              notes: "Antibiotic Cefuroxime 1.5g IV given at 08:35.",
-            },
-          },
-          {
-            id: "ot-mock-2",
-            clinicId: "demo-clinic",
-            bookingNumber: "OT-881234-512",
-            otRoomId: "room-2",
-            patientId: "pat-2",
-            leadSurgeonId: "doc-3",
-            procedureName: "Emergency Burr Hole Evacuation",
-            surgeryType: "EMERGENCY",
-            scheduledDate: new Date().toISOString(),
-            startTime: "11:30",
-            endTime: "13:30",
-            status: "SCHEDULED",
-            anaesthesiaType: "GENERAL",
-            preOpNotes: "Acute subdural hematoma post-RTA. GCS 9. Informed consent taken from next-of-kin.",
-            createdAt: new Date().toISOString(),
-            otRoom: { id: "room-2", name: "Major OT 2 (Neuro & Cardiac)", roomType: "CARDIAC", hasVentilator: true, hasCArm: true },
-            patient: { id: "pat-2", firstName: "Rohan", lastName: "Verma", patientCode: "P-10088", phone: "+91 98112 99887" },
-            leadSurgeon: { id: "doc-3", firstName: "Dr. Vikram", lastName: "Seth" },
-            anaesthetist: { id: "doc-2", firstName: "Dr. Priya", lastName: "Nair" },
-            checklist: {
-              id: "chk-2",
-              bookingId: "ot-mock-2",
-              signInCompleted: false,
-              timeOutCompleted: false,
-              signOutCompleted: false,
-            },
-          },
-        ]);
+        // WARNING: Never show fake surgeries during an API outage.
+        setBookings([]);
+        failed = true;
       }
 
       if (roomsRes.status === "fulfilled" && Array.isArray(roomsRes.value.data)) {
         setRooms(roomsRes.value.data);
       } else {
-        setRooms([
-          {
-            id: "room-1",
-            clinicId: "demo-clinic",
-            name: "Major OT 1 (Laparoscopy)",
-            roomType: "MAJOR",
-            hasVentilator: true,
-            hasCArm: true,
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { bookings: 5 },
-          },
-          {
-            id: "room-2",
-            clinicId: "demo-clinic",
-            name: "Major OT 2 (Neuro & Cardiac)",
-            roomType: "CARDIAC",
-            hasVentilator: true,
-            hasCArm: true,
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { bookings: 3 },
-          },
-          {
-            id: "room-3",
-            clinicId: "demo-clinic",
-            name: "Orthopaedic Suite & C-Arm",
-            roomType: "ORTHO",
-            hasVentilator: true,
-            hasCArm: true,
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { bookings: 2 },
-          },
-          {
-            id: "room-4",
-            clinicId: "demo-clinic",
-            name: "Minor Procedure Room",
-            roomType: "MINOR",
-            hasVentilator: false,
-            hasCArm: false,
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { bookings: 8 },
-          },
-        ]);
+        setRooms([]);
+        failed = true;
       }
 
       if (summaryRes.status === "fulfilled" && summaryRes.value.data) {
         setSummary(summaryRes.value.data);
       } else {
-        setSummary({
-          totalRooms: 4,
-          activeRooms: 4,
-          inSurgeryNow: 1,
-          scheduledCount: 3,
-          inRecoveryCount: 1,
-          completedCount: 6,
-          emergencyCases: 1,
-          electiveCases: 9,
-          totalBookings: 11,
-        });
+        setSummary(null);
+        failed = true;
+      }
+
+      if (failed) {
+        setLoadError("Could not load live OT schedule. Please check your connection and retry.");
       }
     } catch (err) {
       console.error("Failed to fetch OT data:", err);
+      setBookings([]);
+      setRooms([]);
+      setSummary(null);
+      setLoadError("Could not load live OT schedule. Please check your connection and retry.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -275,53 +177,14 @@ export default function OperationTheatrePage() {
    */
   const handleCreateBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     try {
       await api.post("/ot/bookings", bookingForm);
       setShowBookingModal(false);
       fetchOtData();
-    } catch {
-      const optimisticBooking: OtBookingDetails = {
-        id: `ot-${Date.now()}`,
-        clinicId: "demo-clinic",
-        bookingNumber: `OT-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`,
-        otRoomId: bookingForm.otRoomId,
-        patientId: bookingForm.patientId || "pat-temp",
-        leadSurgeonId: bookingForm.leadSurgeonId || "doc-temp",
-        procedureName: bookingForm.procedureName,
-        surgeryType: bookingForm.surgeryType as any,
-        scheduledDate: bookingForm.scheduledDate,
-        startTime: bookingForm.startTime,
-        endTime: bookingForm.endTime,
-        status: "SCHEDULED",
-        anaesthesiaType: bookingForm.anaesthesiaType,
-        preOpNotes: bookingForm.preOpNotes,
-        createdAt: new Date().toISOString(),
-        otRoom: rooms.find((r) => r.id === bookingForm.otRoomId) || {
-          id: "r-temp",
-          name: "Selected OT",
-          roomType: "MAJOR",
-        },
-        patient: {
-          id: "pat-temp",
-          firstName: "Surgical",
-          lastName: "Patient",
-          patientCode: "P-RECENT",
-        },
-        leadSurgeon: {
-          id: "doc-temp",
-          firstName: "Dr. Operating",
-          lastName: "Surgeon",
-        },
-        checklist: {
-          id: `chk-${Date.now()}`,
-          bookingId: `ot-${Date.now()}`,
-          signInCompleted: false,
-          timeOutCompleted: false,
-          signOutCompleted: false,
-        },
-      };
-      setBookings((prev) => [optimisticBooking, ...prev]);
-      setShowBookingModal(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not schedule surgery. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -333,24 +196,14 @@ export default function OperationTheatrePage() {
    */
   const handleCreateRoom = async (e: React.FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     try {
       await api.post("/ot/rooms", roomForm);
       setShowRoomModal(false);
       fetchOtData();
-    } catch {
-      const optimisticRoom: OtRoomDetails = {
-        id: `room-${Date.now()}`,
-        clinicId: "demo-clinic",
-        name: roomForm.name,
-        roomType: roomForm.roomType as any,
-        hasVentilator: roomForm.hasVentilator,
-        hasCArm: roomForm.hasCArm,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        _count: { bookings: 0 },
-      };
-      setRooms((prev) => [...prev, optimisticRoom]);
-      setShowRoomModal(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not add OT room. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -361,13 +214,13 @@ export default function OperationTheatrePage() {
    * Advances surgical progression: SCHEDULED -> IN_SURGERY -> RECOVERY -> COMPLETED.
    */
   const handleUpdateStatus = async (bookingId: string, newStatus: string) => {
+    setActionError(null);
     try {
       await api.patch(`/ot/bookings/${bookingId}`, { status: newStatus });
       fetchOtData();
-    } catch {
-      setBookings((prev) =>
-        prev.map((b) => (b.id === bookingId ? { ...b, status: newStatus as any } : b)),
-      );
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not update surgery status. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -380,6 +233,7 @@ export default function OperationTheatrePage() {
   const handleUpdateChecklist = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedBookingForChecklist) return;
+    setActionError(null);
 
     try {
       await api.patch(`/ot/bookings/${selectedBookingForChecklist.id}/checklist`, {
@@ -390,22 +244,9 @@ export default function OperationTheatrePage() {
       });
       setSelectedBookingForChecklist(null);
       fetchOtData();
-    } catch {
-      setBookings((prev) =>
-        prev.map((b) =>
-          b.id === selectedBookingForChecklist.id
-            ? {
-                ...b,
-                checklist: {
-                  ...checklistForm,
-                  verifiedBy: user?.email || "Nurse On Duty",
-                  verifiedAt: new Date().toISOString(),
-                },
-              }
-            : b,
-        ),
-      );
-      setSelectedBookingForChecklist(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not save safety checklist. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -491,6 +332,34 @@ export default function OperationTheatrePage() {
           </button>
         </div>
       </div>
+
+      {/* Error Banner */}
+      {(loadError || actionError) && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-sm flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{loadError || actionError}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {loadError && (
+              <button
+                onClick={() => fetchOtData()}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700"
+              >
+                Retry
+              </button>
+            )}
+            {actionError && (
+              <button
+                onClick={() => setActionError(null)}
+                className="text-xs font-semibold underline"
+              >
+                Dismiss
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* KPI Cards */}
       {summary && (

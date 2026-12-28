@@ -12,9 +12,9 @@
  * communicate with TPAs, and calculate the co-pay split before a patient is wheeled out at discharge.
  *
  * Important:
- * - Scoped strictly to the active clinic workspace via JWT token.
+ * - Scoped strictly to the active clinic via JWT token.
  * - Enforces split-billing balance: Approved Amount + Patient Co-Pay + Deductions must equal Final Claim Amount.
- * - Provides mock fallback data during transient backend disconnections to prevent hospital front-desk lockouts.
+ * - Never substitutes fake insurance claims during API outages.
  *
  * Related features:
  * Inpatient (IPD) Admissions, Billing & Invoicing, Revenue Leakage Hub, Patient Discharge.
@@ -60,6 +60,8 @@ export default function TpaDeskPage() {
   const [claims, setClaims] = useState<InsuranceClaimDetails[]>([]);
   const [providers, setProviders] = useState<InsuranceProviderDetails[]>([]);
   const [summary, setSummary] = useState<InsuranceSummaryDetails | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -120,188 +122,54 @@ export default function TpaDeskPage() {
    * Synchronizes cashless claims, empanelled insurance providers, and KPI aggregates from backend.
    *
    * Business rule:
-   * Replaces UI state with live clinic data or fallback demo records if server is unreachable.
+   * Never substitute mock claims or insurers when the API is unreachable.
    *
    * Side effects / Dependencies:
-   * Updates `claims`, `providers`, and `summary` state.
+   * Updates `claims`, `providers`, `summary`, and `loadError` state.
    */
   const fetchTpaData = useCallback(async () => {
     try {
       setRefreshing(true);
+      setLoadError(null);
       const [claimsRes, providersRes, summaryRes] = await Promise.allSettled([
         api.get<InsuranceClaimDetails[]>("/insurance/claims", { skipCache: true }),
         api.get<InsuranceProviderDetails[]>("/insurance/providers", { skipCache: true }),
         api.get<InsuranceSummaryDetails>("/insurance/claims/summary", { skipCache: true }),
       ]);
 
+      let failed = false;
+
       if (claimsRes.status === "fulfilled" && Array.isArray(claimsRes.value.data)) {
         setClaims(claimsRes.value.data);
       } else {
-        // Fallback realistic mock data for immediate interactive feedback
-        setClaims([
-          {
-            id: "clm-mock-1",
-            clinicId: "demo-clinic",
-            claimNumber: "CLM-883921-104",
-            admissionId: "adm-1",
-            patientId: "pat-1",
-            providerId: "prov-1",
-            policyNumber: "POL-STAR-2024-9981",
-            tpaCardId: "TPA-90214",
-            corporateName: "Tata Consultancy Services",
-            preAuthAmountReq: 65000,
-            preAuthAmountAppr: 50000,
-            finalClaimAmount: 0,
-            approvedAmount: 0,
-            coPayAmount: 0,
-            deductionAmount: 0,
-            status: "PRE_AUTH_APPROVED",
-            documentsBundleUrl: "https://docs.hospital.org/claims/CLM-883921.pdf",
-            submittedAt: new Date(Date.now() - 86400000).toISOString(),
-            createdAt: new Date(Date.now() - 86400000).toISOString(),
-            patient: {
-              id: "pat-1",
-              firstName: "Rahul",
-              lastName: "Sharma",
-              patientCode: "P-10023",
-              phone: "+91 98765 43210",
-              gender: "MALE",
-            },
-            provider: {
-              id: "prov-1",
-              name: "Star Health & Allied Insurance",
-              code: "STAR",
-              tpaEmail: "preauth@starhealth.in",
-              tollFreeNumber: "1800-425-2255",
-            },
-            admission: {
-              id: "adm-1",
-              admissionNumber: "ADM-2024-0042",
-              status: "ADMITTED",
-              bed: {
-                bedNumber: "BED-ICU-03",
-                room: { roomNumber: "ICU-101", roomType: "ICU" },
-              },
-            },
-          },
-          {
-            id: "clm-mock-2",
-            clinicId: "demo-clinic",
-            claimNumber: "CLM-991204-512",
-            admissionId: "adm-2",
-            patientId: "pat-2",
-            providerId: "prov-2",
-            policyNumber: "HDFC-ERGO-77621",
-            corporateName: "Infosys Ltd",
-            preAuthAmountReq: 120000,
-            preAuthAmountAppr: 0,
-            finalClaimAmount: 0,
-            approvedAmount: 0,
-            coPayAmount: 0,
-            deductionAmount: 0,
-            status: "PRE_AUTH_PENDING",
-            submittedAt: new Date(Date.now() - 3600000).toISOString(),
-            createdAt: new Date(Date.now() - 3600000).toISOString(),
-            patient: {
-              id: "pat-2",
-              firstName: "Sunita",
-              lastName: "Patel",
-              patientCode: "P-10089",
-              phone: "+91 98112 34567",
-              gender: "FEMALE",
-            },
-            provider: {
-              id: "prov-2",
-              name: "HDFC ERGO General Insurance",
-              code: "HDFC",
-              tpaEmail: "healthclaims@hdfcergo.com",
-            },
-            admission: {
-              id: "adm-2",
-              admissionNumber: "ADM-2024-0045",
-              status: "ADMITTED",
-              bed: {
-                bedNumber: "BED-GW-12",
-                room: { roomNumber: "WARD-204", roomType: "GENERAL" },
-              },
-            },
-          },
-        ]);
+        // WARNING: Never show fake insurance claims during an API outage.
+        setClaims([]);
+        failed = true;
       }
 
       if (providersRes.status === "fulfilled" && Array.isArray(providersRes.value.data)) {
         setProviders(providersRes.value.data);
       } else {
-        setProviders([
-          {
-            id: "prov-1",
-            clinicId: "demo-clinic",
-            name: "Star Health & Allied Insurance",
-            code: "STAR",
-            tpaEmail: "preauth@starhealth.in",
-            tpaPortalUrl: "https://portal.starhealth.in",
-            tollFreeNumber: "1800-425-2255",
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { claims: 14 },
-          },
-          {
-            id: "prov-2",
-            clinicId: "demo-clinic",
-            name: "HDFC ERGO General Insurance",
-            code: "HDFC",
-            tpaEmail: "healthclaims@hdfcergo.com",
-            tpaPortalUrl: "https://www.hdfcergo.com/tpa-login",
-            tollFreeNumber: "1800-2666",
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { claims: 8 },
-          },
-          {
-            id: "prov-3",
-            clinicId: "demo-clinic",
-            name: "Medi Assist Insurance TPA Pvt Ltd",
-            code: "MEDI",
-            tpaEmail: "claims@mediassist.in",
-            tpaPortalUrl: "https://medibuddy.in/hospital",
-            tollFreeNumber: "1800-425-9449",
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { claims: 21 },
-          },
-          {
-            id: "prov-4",
-            clinicId: "demo-clinic",
-            name: "Ayushman Bharat PM-JAY",
-            code: "PMJAY",
-            tpaEmail: "pmjay-support@nha.gov.in",
-            tpaPortalUrl: "https://tms.pmjay.gov.in",
-            tollFreeNumber: "14555",
-            isActive: true,
-            createdAt: new Date().toISOString(),
-            _count: { claims: 35 },
-          },
-        ]);
+        setProviders([]);
+        failed = true;
       }
 
       if (summaryRes.status === "fulfilled" && summaryRes.value.data) {
         setSummary(summaryRes.value.data);
       } else {
-        setSummary({
-          totalClaims: 78,
-          preAuthPending: 4,
-          preAuthApproved: 22,
-          enhancementRequested: 3,
-          settledClaims: 48,
-          rejectedClaims: 1,
-          totalPreAuthRequested: 4250000,
-          totalApprovedValue: 3680000,
-          totalCoPayValue: 410000,
-          totalDeductions: 160000,
-        });
+        setSummary(null);
+        failed = true;
+      }
+
+      if (failed) {
+        setLoadError("Could not load insurance claims. Please check your connection and retry.");
       }
     } catch (err) {
       console.error("Failed to fetch TPA desk data:", err);
+      setClaims([]);
+      setProviders([]);
+      setSummary(null);
+      setLoadError("Could not load insurance claims. Please check your connection and retry.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -323,45 +191,14 @@ export default function TpaDeskPage() {
    */
   const handleCreateClaim = async (e: React.FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     try {
       await api.post("/insurance/claims", newClaimForm);
       setShowNewClaimModal(false);
       fetchTpaData();
-    } catch {
-      // Local optimistic append if backend is mock
-      const optimisticClaim: InsuranceClaimDetails = {
-        id: `clm-${Date.now()}`,
-        clinicId: "demo-clinic",
-        claimNumber: `CLM-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`,
-        admissionId: newClaimForm.admissionId || "adm-temp",
-        patientId: newClaimForm.patientId || "pat-temp",
-        providerId: newClaimForm.providerId,
-        policyNumber: newClaimForm.policyNumber,
-        tpaCardId: newClaimForm.tpaCardId,
-        corporateName: newClaimForm.corporateName,
-        preAuthAmountReq: Number(newClaimForm.preAuthAmountReq),
-        preAuthAmountAppr: 0,
-        finalClaimAmount: 0,
-        approvedAmount: 0,
-        coPayAmount: 0,
-        deductionAmount: 0,
-        status: "PRE_AUTH_PENDING",
-        submittedAt: new Date().toISOString(),
-        createdAt: new Date().toISOString(),
-        patient: {
-          id: "pat-new",
-          firstName: "Inpatient",
-          lastName: "Care",
-          patientCode: "P-RECENT",
-          phone: "+91 99000 11223",
-        },
-        provider: providers.find((p) => p.id === newClaimForm.providerId) || {
-          id: "prov-1",
-          name: "Empanelled Payer",
-        },
-      };
-      setClaims((prev) => [optimisticClaim, ...prev]);
-      setShowNewClaimModal(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not submit claim. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -373,25 +210,14 @@ export default function TpaDeskPage() {
    */
   const handleCreateProvider = async (e: React.FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     try {
       await api.post("/insurance/providers", newProviderForm);
       setShowNewProviderModal(false);
       fetchTpaData();
-    } catch {
-      const optimisticProvider: InsuranceProviderDetails = {
-        id: `prov-${Date.now()}`,
-        clinicId: "demo-clinic",
-        name: newProviderForm.name,
-        code: newProviderForm.code.toUpperCase(),
-        tpaEmail: newProviderForm.tpaEmail,
-        tpaPortalUrl: newProviderForm.tpaPortalUrl,
-        tollFreeNumber: newProviderForm.tollFreeNumber,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        _count: { claims: 0 },
-      };
-      setProviders((prev) => [...prev, optimisticProvider]);
-      setShowNewProviderModal(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not add insurance provider. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -404,24 +230,14 @@ export default function TpaDeskPage() {
   const handleUpdateStatus = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedClaimForUpdate) return;
+    setActionError(null);
     try {
       await api.patch(`/insurance/claims/${selectedClaimForUpdate.id}`, updateStatusForm);
       setSelectedClaimForUpdate(null);
       fetchTpaData();
-    } catch {
-      setClaims((prev) =>
-        prev.map((c) =>
-          c.id === selectedClaimForUpdate.id
-            ? {
-                ...c,
-                status: updateStatusForm.status as any,
-                preAuthAmountAppr: Number(updateStatusForm.preAuthAmountAppr),
-                deductionReason: updateStatusForm.deductionReason,
-              }
-            : c,
-        ),
-      );
-      setSelectedClaimForUpdate(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not update claim status. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -437,29 +253,14 @@ export default function TpaDeskPage() {
   const handleSettleClaim = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedClaimForSettle) return;
+    setActionError(null);
     try {
       await api.post(`/insurance/claims/${selectedClaimForSettle.id}/settle`, settleForm);
       setSelectedClaimForSettle(null);
       fetchTpaData();
-    } catch {
-      // WARNING: Irreversible settlement action sealing claim ledger
-      setClaims((prev) =>
-        prev.map((c) =>
-          c.id === selectedClaimForSettle.id
-            ? {
-                ...c,
-                status: "SETTLED",
-                finalClaimAmount: Number(settleForm.finalClaimAmount),
-                approvedAmount: Number(settleForm.approvedAmount),
-                coPayAmount: Number(settleForm.coPayAmount),
-                deductionAmount: Number(settleForm.deductionAmount),
-                deductionReason: settleForm.deductionReason,
-                settledAt: new Date().toISOString(),
-              }
-            : c,
-        ),
-      );
-      setSelectedClaimForSettle(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not settle claim. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -551,6 +352,34 @@ export default function TpaDeskPage() {
           </button>
         </div>
       </div>
+
+      {/* Error Banner */}
+      {(loadError || actionError) && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-sm flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{loadError || actionError}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {loadError && (
+              <button
+                onClick={() => fetchTpaData()}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700"
+              >
+                Retry
+              </button>
+            )}
+            {actionError && (
+              <button
+                onClick={() => setActionError(null)}
+                className="text-xs font-semibold underline"
+              >
+                Dismiss
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* KPI Cards Row */}
       {summary && (

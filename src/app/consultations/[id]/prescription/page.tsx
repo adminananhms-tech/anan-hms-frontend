@@ -26,7 +26,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { api } from '@/services/api-client';
 import { ConsultationDetails } from '@clinic-management/types';
 import { LoadingState, ErrorState } from '@/components/common/States';
-import { Printer, ArrowLeft, FileText } from 'lucide-react';
+import { Printer, ArrowLeft, FileText, MessageCircle } from 'lucide-react';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
 
@@ -77,10 +77,19 @@ export default function PrescriptionPrintPage() {
   }
 
   const { patient, doctor, vitals: Vit, diagnosis: diag } = consultation;
-  const clinicName = clinic?.name || 'MEDICURE CLINICAL PRACTICE';
+  const clinicMeta = clinic as (typeof clinic & { phone?: string; email?: string; address?: string }) | null;
+  const clinicName = clinic?.name || 'Anan HMS Clinic';
   const docName = doctor ? `${doctor.firstName} ${doctor.lastName}` : 'Practitioner';
   const patientName = patient ? `${patient.firstName} ${patient.lastName}` : 'N/A';
   const age = patient?.dateOfBirth ? new Date().getFullYear() - new Date(patient.dateOfBirth).getFullYear() : 'N/A';
+  const patientMeta = patient as (typeof patient & { phone?: string }) | undefined;
+  const rawPatientPhone = (patientMeta?.phone || '').replace(/\D/g, '');
+  const waPhone = rawPatientPhone.length === 10 ? `91${rawPatientPhone}` : rawPatientPhone;
+  const rxLines = (consultation.prescription || [])
+    .map((m, i) => `${i + 1}. ${m.medicineName}${m.strength ? ` ${m.strength}` : ''} - ${m.dosage} (${m.frequency}, ${m.duration})`)
+    .join('\n');
+  const waMessage = `Hello ${patientName},\nYour prescription from ${clinicName} (Dr. ${docName}) on ${new Date(consultation.createdAt).toLocaleDateString('en-IN')}:\n${rxLines || 'Please refer to the printed prescription.'}`;
+  const waShareUrl = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}` : `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
 
   return (
     <ProtectedRoute noShell>
@@ -94,7 +103,16 @@ export default function PrescriptionPrintPage() {
           <span>Back to Room</span>
         </button>
 
-        <div className="flex space-x-3">
+        <div className="flex flex-wrap gap-2.5">
+          <a
+            href={waShareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center space-x-2 text-xs bg-emerald-600 text-white hover:bg-emerald-700 font-bold px-4 py-2 rounded-lg transition-colors shadow-sm"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Share on WhatsApp</span>
+          </a>
           <button
             onClick={handlePrint}
             className="flex items-center space-x-2 text-xs bg-primary text-background hover:bg-primary-hover font-bold px-4 py-2 rounded-lg transition-colors shadow-sm"
@@ -122,9 +140,12 @@ export default function PrescriptionPrintPage() {
           
           <div className="text-right text-xxs text-text-secondary space-y-0.5">
             <p className="font-semibold text-text-primary text-xs">Dr. {docName}</p>
-            <p>Clinical Practitioner Specialist</p>
-            <p>Reg No: MD-901438B</p>
-            <p>phone: +1 (555) 019-2834 | email: amit.kumar@medicure.com</p>
+            <p>Clinical Practitioner</p>
+            {(clinicMeta?.phone || clinicMeta?.email) && (
+              <p>
+                {[clinicMeta?.phone, clinicMeta?.email].filter(Boolean).join(' | ')}
+              </p>
+            )}
           </div>
         </div>
 

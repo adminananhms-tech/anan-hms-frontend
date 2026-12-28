@@ -60,6 +60,8 @@ export default function EmergencyTriagePage() {
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [encounters, setEncounters] = useState<EmergencyEncounterDetails[]>([]);
   const [summary, setSummary] = useState<EmergencySummaryDetails | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -130,142 +132,42 @@ export default function EmergencyTriagePage() {
    * Synchronizes active emergency queue, ESI triage acuity, and MLC statistics.
    *
    * Business rule:
-   * Scoped to active clinic context. Uses demo fallback records if offline.
+   * Scoped to active clinic. Never substitute mock patient records on network failure.
    */
   const fetchEmergencyData = useCallback(async () => {
     try {
       setRefreshing(true);
+      setLoadError(null);
       const [encountersRes, summaryRes] = await Promise.allSettled([
         api.get<EmergencyEncounterDetails[]>("/emergency/encounters", { skipCache: true }),
         api.get<EmergencySummaryDetails>("/emergency/summary", { skipCache: true }),
       ]);
 
+      let failed = false;
+
       if (encountersRes.status === "fulfilled" && Array.isArray(encountersRes.value.data)) {
         setEncounters(encountersRes.value.data);
       } else {
-        // Fallback realistic demo dataset
-        setEncounters([
-          {
-            id: "er-mock-1",
-            clinicId: "demo-clinic",
-            encounterNumber: "ER-998124-101",
-            patientId: "pat-1",
-            bedNumber: "RESUS-BAY-1",
-            esiLevel: 1,
-            chiefComplaint: "Severe polytrauma, crush injury right extremity, active exsanguination",
-            arrivalMode: "AMBULANCE",
-            arrivalVitals: {
-              temperatureF: 97.4,
-              pulseBpm: 142,
-              bpSystolic: 75,
-              bpDiastolic: 45,
-              spo2: 89,
-              gcs: 8,
-              painScore: 10,
-            },
-            isMlc: true,
-            mlcNumber: "MLC-88124-19",
-            policeStationName: "Central City Police Station",
-            constableBadgeNumber: "CONST-4491",
-            mlcDetails: "Hit-and-run RTA on Highway 44. Brought by 108 Emergency Ambulance.",
-            disposition: "UNDER_TREATMENT",
-            triageTime: new Date(Date.now() - 15 * 60000).toISOString(),
-            createdAt: new Date(Date.now() - 15 * 60000).toISOString(),
-            patient: {
-              id: "pat-1",
-              firstName: "Suresh",
-              lastName: "Kumar",
-              patientCode: "P-10091",
-              phone: "+91 98765 22110",
-              gender: "MALE",
-              dateOfBirth: "1988-04-12",
-            },
-            doctor: { id: "doc-1", firstName: "Dr. Arvind", lastName: "Mehta" },
-            nurse: { id: "nurse-1", firstName: "Sister", lastName: "Mary" },
-          },
-          {
-            id: "er-mock-2",
-            clinicId: "demo-clinic",
-            encounterNumber: "ER-887102-204",
-            patientId: "pat-2",
-            bedNumber: "TRAUMA-BAY-3",
-            esiLevel: 2,
-            chiefComplaint: "Acute substernal crushing chest pain, radiating to left jaw, diaphoresis",
-            arrivalMode: "WALK_IN",
-            arrivalVitals: {
-              temperatureF: 98.4,
-              pulseBpm: 108,
-              bpSystolic: 165,
-              bpDiastolic: 105,
-              spo2: 94,
-              gcs: 15,
-              painScore: 9,
-            },
-            isMlc: false,
-            disposition: "UNDER_TREATMENT",
-            triageTime: new Date(Date.now() - 40 * 60000).toISOString(),
-            createdAt: new Date(Date.now() - 40 * 60000).toISOString(),
-            patient: {
-              id: "pat-2",
-              firstName: "Ramesh",
-              lastName: "Gupta",
-              patientCode: "P-10095",
-              phone: "+91 98112 44332",
-              gender: "MALE",
-              dateOfBirth: "1965-09-22",
-            },
-            doctor: { id: "doc-2", firstName: "Dr. Vikram", lastName: "Seth" },
-          },
-          {
-            id: "er-mock-3",
-            clinicId: "demo-clinic",
-            encounterNumber: "ER-776102-311",
-            patientId: "pat-3",
-            bedNumber: "OBS-BED-4",
-            esiLevel: 3,
-            chiefComplaint: "Acute onset severe right lower quadrant abdominal pain, nausea, vomiting",
-            arrivalMode: "WALK_IN",
-            arrivalVitals: {
-              temperatureF: 101.2,
-              pulseBpm: 96,
-              bpSystolic: 125,
-              bpDiastolic: 82,
-              spo2: 98,
-              gcs: 15,
-              painScore: 7,
-            },
-            isMlc: false,
-            disposition: "UNDER_TREATMENT",
-            triageTime: new Date(Date.now() - 75 * 60000).toISOString(),
-            createdAt: new Date(Date.now() - 75 * 60000).toISOString(),
-            patient: {
-              id: "pat-3",
-              firstName: "Pooja",
-              lastName: "Sharma",
-              patientCode: "P-10099",
-              phone: "+91 99001 77665",
-              gender: "FEMALE",
-              dateOfBirth: "1997-11-03",
-            },
-          },
-        ]);
+        // WARNING: Never display fake emergency patients during an API outage.
+        setEncounters([]);
+        failed = true;
       }
 
       if (summaryRes.status === "fulfilled" && summaryRes.value.data) {
         setSummary(summaryRes.value.data);
       } else {
-        setSummary({
-          totalEncounters: 38,
-          activeUnderTreatment: 3,
-          esi1Resuscitation: 1,
-          esi2Emergent: 1,
-          esi3Urgent: 1,
-          totalMlcCases: 8,
-          admittedCount: 14,
-        });
+        setSummary(null);
+        failed = true;
+      }
+
+      if (failed) {
+        setLoadError("Could not load live emergency records. Please check your connection and retry.");
       }
     } catch (err) {
       console.error("Failed to fetch emergency department data:", err);
+      setEncounters([]);
+      setSummary(null);
+      setLoadError("Could not load live emergency records. Please check your connection and retry.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -284,38 +186,14 @@ export default function EmergencyTriagePage() {
    */
   const handleCreateIntake = async (e: React.FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     try {
       await api.post("/emergency/encounters", intakeForm);
       setShowIntakeModal(false);
       fetchEmergencyData();
-    } catch {
-      const optimisticEncounter: EmergencyEncounterDetails = {
-        id: `er-${Date.now()}`,
-        clinicId: "demo-clinic",
-        encounterNumber: `ER-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`,
-        patientId: intakeForm.patientId || "pat-temp",
-        bedNumber: intakeForm.bedNumber,
-        esiLevel: intakeForm.esiLevel,
-        chiefComplaint: intakeForm.chiefComplaint,
-        arrivalMode: intakeForm.arrivalMode as any,
-        arrivalVitals: intakeForm.arrivalVitals,
-        isMlc: intakeForm.isMlc,
-        mlcNumber: intakeForm.isMlc ? `MLC-${Date.now().toString().slice(-5)}` : null,
-        policeStationName: intakeForm.policeStationName,
-        constableBadgeNumber: intakeForm.constableBadgeNumber,
-        mlcDetails: intakeForm.mlcDetails,
-        disposition: "UNDER_TREATMENT",
-        triageTime: new Date().toISOString(),
-        createdAt: new Date().toISOString(),
-        patient: {
-          id: "pat-temp",
-          firstName: "Emergency",
-          lastName: "Patient",
-          patientCode: "P-TRAUMA",
-        },
-      };
-      setEncounters((prev) => [optimisticEncounter, ...prev]);
-      setShowIntakeModal(false);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not save emergency intake. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -328,25 +206,15 @@ export default function EmergencyTriagePage() {
   const handleUpdateTriage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEncounterForTriage) return;
+    setActionError(null);
 
     try {
       await api.patch(`/emergency/encounters/${selectedEncounterForTriage.id}/triage`, triageForm);
       setSelectedEncounterForTriage(null);
       fetchEmergencyData();
-    } catch {
-      setEncounters((prev) =>
-        prev.map((enc) =>
-          enc.id === selectedEncounterForTriage.id
-            ? {
-                ...enc,
-                esiLevel: triageForm.esiLevel,
-                bedNumber: triageForm.bedNumber || enc.bedNumber,
-                arrivalVitals: triageForm.arrivalVitals,
-              }
-            : enc,
-        ),
-      );
-      setSelectedEncounterForTriage(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not update triage details. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -359,6 +227,7 @@ export default function EmergencyTriagePage() {
   const handleUpdateDisposition = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEncounterForDisposition) return;
+    setActionError(null);
 
     try {
       await api.patch(
@@ -367,20 +236,9 @@ export default function EmergencyTriagePage() {
       );
       setSelectedEncounterForDisposition(null);
       fetchEmergencyData();
-    } catch {
-      setEncounters((prev) =>
-        prev.map((enc) =>
-          enc.id === selectedEncounterForDisposition.id
-            ? {
-                ...enc,
-                disposition: dispositionForm.disposition as any,
-                dispositionNotes: dispositionForm.dispositionNotes,
-                dispositionTime: new Date().toISOString(),
-              }
-            : enc,
-        ),
-      );
-      setSelectedEncounterForDisposition(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not update patient disposition. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -393,27 +251,15 @@ export default function EmergencyTriagePage() {
   const handleUpdateMlc = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEncounterForMlc) return;
+    setActionError(null);
 
     try {
       await api.patch(`/emergency/encounters/${selectedEncounterForMlc.id}/mlc`, mlcForm);
       setSelectedEncounterForMlc(null);
       fetchEmergencyData();
-    } catch {
-      setEncounters((prev) =>
-        prev.map((enc) =>
-          enc.id === selectedEncounterForMlc.id
-            ? {
-                ...enc,
-                isMlc: mlcForm.isMlc,
-                mlcNumber: enc.mlcNumber || `MLC-${Date.now().toString().slice(-5)}`,
-                policeStationName: mlcForm.policeStationName,
-                constableBadgeNumber: mlcForm.constableBadgeNumber,
-                mlcDetails: mlcForm.mlcDetails,
-              }
-            : enc,
-        ),
-      );
-      setSelectedEncounterForMlc(null);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Could not save MLC details. Please retry.";
+      setActionError(msg);
     }
   };
 
@@ -526,6 +372,34 @@ export default function EmergencyTriagePage() {
           </button>
         </div>
       </div>
+
+      {/* Error Banner */}
+      {(loadError || actionError) && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-sm flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{loadError || actionError}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {loadError && (
+              <button
+                onClick={() => fetchEmergencyData()}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700"
+              >
+                Retry
+              </button>
+            )}
+            {actionError && (
+              <button
+                onClick={() => setActionError(null)}
+                className="text-xs font-semibold underline"
+              >
+                Dismiss
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* KPI Cards Row */}
       {summary && (

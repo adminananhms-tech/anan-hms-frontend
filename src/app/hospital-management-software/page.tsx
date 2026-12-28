@@ -53,7 +53,7 @@ import {
 const FAQ_ITEMS = [
   {
     q: "How does Anan HMS handle Internet disconnections during busy OPD hours?",
-    a: "Anan HMS employs an active offline-first local cache with secure 7-day cryptographic tokens. When local broadband or fiber cuts occur, receptionists can continue issuing OPD tokens and generating emergency invoices. Data automatically syncs seamlessly to the cloud as soon as connectivity resumes.",
+    a: "Anan HMS runs in the cloud with local session caching so your screens stay responsive during brief network blips. Stable broadband or 4G/5G is recommended for live syncing and billing.",
   },
   {
     q: "Are we charged extra when our hospital hires more doctors, nurses, or staff?",
@@ -65,7 +65,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Is Anan HMS compliant with Ayushman Bharat (ABDM) and NABH guidelines?",
-    a: "Yes. Anan HMS is pre-configured with Ayushman Bharat Digital Mission (ABDM M1, M2, and M3) integration for ABHA ID creation, health record linking, and national health registry sync. Additionally, all patient alterations produce tamper-evident audit logs conforming strictly to NABH accreditation standards.",
+    a: "Anan HMS is designed around Ayushman Bharat Digital Mission (ABDM) workflows for ABHA ID linking and includes tamper-evident activity audit logs to support NABH documentation.",
   },
   {
     q: "Does the system support Operation Theatre (OT) scheduling and anaesthesia records?",
@@ -73,7 +73,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can our diagnostic lab connect directly to pathology analyzers via bi-directional LIS?",
-    a: "Yes. Our LIS module supports ASTM and HL7 bi-directional communication protocols to automatically import numerical results from hematology, biochemistry, and immunoassay analyzers directly into formatted patient reports, eliminating manual data entry mistakes.",
+    a: "Lab order tracking, result entry, and digital report management are built in today. Automated analyzer import (ASTM/HL7) is available on our custom enterprise roadmap.",
   },
   {
     q: "What hardware or servers do we need to purchase on-premise?",
@@ -81,7 +81,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Can patients view their reports and prescriptions on WhatsApp?",
-    a: "Yes. Anan HMS features built-in WhatsApp Business API triggers that automatically deliver token updates, branded PDF prescriptions, diagnostic test results, and discharge summaries directly to the patient's phone.",
+    a: "Yes. Staff can share prescriptions and invoice summaries directly on WhatsApp in one click. Automated WhatsApp Business API notifications can be enabled once your clinic connects a Meta Business number.",
   },
 ];
 
@@ -516,7 +516,7 @@ export default function HospitalManagementSoftwarePage() {
               </p>
               <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2 text-sm font-bold text-sky-700">
                 <CheckCircle className="w-4 h-4 text-sky-600 shrink-0" />
-                <span>Anan Solution: 7-Day Offline Local Cache</span>
+                <span>Anan Solution: Fast Cloud Sync</span>
               </div>
             </div>
 
@@ -1016,7 +1016,7 @@ export default function HospitalManagementSoftwarePage() {
                 href="/book-a-demo"
                 className="block w-full text-center mt-8 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base transition"
               >
-                Start Free Trial
+                Request Free Pilot
               </Link>
             </div>
 

@@ -67,7 +67,7 @@ export default function ForgotPasswordPage() {
             Reset Password
           </h1>
           <p className="text-sm text-text-secondary">
-            Enter your registration email to retrieve a security reset token
+            Enter your registered email to request a password reset
           </p>
         </div>
 
@@ -93,8 +93,7 @@ export default function ForgotPasswordPage() {
               <span>Development Reset Token</span>
             </div>
             <p className="text-xs text-text-secondary leading-relaxed">
-              Use the following token to reset credentials, or click the direct
-              recovery link below:
+              Use the following link to choose a new password:
             </p>
             <div className="bg-background border border-border p-2 rounded text-[11px] font-mono text-text-primary break-all select-all">
               {resetToken}
@@ -103,7 +102,7 @@ export default function ForgotPasswordPage() {
               href={`/login/reset-password?token=${resetToken}`}
               className="block text-center text-xs font-semibold text-primary hover:underline"
             >
-              Reset Credentials Page Link →
+              Reset Password Link →
             </Link>
           </div>
         )}
@@ -130,7 +129,7 @@ export default function ForgotPasswordPage() {
               disabled={isLoading}
               className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-primary hover:bg-primary-hover disabled:bg-primary/50 text-background rounded-lg font-bold text-sm transition-all duration-200"
             >
-              {isLoading ? "Requesting reset token..." : "Send Recovery Token"}
+              {isLoading ? "Submitting request..." : "Request Password Reset"}
             </button>
           </form>
         )}

@@ -16,7 +16,7 @@ import {
   Shield,
   FileCode,
 } from "lucide-react";
-import { api } from "@/services/api-client";
+import { api, BASE_URL } from "@/services/api-client";
 import {
   AuditLogDetails,
   SecurityPostureDetails,
@@ -85,8 +85,11 @@ export default function AuditLogsPage() {
   // Download Backup JSON
   const handleDownloadBackup = async () => {
     try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : "";
-      const url = "http://localhost:4000/api/audit-logs/backup/download";
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("access_token") || sessionStorage.getItem("access_token")
+          : "";
+      const url = `${BASE_URL}/audit-logs/backup/download`;
       const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
       });

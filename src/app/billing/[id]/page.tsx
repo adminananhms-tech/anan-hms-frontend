@@ -2,9 +2,9 @@
  * File: billing/[id]/page.tsx
  *
  * Purpose:
- * Comprehensive invoice detail, itemized breakdown, and multi-channel payment portal.
- * Supports manual payment collection (Cash, Card, Cheque, UPI), online gateway simulation
- * with cryptographic webhook signature verification (HMAC SHA-256), refunds, and print-ready receipts.
+ * Comprehensive invoice detail, itemized breakdown, and payment collection portal.
+ * Supports manual payment collection (Cash, Card, Cheque, UPI), direct UPI links,
+ * WhatsApp receipt sharing, refunds, and print-ready receipts.
  *
  * Why this file exists:
  * Patient billing is the financial reconciliation hub of the clinic. This screen provides
@@ -12,8 +12,8 @@
  * outstanding balance, and generates compliant thermal/A4 payment receipts.
  *
  * Important:
- * - Online payment simulation signs payloads using Web Crypto SHA-256 HMAC against `WEBHOOK_SECRET`.
  * - Gated behind `Permission.INVOICE_VIEW` and `Permission.PAYMENT_COLLECT`.
+ * - Never embed payment webhook secrets or mock gateway handlers in browser code.
  *
  * Related features:
  * Billing Dashboard, Patient Invoices, Revenue Control audit trail.
@@ -31,13 +31,9 @@ import { useToast } from '@/context/ToastContext';
 import {
   Printer,
   ArrowLeft,
-  CreditCard,
   Check,
   Loader2,
   AlertCircle,
-  Sparkles,
-  ShieldCheck,
-  X,
   RotateCcw,
   CheckCircle2,
   Phone,
@@ -45,33 +41,8 @@ import {
   MapPin,
   FileCheck2,
   QrCode,
+  MessageCircle,
 } from 'lucide-react';
-
-const WEBHOOK_SECRET = 'mock_secret_webhook_signature_key_902143';
-
-// Helper to compute SHA-256 HMAC in browser via Web Crypto API
-async function computeHmacSha256(message: string, secret: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const keyData = encoder.encode(secret);
-  const messageData = encoder.encode(message);
-
-  const cryptoKey = await window.crypto.subtle.importKey(
-    'raw',
-    keyData,
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-
-  const signatureBuffer = await window.crypto.subtle.sign(
-    'HMAC',
-    cryptoKey,
-    messageData
-  );
-
-  const hashArray = Array.from(new Uint8Array(signatureBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-}
 
 export default function InvoiceDetailsPage() {
   const { id } = useParams() as { id: string };
@@ -87,13 +58,6 @@ export default function InvoiceDetailsPage() {
   const [manualAmount, setManualAmount] = useState<number>(0);
   const [manualTxId, setManualTxId] = useState('');
   const [isSubmittingManual, setIsSubmittingManual] = useState(false);
-
-  // Online gateway simulator modal
-  const [showGateway, setShowGateway] = useState(false);
-  const [gatewayOrderId, setGatewayOrderId] = useState('');
-  const [gatewaySessionId, setGatewaySessionId] = useState('');
-  const [gatewayAmount, setGatewayAmount] = useState<number>(0);
-  const [gatewayStep, setGatewayStep] = useState<'SELECT' | 'PROCESSING' | 'SUCCESS' | 'FAILED'>('SELECT');
 
   // Refund modal / action
   const [isRefunding, setIsRefunding] = useState(false);
@@ -147,8 +111,8 @@ export default function InvoiceDetailsPage() {
         transactionId: manualTxId || undefined,
       });
 
-      setSuccessMsg('Manual payment recorded successfully!');
-      toast.success('Payment Recorded', `Amount of $${manualAmount.toFixed(2)} received via ${paymentMethod}.`);
+      setSuccessMsg('Payment recorded successfully!');
+      toast.success('Payment Recorded', `Amount of ₹${manualAmount.toFixed(2)} received via ${paymentMethod}.`);
       setManualTxId('');
       fetchInvoice();
     } catch (err: unknown) {
@@ -159,65 +123,6 @@ export default function InvoiceDetailsPage() {
       toast.error('Payment Error', cleanMsg);
     } finally {
       setIsSubmittingManual(false);
-    }
-  };
-
-  const handleInitiateOnline = async () => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    try {
-      const response = await api.post<{ orderId: string; paymentSessionId: string; amount: number }>(
-        `payments/${id}/initiate`,
-        {}
-      );
-      setGatewayOrderId(response.data.orderId);
-      setGatewaySessionId(`session_${id}_${Date.now()}`);
-      setGatewayAmount(response.data.amount);
-      setGatewayStep('SELECT');
-      setShowGateway(true);
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      const msg = error.response?.data?.message || 'Failed to initiate online checkout.';
-      setErrorMsg(msg);
-      toast.error('Online Gateway Error', msg);
-    }
-  };
-
-  const simulateOnlinePaymentGateway = async (simulateSuccess: boolean) => {
-    setGatewayStep('PROCESSING');
-
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      const status = simulateSuccess ? 'SUCCESS' : 'FAILED';
-      const payload = `${gatewayOrderId}|${gatewaySessionId}|${status}|${gatewayAmount}`;
-      const signature = await computeHmacSha256(payload, WEBHOOK_SECRET);
-
-      await api.post('payments/webhook', {
-        orderId: gatewayOrderId,
-        paymentSessionId: gatewaySessionId,
-        status,
-        amount: gatewayAmount,
-        signature,
-      });
-
-      if (simulateSuccess) {
-        setGatewayStep('SUCCESS');
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        setShowGateway(false);
-        setSuccessMsg('Online payment received and verified!');
-        toast.success('Payment Verified', 'Online payment confirmed securely.');
-        fetchInvoice();
-      } else {
-        setGatewayStep('FAILED');
-        toast.error('Payment Failed', 'Card issuer or payment gateway rejected transaction.');
-      }
-    } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
-      const msg = error.response?.data?.message || 'Gateway processing failure.';
-      setErrorMsg(msg);
-      toast.error('Gateway Error', msg);
-      setGatewayStep('FAILED');
     }
   };
 
@@ -270,11 +175,15 @@ export default function InvoiceDetailsPage() {
     ? `${invoice.patient.firstName} ${invoice.patient.lastName}`
     : 'Walk-in Patient';
 
-  const clinicMeta = clinic as (typeof clinic & { address?: string; phone?: string; email?: string }) | null;
-  const clinicName = clinic?.name || 'Medicure Multi-Specialty Clinic & Diagnostics';
-  const clinicAddress = clinicMeta?.address || '42 Medical Enclave, Health City, Sector 5';
-  const clinicPhone = clinicMeta?.phone || '+91 98765 43210';
-  const clinicEmail = clinicMeta?.email || 'billing@medicure.com';
+  const clinicMeta = clinic as (typeof clinic & { address?: string; phone?: string; email?: string; upiId?: string }) | null;
+  const clinicName = clinic?.name || 'Anan HMS Clinic';
+  const clinicAddress = clinicMeta?.address || '';
+  const clinicPhone = clinicMeta?.phone || '';
+  const clinicEmail = clinicMeta?.email || '';
+  const rawPatientPhone = (invoice.patient?.phone || '').replace(/\D/g, '');
+  const waPhone = rawPatientPhone.length === 10 ? `91${rawPatientPhone}` : rawPatientPhone;
+  const waInvoiceText = `Hello ${patientName},\nInvoice #${invoice.invoiceNumber} from ${clinicName}:\nTotal: ₹${invoice.total.toFixed(2)}\nPaid: ₹${invoice.paid.toFixed(2)}\nBalance Due: ₹${invoice.outstanding.toFixed(2)}\nStatus: ${invoice.status.replace('_', ' ')}`;
+  const waInvoiceUrl = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waInvoiceText)}` : `https://wa.me/?text=${encodeURIComponent(waInvoiceText)}`;
 
   const formatCurrency = (val: number) => {
     return `₹${val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -323,7 +232,17 @@ export default function InvoiceDetailsPage() {
             </div>
           </div>
 
-          <div className="flex items-center space-x-3 self-end sm:self-center">
+          <div className="flex flex-wrap items-center gap-2.5 self-end sm:self-center">
+            <a
+              href={waInvoiceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>Share on WhatsApp</span>
+            </a>
+
             {invoice.paid > 0 && !isRefunded && (
               <button
                 onClick={() => setShowRefundConfirm(true)}
@@ -705,30 +624,15 @@ export default function InvoiceDetailsPage() {
                 </div>
               ) : (
                 <div className="space-y-6">
-                  {/* Instant Online Payment Trigger */}
-                  <div className="bg-primary/5 border border-primary/20 p-4 rounded-xl space-y-3">
+                  {/* Zero-Fee UPI / Direct Collection Notice */}
+                  <div className="bg-primary/5 border border-primary/20 p-4 rounded-xl space-y-2">
                     <div className="flex items-center space-x-2 text-primary font-bold text-xs">
-                      <Sparkles className="w-4 h-4" />
-                      <span>Online Payment Gateway</span>
+                      <QrCode className="w-4 h-4" />
+                      <span>Direct UPI / Counter Collection</span>
                     </div>
-                    <p className="text-xs text-text-muted">
-                      Let patients pay securely via UPI, NetBanking, or Card.
+                    <p className="text-xs text-text-muted leading-relaxed">
+                      Collect {formatCurrency(invoice.outstanding)} via your clinic UPI QR, Cash, Card, or Bank Transfer and enter the UTR/slip reference below. Zero gateway fees.
                     </p>
-                    <button
-                      onClick={handleInitiateOnline}
-                      className="w-full bg-primary hover:bg-primary-hover text-background font-bold py-2.5 rounded-xl text-xs transition-all shadow-md shadow-primary/20 flex items-center justify-center space-x-2"
-                    >
-                      <CreditCard className="w-4 h-4" />
-                      <span>Pay Online ({formatCurrency(invoice.outstanding)})</span>
-                    </button>
-                  </div>
-
-                  <div className="relative flex py-1 items-center">
-                    <div className="flex-grow border-t border-border"></div>
-                    <span className="flex-shrink mx-3 text-[10px] text-text-muted uppercase font-bold tracking-wider">
-                      Or Record Manual Cash / Card
-                    </span>
-                    <div className="flex-grow border-t border-border"></div>
                   </div>
 
                   {/* Manual Payment Form */}
@@ -815,109 +719,6 @@ export default function InvoiceDetailsPage() {
             </div>
           </div>
         </div>
-
-        {/* Online Payment Modal */}
-        {showGateway && (
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-surface border border-primary/40 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-scale-in">
-              <div className="bg-surface-hover p-4 border-b border-border flex justify-between items-center">
-                <div className="flex items-center space-x-2">
-                  <ShieldCheck className="w-5 h-5 text-primary animate-pulse" />
-                  <span className="text-xs font-bold text-text-primary uppercase tracking-wider">
-                    Online Payment Gateway
-                  </span>
-                </div>
-                <button
-                  onClick={() => setShowGateway(false)}
-                  className="p-1 hover:bg-surface rounded-full text-text-muted hover:text-text-primary"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="p-6 space-y-6 text-center text-xs">
-                <div className="space-y-1">
-                  <span className="text-[10px] uppercase tracking-wider text-text-muted font-bold">
-                    Checkout Amount
-                  </span>
-                  <p className="text-3xl font-black text-primary font-mono">
-                    {formatCurrency(gatewayAmount)}
-                  </p>
-                </div>
-
-                <div className="p-4 border border-border bg-background rounded-xl space-y-2 text-left text-xs font-mono text-text-secondary">
-                  <div className="flex justify-between">
-                    <span>Merchant:</span>
-                    <span className="font-bold text-text-primary">{clinicName}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Order ID:</span>
-                    <span>{gatewayOrderId}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Session:</span>
-                    <span className="truncate w-36 text-right">{gatewaySessionId}</span>
-                  </div>
-                </div>
-
-                {gatewayStep === 'SELECT' && (
-                  <div className="space-y-4 pt-2">
-                    <p className="text-xs text-text-muted">
-                      Choose a test payment result below to simulate checkout.
-                    </p>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        onClick={() => simulateOnlinePaymentGateway(true)}
-                        className="bg-emerald-500 hover:bg-emerald-600 text-black font-bold py-3 px-4 rounded-xl transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center space-x-1.5 text-xs"
-                      >
-                        <Check className="w-4 h-4" />
-                        <span>Simulate SUCCESS</span>
-                      </button>
-                      <button
-                        onClick={() => simulateOnlinePaymentGateway(false)}
-                        className="bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-md shadow-rose-500/20 flex items-center justify-center space-x-1.5 text-xs"
-                      >
-                        <AlertCircle className="w-4 h-4" />
-                        <span>Simulate FAILURE</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {gatewayStep === 'PROCESSING' && (
-                  <div className="space-y-3 py-6 flex flex-col items-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                    <p className="font-bold text-text-primary">Processing payment session...</p>
-                    <p className="text-xs text-text-muted">Confirming payment securely...</p>
-                  </div>
-                )}
-
-                {gatewayStep === 'SUCCESS' && (
-                  <div className="space-y-2 py-6 text-emerald-400 font-bold flex flex-col items-center">
-                    <Check className="w-10 h-10 bg-emerald-500/20 p-2 rounded-full text-emerald-400" />
-                    <p className="text-sm">PAYMENT SUCCESSFUL</p>
-                    <p className="text-xs text-text-muted font-normal">Closing gateway and refreshing ledger...</p>
-                  </div>
-                )}
-
-                {gatewayStep === 'FAILED' && (
-                  <div className="space-y-4 py-6 flex flex-col items-center">
-                    <AlertCircle className="w-10 h-10 bg-rose-500/20 p-2 rounded-full text-rose-400" />
-                    <p className="font-bold text-rose-400">TRANSACTION REJECTED</p>
-                    <p className="text-xs text-text-muted">Payment simulation was cancelled or rejected by bank.</p>
-                    <button
-                      onClick={() => setGatewayStep('SELECT')}
-                      className="mt-2 text-xs font-bold text-primary hover:underline"
-                    >
-                      Try Again
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Refund Confirmation Modal */}
         {showRefundConfirm && (
