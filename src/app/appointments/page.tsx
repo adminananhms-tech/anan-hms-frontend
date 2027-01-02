@@ -24,7 +24,9 @@ import {
   ChevronDown,
   ChevronUp,
   CheckCircle2,
+  MessageCircle,
 } from 'lucide-react';
+import { buildWhatsAppUrl } from '@/utils/clinical-helpers';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { Permission, AppointmentDetails, AvailabilitySlotResponse } from '@clinic-management/types';
 
@@ -539,6 +541,19 @@ export default function AppointmentsPage() {
                           )}
                           {app.status !== 'CANCELLED' && app.status !== 'COMPLETED' && (
                             <>
+                              <a
+                                href={buildWhatsAppUrl(
+                                  app.patient?.phone,
+                                  `Hello ${app.patient ? `${app.patient.firstName} ${app.patient.lastName}` : ''},\nReminder: Your appointment${app.doctor ? ` with Dr. ${app.doctor.firstName} ${app.doctor.lastName}` : ''} is scheduled on ${datePart} at ${timePart}.\nPlease arrive 10 minutes early.`,
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-xs text-emerald-600 font-semibold hover:underline px-1.5"
+                                title="Send WhatsApp appointment reminder"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>Remind</span>
+                              </a>
                               <button
                                 onClick={() => handleUpdateStatus(app.id, 'CANCELLED')}
                                 className="text-xs text-error font-semibold hover:underline px-1.5 cursor-pointer"

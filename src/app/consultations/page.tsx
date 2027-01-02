@@ -5,6 +5,11 @@ import { api } from '@/services/api-client';
 import { Loader2, Check, AlertCircle, RefreshCw, Clipboard, FileText, Heart, Activity, CheckSquare, Plus, Trash2, ShieldAlert } from 'lucide-react';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { Permission, AppointmentDetails, ConsultationDetails, TimelineEvent } from '@clinic-management/types';
+import {
+  INDIAN_COMMON_MEDICINES,
+  RX_TEMPLATES,
+  calculateBmi,
+} from '@/utils/clinical-helpers';
 
 export default function ConsultationsRoomPage() {
   const [appointments, setAppointments] = useState<AppointmentDetails[]>([]);
@@ -306,6 +311,42 @@ export default function ConsultationsRoomPage() {
     } finally {
       setIsCompleting(false);
     }
+  };
+
+  const bmiResult = calculateBmi(weight, height);
+
+  // Auto-fill fields when doctor picks a known everyday Indian medicine
+  const handleMedNameChange = (val: string) => {
+    setMedName(val);
+    const match = INDIAN_COMMON_MEDICINES.find(
+      (m) => m.medicineName.toLowerCase() === val.trim().toLowerCase(),
+    );
+    if (match) {
+      setMedStrength(match.strength);
+      setMedDosage(match.dosage);
+      setMedFreq(match.frequency);
+      setMedDuration(match.duration);
+      setMedFood(match.beforeAfterFood);
+      setMedQty(match.quantity);
+      if (match.instructions) setMedInstructions(match.instructions);
+    }
+  };
+
+  // Apply a one-click OPD starter template (appends medicines and fills diagnosis if empty)
+  const handleApplyRxTemplate = (templateId: string) => {
+    const template = RX_TEMPLATES.find((t) => t.id === templateId);
+    if (!template) return;
+    if (!primaryDiag.trim()) {
+      setPrimaryDiag(template.primaryDiagnosis);
+    }
+    if (!notes.trim() && template.notes) {
+      setNotes(template.notes);
+    }
+    setPrescription((prev) => [
+      ...prev,
+      ...template.medicines.map((m) => ({ ...m, instructions: m.instructions || '' })),
+    ]);
+    setSuccessMsg(`Applied "${template.label}" template — please review dosages before finalizing.`);
   };
 
   // Add prescription item
@@ -645,18 +686,27 @@ export default function ConsultationsRoomPage() {
 
                     {/* Vitals metrics */}
                     <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center space-x-1">
-                        <Heart className="w-3.5 h-3.5 text-primary" />
-                        <span>Physiological Vitals</span>
-                      </h4>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center space-x-1">
+                          <Heart className="w-3.5 h-3.5 text-primary" />
+                          <span>Physiological Vitals</span>
+                        </h4>
+                        {bmiResult && (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
+                            <span>BMI: {bmiResult.value}</span>
+                            <span className="opacity-75">({bmiResult.category})</span>
+                          </span>
+                        )}
+                      </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
                         <div className="space-y-1 bg-surface/50 border border-border p-2.5 rounded-lg">
-                          <label className="text-[10px] font-bold text-text-secondary uppercase">Temp (°C)</label>
+                          {/* WHY: Uses °F to match printed prescription sheet and standard Indian clinic thermometers */}
+                          <label className="text-[10px] font-bold text-text-secondary uppercase">Temp (°F)</label>
                           <input
                             type="text"
                             value={temp}
                             onChange={(e) => setTemp(e.target.value)}
-                            placeholder="36.5"
+                            placeholder="98.6"
                             className="w-full bg-transparent text-sm font-bold text-text-primary border-none outline-none focus:ring-0"
                           />
                         </div>
@@ -768,17 +818,38 @@ export default function ConsultationsRoomPage() {
                     
                     {/* Prescription section */}
                     <div className="space-y-4">
-                      <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider">Electronic Prescription Pad</h4>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider">Electronic Prescription Pad</h4>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[10px] text-text-muted font-semibold">Quick Templates:</span>
+                          {RX_TEMPLATES.map((tpl) => (
+                            <button
+                              key={tpl.id}
+                              type="button"
+                              onClick={() => handleApplyRxTemplate(tpl.id)}
+                              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-white transition-colors cursor-pointer"
+                            >
+                              + {tpl.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                       
                       {/* Inputs row */}
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-surface/30 p-3 rounded-lg border border-border">
                         <input
                           type="text"
-                          placeholder="Medicine Name"
+                          list="indian-common-medicines"
+                          placeholder="Medicine Name (type or pick)"
                           value={medName}
-                          onChange={(e) => setMedName(e.target.value)}
+                          onChange={(e) => handleMedNameChange(e.target.value)}
                           className="bg-background border border-border text-xs px-2.5 py-1.5 rounded outline-none focus:border-primary md:col-span-2 text-text-primary"
                         />
+                        <datalist id="indian-common-medicines">
+                          {INDIAN_COMMON_MEDICINES.map((m) => (
+                            <option key={m.medicineName} value={m.medicineName} />
+                          ))}
+                        </datalist>
                         <input
                           type="text"
                           placeholder="Strength (e.g. 500 mg)"

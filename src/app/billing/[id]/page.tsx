@@ -28,6 +28,7 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { buildWhatsAppUrl } from '@/utils/clinical-helpers';
 import {
   Printer,
   ArrowLeft,
@@ -62,6 +63,8 @@ export default function InvoiceDetailsPage() {
   // Refund modal / action
   const [isRefunding, setIsRefunding] = useState(false);
   const [showRefundConfirm, setShowRefundConfirm] = useState(false);
+  // Print layout toggle: standard A4 invoice vs 80mm thermal slip
+  const [printMode, setPrintMode] = useState<'a4' | 'thermal'>('a4');
 
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -175,15 +178,24 @@ export default function InvoiceDetailsPage() {
     ? `${invoice.patient.firstName} ${invoice.patient.lastName}`
     : 'Walk-in Patient';
 
-  const clinicMeta = clinic as (typeof clinic & { address?: string; phone?: string; email?: string; upiId?: string }) | null;
+  const clinicMeta = clinic as (typeof clinic & {
+    address?: string;
+    phone?: string;
+    email?: string;
+    invoiceSettings?: { gstin?: string; registrationNumber?: string; upiId?: string };
+  }) | null;
   const clinicName = clinic?.name || 'Anan HMS Clinic';
   const clinicAddress = clinicMeta?.address || '';
   const clinicPhone = clinicMeta?.phone || '';
   const clinicEmail = clinicMeta?.email || '';
-  const rawPatientPhone = (invoice.patient?.phone || '').replace(/\D/g, '');
-  const waPhone = rawPatientPhone.length === 10 ? `91${rawPatientPhone}` : rawPatientPhone;
-  const waInvoiceText = `Hello ${patientName},\nInvoice #${invoice.invoiceNumber} from ${clinicName}:\nTotal: ₹${invoice.total.toFixed(2)}\nPaid: ₹${invoice.paid.toFixed(2)}\nBalance Due: ₹${invoice.outstanding.toFixed(2)}\nStatus: ${invoice.status.replace('_', ' ')}`;
-  const waInvoiceUrl = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waInvoiceText)}` : `https://wa.me/?text=${encodeURIComponent(waInvoiceText)}`;
+  const clinicGstin = clinicMeta?.invoiceSettings?.gstin?.trim() || '';
+  const clinicRegNo = clinicMeta?.invoiceSettings?.registrationNumber?.trim() || '';
+  const clinicUpiId = clinicMeta?.invoiceSettings?.upiId?.trim() || '';
+  const upiPayUri = clinicUpiId
+    ? `upi://pay?pa=${encodeURIComponent(clinicUpiId)}&pn=${encodeURIComponent(clinicName)}&am=${invoice.outstanding.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Invoice ${invoice.invoiceNumber}`)}`
+    : '';
+  const waInvoiceText = `Hello ${patientName},\nInvoice #${invoice.invoiceNumber} from ${clinicName}:\nTotal: ₹${invoice.total.toFixed(2)}\nPaid: ₹${invoice.paid.toFixed(2)}\nBalance Due: ₹${invoice.outstanding.toFixed(2)}\nStatus: ${invoice.status.replace('_', ' ')}${clinicUpiId && invoice.outstanding > 0 ? `\nUPI ID: ${clinicUpiId}` : ''}`;
+  const waInvoiceUrl = buildWhatsAppUrl(invoice.patient?.phone, waInvoiceText);
 
   const formatCurrency = (val: number) => {
     return `₹${val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -254,12 +266,33 @@ export default function InvoiceDetailsPage() {
               </button>
             )}
 
+            <div className="inline-flex rounded-xl border border-border bg-background p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setPrintMode('a4')}
+                className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  printMode === 'a4' ? 'bg-primary text-white' : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                A4
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrintMode('thermal')}
+                className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  printMode === 'thermal' ? 'bg-primary text-white' : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                80mm Slip
+              </button>
+            </div>
+
             <button
               onClick={handlePrint}
               className="px-4 py-2 bg-primary text-background hover:bg-primary-hover font-bold rounded-xl text-xs transition-all shadow-md shadow-primary/20 flex items-center gap-2 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Tax Invoice / PDF</span>
+              <span>{printMode === 'thermal' ? 'Print 80mm Receipt' : 'Print Tax Invoice / PDF'}</span>
             </button>
           </div>
         </div>
@@ -283,7 +316,13 @@ export default function InvoiceDetailsPage() {
           {/* =========================================================================
               PRINTABLE INVOICE SHEET (Span 2 on Web, Full Width on Print)
               ========================================================================= */}
-          <div className="lg:col-span-2 printable-document bg-white text-slate-900 border border-border shadow-xl rounded-2xl p-4 sm:p-8 md:p-10 font-sans print:p-0 print:border-none print:shadow-none print:rounded-none">
+          <div
+            className={`lg:col-span-2 printable-document bg-white text-slate-900 border border-border shadow-xl rounded-2xl font-sans print:p-0 print:border-none print:shadow-none print:rounded-none ${
+              printMode === 'thermal'
+                ? 'max-w-[320px] mx-auto p-4 text-xs print:w-[80mm] print:max-w-[80mm]'
+                : 'p-4 sm:p-8 md:p-10'
+            }`}
+          >
             
             {/* Top Brand & Clinic Letterhead */}
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4 border-b-2 border-slate-800 pb-6 mb-6">
@@ -316,9 +355,13 @@ export default function InvoiceDetailsPage() {
                       <span>{clinicEmail}</span>
                     </span>
                   </p>
-                  <p className="text-[10px] text-slate-500 font-mono">
-                    GSTIN: 07AAAAA0000A1Z5 • Clinic Reg: MC-2026-8812
-                  </p>
+                  {(clinicGstin || clinicRegNo) && (
+                    <p className="text-[10px] text-slate-500 font-mono">
+                      {[clinicGstin ? `GSTIN: ${clinicGstin}` : '', clinicRegNo ? `Clinic Reg: ${clinicRegNo}` : '']
+                        .filter(Boolean)
+                        .join(' • ')}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -633,6 +676,17 @@ export default function InvoiceDetailsPage() {
                     <p className="text-xs text-text-muted leading-relaxed">
                       Collect {formatCurrency(invoice.outstanding)} via your clinic UPI QR, Cash, Card, or Bank Transfer and enter the UTR/slip reference below. Zero gateway fees.
                     </p>
+                    {upiPayUri && (
+                      <div className="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-mono text-text-primary font-semibold">{clinicUpiId}</span>
+                        <a
+                          href={upiPayUri}
+                          className="px-3 py-1.5 rounded-lg bg-primary text-white font-bold hover:bg-primary-hover transition-colors"
+                        >
+                          Open UPI App ({formatCurrency(invoice.outstanding)})
+                        </a>
+                      </div>
+                    )}
                   </div>
 
                   {/* Manual Payment Form */}

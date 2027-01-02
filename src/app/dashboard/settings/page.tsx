@@ -95,6 +95,10 @@ export default function SettingsPage() {
   const [clinicEmail, setClinicEmail] = useState("");
   const [clinicAddress, setClinicAddress] = useState("");
   const [clinicTimezone, setClinicTimezone] = useState("UTC");
+  const [clinicGstin, setClinicGstin] = useState("");
+  const [clinicRegNo, setClinicRegNo] = useState("");
+  const [clinicUpiId, setClinicUpiId] = useState("");
+  const [existingInvoiceSettings, setExistingInvoiceSettings] = useState<Record<string, unknown>>({});
 
   // Team list state
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
@@ -188,6 +192,13 @@ export default function SettingsPage() {
       setClinicEmail(data.email || "");
       setClinicAddress(data.address || "");
       setClinicTimezone(data.timezone || "UTC");
+      const invSettings = (data.invoiceSettings && typeof data.invoiceSettings === "object"
+        ? data.invoiceSettings
+        : {}) as Record<string, unknown>;
+      setExistingInvoiceSettings(invSettings);
+      setClinicGstin(typeof invSettings.gstin === "string" ? invSettings.gstin : "");
+      setClinicRegNo(typeof invSettings.registrationNumber === "string" ? invSettings.registrationNumber : "");
+      setClinicUpiId(typeof invSettings.upiId === "string" ? invSettings.upiId : "");
     } catch (err: unknown) {
       console.error("Error fetching clinic details:", err);
     }
@@ -275,6 +286,12 @@ export default function SettingsPage() {
         email: clinicEmail,
         address: clinicAddress,
         timezone: clinicTimezone,
+        invoiceSettings: {
+          ...existingInvoiceSettings,
+          gstin: clinicGstin.trim().toUpperCase(),
+          registrationNumber: clinicRegNo.trim(),
+          upiId: clinicUpiId.trim(),
+        },
       });
       setSuccessMsg("Clinic configuration details saved successfully.");
       fetchClinicsList();
@@ -697,6 +714,45 @@ export default function SettingsPage() {
                       </option>
                     </select>
                   </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    GSTIN (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 27ABCDE1234F1Z5"
+                    value={clinicGstin}
+                    onChange={(e) => setClinicGstin(e.target.value.toUpperCase())}
+                    className="w-full bg-surface border border-border focus:border-primary px-4 py-2 text-sm rounded-lg text-text-primary outline-none font-mono"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Clinic Reg. Number (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. MH/2026/12345"
+                    value={clinicRegNo}
+                    onChange={(e) => setClinicRegNo(e.target.value)}
+                    className="w-full bg-surface border border-border focus:border-primary px-4 py-2 text-sm rounded-lg text-text-primary outline-none font-mono"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-text-secondary uppercase">
+                    Clinic UPI ID (For Bills)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. clinicname@upi"
+                    value={clinicUpiId}
+                    onChange={(e) => setClinicUpiId(e.target.value)}
+                    className="w-full bg-surface border border-border focus:border-primary px-4 py-2 text-sm rounded-lg text-text-primary outline-none font-mono"
+                  />
                 </div>
               </div>
 

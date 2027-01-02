@@ -29,6 +29,7 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { Printer, ArrowLeft, FileText, MessageCircle } from 'lucide-react';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
+import { buildWhatsAppUrl } from '@/utils/clinical-helpers';
 
 export default function PrescriptionPrintPage() {
   const { id } = useParams() as { id: string };
@@ -83,13 +84,11 @@ export default function PrescriptionPrintPage() {
   const patientName = patient ? `${patient.firstName} ${patient.lastName}` : 'N/A';
   const age = patient?.dateOfBirth ? new Date().getFullYear() - new Date(patient.dateOfBirth).getFullYear() : 'N/A';
   const patientMeta = patient as (typeof patient & { phone?: string }) | undefined;
-  const rawPatientPhone = (patientMeta?.phone || '').replace(/\D/g, '');
-  const waPhone = rawPatientPhone.length === 10 ? `91${rawPatientPhone}` : rawPatientPhone;
   const rxLines = (consultation.prescription || [])
     .map((m, i) => `${i + 1}. ${m.medicineName}${m.strength ? ` ${m.strength}` : ''} - ${m.dosage} (${m.frequency}, ${m.duration})`)
     .join('\n');
   const waMessage = `Hello ${patientName},\nYour prescription from ${clinicName} (Dr. ${docName}) on ${new Date(consultation.createdAt).toLocaleDateString('en-IN')}:\n${rxLines || 'Please refer to the printed prescription.'}`;
-  const waShareUrl = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}` : `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
+  const waShareUrl = buildWhatsAppUrl(patientMeta?.phone, waMessage);
 
   return (
     <ProtectedRoute noShell>
